@@ -199,7 +199,7 @@
   .tbl-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { padding: 9px 8px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  th:first-child, td:first-child { text-align: left; padding-left: 16px; }
+  th:first-child, td:first-child { text-align: left; padding-left: 16px; white-space: normal; min-width: 130px; }
   th:last-child, td:last-child { padding-right: 16px; }
   th { color: var(--text-3); font-weight: 500; font-size: 12px; border-bottom: 1px solid var(--line); cursor: pointer; user-select: none; position: sticky; top: 0; background: var(--panel); }
   th.sorted { color: var(--text); }
@@ -285,8 +285,9 @@
         <button data-p="90">90 d</button>
         <button data-p="0">Alt</button>
       </div>
-      <select id="opSel" aria-label="Operatør">
-        <option value="">Alle operatører</option>
+      <select id="fieldSel" aria-label="Feltoperatør"><option value="">Alle feltoperatører</option></select>
+      <select id="opSel" aria-label="Helikopteroperatør">
+        <option value="">Alle helikopteroperatører</option>
         <option value="HKS">CHC Helikopter Service</option>
         <option value="NOR">Bristow Norway</option>
         <option value="LTR">Lufttransport</option>
@@ -317,19 +318,19 @@
 
   <div class="grid-3">
     <div class="panel">
-      <div class="panel-h"><h2>Per operatør</h2></div>
-      <div class="tbl-wrap" id="tblOp"></div>
+      <div class="panel-h"><h2>Per feltoperatør</h2><span class="sub">Selskapet som driver installasjonen/brønnen</span></div>
+      <div class="tbl-wrap" id="tblField"></div>
     </div>
     <div class="panel">
-      <div class="panel-h"><h2>Per base</h2></div>
-      <div class="tbl-wrap" id="tblBase"></div>
+      <div class="panel-h"><h2>Per helikopteroperatør</h2></div>
+      <div class="tbl-wrap" id="tblOp"></div>
     </div>
   </div>
 
   <div class="grid-3">
     <div class="panel">
-      <div class="panel-h"><h2>Per installasjon</h2><span class="sub">Klikk kolonne for å sortere</span></div>
-      <div class="tbl-wrap scroll-tbl" id="tblInst"></div>
+      <div class="panel-h"><h2>Per base</h2></div>
+      <div class="tbl-wrap" id="tblBase"></div>
     </div>
     <div class="panel">
       <div class="panel-h"><h2>Per time på døgnet</h2><span class="sub">Regularitet og punktlighet etter planlagt avgangstid</span></div>
@@ -341,20 +342,26 @@
     </div>
   </div>
 
+  <div class="panel" style="margin-top:16px">
+    <div class="panel-h"><h2>Per installasjon</h2><span class="sub">Klikk kolonne for å sortere</span></div>
+    <div class="tbl-wrap scroll-tbl" id="tblInst"></div>
+  </div>
+
   <div class="about">
     <div class="panel">
       <h3>Om målingene</h3>
       <p><b>Regularitet</b> = gjennomførte ÷ (gjennomførte + innstilte) avganger fra base. Avganger der Avinor aldri meldte endelig status, telles som <i>ukjent</i> og holdes utenfor brøken, men vises separat.</p>
       <p><b>Punktlighet</b> = andel gjennomførte avganger som gikk senest 15 min etter opprinnelig planlagt tid (samme terskel som brukes for rutefly).</p>
+      <p><b>Feltoperatør</b> = selskapet som driver installasjonen. For rigger, flotell og fartøy: operatøren for innretningen eller brønnen enheten ligger ved i dag ifølge AIS, ellers pågående brønn eller riggkontrakt. Den låses når flyvningen arkiveres, så historikken stemmer selv om en rigg bytter oppdrag. En flyvning som besøker flere operatørers installasjoner, telles hos hver av dem.</p>
     </div>
     <div class="panel">
       <h3>Datakilder</h3>
       <p>Flydata fra <a href="https://partner.avinor.no/tjenester/flydata/" target="_blank" rel="noopener">Avinor</a> (XmlFeed med <code>serviceType=E</code>, som inkluderer helikopter). Avinor viser bare ca. ett døgn bakover, så historikken bygges opp av en GitHub Action som arkiverer feeden hver halvtime.</p>
-      <p>Installasjonsposisjoner fra <a href="https://ourairports.com" target="_blank" rel="noopener">OurAirports</a> og <a href="https://factpages.sodir.no" target="_blank" rel="noopener">Sodir</a>; riggenes posisjon oppdateres daglig fra Sodirs brønndata. Live-posisjoner fra <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> (ODbL) når ADS-B-proxy er satt opp – ellers estimeres posisjonen ut fra rutetidene.</p>
+      <p>Installasjoner og feltoperatører fra <a href="https://factpages.sodir.no" target="_blank" rel="noopener">Sodir</a> og <a href="https://ourairports.com" target="_blank" rel="noopener">OurAirports</a>. Rigger, flotell og fartøy plasseres daglig med AIS (sanntid, ellers siste spor) fra <a href="https://kystdatahuset.kystverket.no" target="_blank" rel="noopener">Kystverket</a>, med riggkontrakter fra ncs-production som reserve. Live-posisjoner fra <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> (ODbL) når ADS-B-proxy er satt opp – ellers estimeres posisjonen ut fra rutetidene.</p>
     </div>
     <div class="panel">
       <h3>Begrensninger</h3>
-      <p>Avinor oppgir ikke årsak til innstillinger (vær, teknisk, kunde), og ikke alle avganger får endelig status. Noen installasjonskoder (ofte flyttbare rigger) har ingen kjent posisjon og vises bare med kode – de kan legges til i <code>data/heli/installasjoner.json</code>.</p>
+      <p>Avinor oppgir ikke årsak til innstillinger (vær, teknisk, kunde), og ikke alle avganger får endelig status. Flotell og fartøy har ingen posisjon i åpne data og vises bare med navn. Koder slås opp i Avinors tabell over offshore-destinasjoner (<code>data/heli/avinor-destinasjoner.txt</code>).</p>
     </div>
   </div>
 
@@ -394,9 +401,9 @@ const pct = (x) => x == null || isNaN(x) ? '–' : (x * 100).toFixed(1).replace(
 const median = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const km = (a, b) => { const R = 6371, r = Math.PI / 180; const dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r; const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 
-let INST = {}, BASEINFO = {}, CODES = {};
-// Eksakt Avinor-kode (rigger o.l.) først, ellers ICAO-suffiks (1JS -> ENJS).
-const instOf = (c) => /^\d/.test(c) ? (CODES[c] || INST[c.slice(1)] || null) : null;
+let BASEINFO = {}, CODES = {};
+// Avinors offshore-destinasjonskoder (f.eks. 1JS = Johan Sverdrup), se data/heli/avinor-destinasjoner.txt.
+const instOf = (c) => CODES[c] || null;
 const placeName = (c) => BASEINFO[c]?.name.replace(/ \(.*\)/, '') || instOf(c)?.name || c;
 const placePos = (c) => {
   if (BASEINFO[c]) return [BASEINFO[c].lat, BASEINFO[c].lon];
@@ -494,23 +501,34 @@ function initMap() {
 
 function drawPlaces(traffic) {
   instLayer.clearLayers();
-  for (const [code, i] of Object.entries(INST)) {
-    const n = traffic['EN' + code] || 0;
-    const m = L.circleMarker([i.lat, i.lon], {
-      radius: n ? Math.min(3 + Math.sqrt(n) * 1.1, 11) : 2.5,
-      color: '#0a1322', weight: 1.5, fillColor: n ? '#cfd8e6' : '#5b6a82', fillOpacity: n ? 0.9 : 0.6,
-    }).bindPopup(`<b>${esc(i.name)}</b><br><span class="muted">EN${esc(code)}${i.approx ? ' · omtrentlig posisjon' : ''}</span><br>${n} avganger i valgt periode`);
-    m.addTo(instLayer);
-  }
+  const SRC = { sodir: 'Sodir (innretning)', 'sodir-brønn': 'Sodirs brønndata', ourairports: 'OurAirports', ais: 'AIS sanntid (Kystverket)', 'ais-spor': 'siste AIS-spor (Kystverket) – enheten har ligget i ro siden' };
+  const OPSRC = { innretning: 'innretningens operatør', felt: 'feltets operatør', 'ais-innretning': 'operatør der enheten ligger (AIS)',
+    'ais-brønn': 'operatør for brønnen enheten ligger ved (AIS)', 'ais-destinasjon': 'feltet enheten er på vei til (AIS-destinasjon)', 'pågående brønn': 'pågående brønn (Sodir)', kontrakt: 'riggkontrakt',
+    'siste brønn': 'siste brønn (Sodir) – usikker', manuell: 'satt manuelt' };
+  const fmtD = (iso) => new Date(iso).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', year: 'numeric' });
   for (const [code, r] of Object.entries(CODES)) {
     if (r.lat == null) continue;
     const n = traffic[code] || 0;
-    const since = r.wellStart ? new Date(r.wellStart).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-    L.marker([r.lat, r.lon], {
-      icon: L.divIcon({ className: '', iconSize: [12, 12], html: `<div style="width:10px;height:10px;margin:1px;transform:rotate(45deg);background:${n ? '#cfd8e6' : '#5b6a82'};border:1.5px solid #0a1322"></div>` }),
-    }).bindPopup(`<b>${esc(r.name)}</b><br><span class="muted">${esc(code)} · ${r.rig ? 'flyttbar rigg' : 'installasjon'}</span>` +
-      (r.well ? `<br>Brønn ${esc(r.well)}${r.field ? ' (' + esc(r.field) + ')' : ''}, start ${since}${r.wellDone ? ' – ferdig ' + new Date(r.wellDone).toLocaleDateString('nb-NO') : ''}<br><span class="muted">Posisjon fra Sodirs brønndata</span>` : '') +
-      `<br>${n} avganger i valgt periode`).addTo(instLayer);
+    // Faste innretninger vises alltid; rigger o.l. bare når de har trafikk i perioden.
+    if (!n && r.src !== 'sodir') continue;
+    const lines = [
+      `<b>${esc(r.name)}</b>`,
+      `<span class="muted">${esc(code)} · ${esc(r.icao)} · ${r.type || 'installasjon'}</span>`,
+      r.op ? `Operatør: <b>${esc(r.op)}</b> <span class="muted">(${esc(OPSRC[r.opSrc] || r.opSrc)})</span>` : 'Operatør: ukjent',
+      r.at ? `${/^på vei/.test(r.at) ? esc(r.at[0].toUpperCase() + r.at.slice(1)) : 'Ligger ved ' + esc(r.at)}${r.aisTime ? ` <span class="muted">· ${r.src === 'ais-spor' ? 'siste spor' : 'AIS'} ${new Date(r.aisTime).toLocaleDateString('nb-NO')}</span>` : ''}` : '',
+      r.well ? `Siste brønn ${esc(r.well)}${r.field ? ' (' + esc(r.field) + ')' : ''}, start ${fmtD(r.wellStart)}${r.wellDone ? ', ferdig ' + fmtD(r.wellDone) : ''}` : '',
+      r.contract ? `<span class="muted">Kontrakt: ${esc(r.contract)}</span>` : '',
+      `${n} avganger i valgt periode`,
+      `<span class="muted">Posisjon: ${SRC[r.src] || r.src}</span>`,
+    ];
+    const popup = lines.filter(Boolean).join('<br>');
+    const m = r.type
+      ? L.marker([r.lat, r.lon], { icon: L.divIcon({ className: '', iconSize: [12, 12], html: `<div style="width:10px;height:10px;margin:1px;transform:rotate(45deg);background:#cfd8e6;border:1.5px solid #0a1322"></div>` }) })
+      : L.circleMarker([r.lat, r.lon], {
+        radius: n ? Math.min(3 + Math.sqrt(n) * 1.1, 11) : 2.5,
+        color: '#0a1322', weight: 1.5, fillColor: n ? '#cfd8e6' : '#5b6a82', fillOpacity: n ? 0.9 : 0.6,
+      });
+    m.bindPopup(popup).addTo(instLayer);
   }
   for (const [code, b] of Object.entries(BASEINFO)) {
     L.marker([b.lat, b.lon], {
@@ -664,7 +682,13 @@ function renderBoard() {
 // ======================================================================
 // Regularitet
 // ======================================================================
-let period = 7, opFilter = '', baseFilter = '';
+let period = 7, opFilter = '', baseFilter = '', fieldFilter = '';
+// Feltoperatør(er) for en flyvning: låst i arkivet (fo), ellers fra dagens kodeliste.
+const UNKNOWN_OP = 'Ukjent';
+const fieldOpsOf = (f) => {
+  const o = f.fo || [...new Set(f.r.map((c) => CODES[c]?.op).filter(Boolean))];
+  return o.length ? o : [UNKNOWN_OP];
+};
 
 function periodFlights(dir = 'D') {
   const now = Date.now();
@@ -676,6 +700,7 @@ function periodFlights(dir = 'D') {
     if (f.d !== dir) return false;
     if (opFilter && f.op !== opFilter) return false;
     if (baseFilter && f.b !== baseFilter) return false;
+    if (fieldFilter && !fieldOpsOf(f).includes(fieldFilter)) return false;
     const t = Date.parse(f.st0 || f.st);
     return t >= from && t < to;
   });
@@ -875,11 +900,14 @@ function renderTables() {
   const group = (fn) => { const m = new Map(); for (const f of dep) for (const k of [].concat(fn(f))) { if (!m.has(k)) m.set(k, []); m.get(k).push(f); } return m; };
   renderTable('tblOp', group((f) => f.op), (k) => `<span class="op-dot" style="display:inline-block;margin-right:8px;background:${OP_COLOR[k]}"></span>${esc(OPERATORS[k])}`);
   renderTable('tblBase', group((f) => f.b), (k) => esc(BASEINFO[k]?.name || k));
-  const instGroups = group((f) => [...new Set(f.r.filter((c) => /^\d/.test(c)))]);
-  renderTable('tblInst', instGroups, (k) => instOf(k) ? esc(instOf(k).name) + (CODES[k]?.rig ? ' <span class="muted">· rigg</span>' : '') : `<span class="muted">Ukjent (${esc(k)})</span>`);
+  renderTable('tblField', group(fieldOpsOf), (k) => k === UNKNOWN_OP ? '<span class="muted">Ukjent (flotell/fartøy)</span>' : esc(k));
+  const instGroups = group((f) => [...new Set(f.r.filter((c) => CODES[c] || /^\d/.test(c)))]);
+  renderTable('tblInst', instGroups, (k) => instOf(k)
+    ? esc(instOf(k).name) + ` <span class="muted">· ${esc([CODES[k].op, CODES[k].type].filter(Boolean).join(' · ') || 'ukjent operatør')}</span>`
+    : `<span class="muted">Ukjent (${esc(k)})</span>`);
   // trafikk per installasjon til kartet
   const traffic = {};
-  for (const [k, l] of instGroups) { const c = CODES[k] ? k : 'EN' + k.slice(1); traffic[c] = (traffic[c] || 0) + l.length; }
+  for (const [k, l] of instGroups) traffic[k] = (traffic[k] || 0) + l.length;
   drawPlaces(traffic);
 }
 
@@ -899,12 +927,17 @@ async function boot() {
   initMap();
   try {
     const inst = await (await fetch('data/heli/installasjoner.json')).json();
-    INST = inst.installations; BASEINFO = inst.bases; CODES = inst.codes || {};
+    BASEINFO = inst.bases; CODES = inst.codes || {};
   } catch (e) { console.warn(e); }
   for (const [c, b] of Object.entries(BASEINFO)) $('#baseSel').insertAdjacentHTML('beforeend', `<option value="${c}">${esc(b.name)}</option>`);
   await loadArchive();
   await loadLive();
   stamp();
+  // Feltoperatører sortert etter antall flyvninger.
+  const fc = {};
+  for (const f of Object.values(flights)) if (f.d === 'D') for (const o of fieldOpsOf(f)) fc[o] = (fc[o] || 0) + 1;
+  for (const o of Object.keys(fc).filter((o) => o !== UNKNOWN_OP).sort((a, b) => fc[b] - fc[a]))
+    $('#fieldSel').insertAdjacentHTML('beforeend', `<option value="${esc(o)}">${esc(o)}</option>`);
   renderBoard(); renderStats(); drawHelis();
 
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
@@ -917,6 +950,7 @@ async function boot() {
   }));
   $('#opSel').addEventListener('change', (e) => { opFilter = e.target.value; renderStats(); });
   $('#baseSel').addEventListener('change', (e) => { baseFilter = e.target.value; renderStats(); });
+  $('#fieldSel').addEventListener('change', (e) => { fieldFilter = e.target.value; renderStats(); });
   $('#board').addEventListener('click', (e) => {
     const row = e.target.closest('.row'); if (!row) return;
     heliLayer.eachLayer((m) => { if (m.getTooltip()?.getContent() === row.dataset.fl) { map.panTo(m.getLatLng()); m.openPopup(); } });

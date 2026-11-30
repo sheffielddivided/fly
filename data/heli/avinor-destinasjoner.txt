@@ -1,0 +1,199 @@
+# Avinors offshore-destinasjoner: Avinor-kode|Navn|ICAO|Sist oppdatert (hos Avinor)
+# Kilde: https://xwiki.avinor.no/pages/viewpage.action?pageId=24151237 (Offshore Destinations, AHRI) – avskrift 2026-11-30.
+# Koder som starter med X er uoffisielle (fra Bristow). Oppdater fila når Avinor endrer tabellen.
+8UN|Aasta Hansteen|ENUN|
+1EG|Aegir|XAEG|
+5AK|Akofs Seafarer|XASE|10.11.2020
+1WA|Alvheim|ENWA|
+1MP|Amundsen Spirit|XAMP|
+5AO|Askeladden|XAKL|
+4AO|Askepott|XAPT|
+9US|Aurora Spirit|XAUS|18.02.2021
+1AB|Balder (Crane Vessel)|XDBA|
+1AF|Balder FPU|ENBE|
+9KN|Bodil Knutsen|XBKN|
+1DO|Borgland Dolphin|XBDO|21.05.2021
+1QD|Brage|ENQD|
+2CT|Casterone|XCST|
+2CI|Cosl Innovator|XCOI|
+2CP|Cosl Pioneer|XCOP|30.01.2025
+8PR|Cosl Promoter|XCPR|
+4PC|Cosl Prospector|XCPC|24.07.2024
+9CS|Current Spirit|XCSP|04.09.2024
+1AR|Deep Arctic|XDAR|
+9AY|Deep Energy|XDEY|
+1XE|Deep Explorer|XEXP|13.10.2022
+1CY|Deep Cygnus|XDCY|
+3BE|Deepsea Aberdeen|XDBE|16.02.2021
+4SA|Deepsea Atlantic|XDSA|
+1SB|Deepsea Bergen|XDSB|Endret 28/7-26 fra 1XD/XDEB
+1SN|Deepsea Nordkapp|XDSN|
+1SS|Deepsea Stavanger|XSTV|
+9SY|Deepsea Yantai|XDSY|
+1DR|Draugen|ENDR|08.07.2024
+2DP|Draupner|ENDP|14.06.2024
+9BI|Eagle Barents|XEBI|
+2GL|Eagle Bergen|XEBG|
+4FA|Edda Fauna|XEFA|
+1FL|Edda Flora|XEFL|
+1FR|Edda Freya|XEFR|
+2GI|Edvard Grieg|ENWE|
+1KK|Ekofisk K|ENXK|
+2LE|Ekofisk L|ENLE|
+1XL|Eldfisk A|ENXL|
+1XB|Eldfisk B|ENXB|
+1WS|Eldfisk S|ENWS|
+1XM|Embla|ENXM|
+9FE|Floatel Endurance|XFED|
+1SP|Floatel Superior|XFSP|
+1LV|Floatel Victory|XFLV|
+1FK|Frida Knutsen|XFKN|29.12.2022
+9CA|Geo Caspian|XGCA|
+8CO|Geo Coral|XGCO|
+2EU|Geosund|XGEU|
+1WK|Gina Krog|ENWK|
+1QJ|Gjøa|ENQJ|
+1UG|Goliat FPSO|ENUG|
+1XW|Grane|ENXW|
+2RE|Grena Knutsen|XGRE|
+1WG|Gudrun|ENWG|
+1FA|Gullfaks-A|ENGA|
+1QG|Gullfaks-B|ENQG|
+1GC|Gullfaks-C|ENGC|
+1BH|Haakonsvern|ENBH|16.03.2023
+3HV|Haven|XHAV|
+8UB|Havila Subsea|XSUB|
+3AT|Havila Troll|XHAT|
+9HE|Heidrun B|ENUR|03.12.2020
+1HE|Heidrun Tlp|ENHE|
+1SH|Hermod|XHMO|
+3IK|Hilda Knutsen|XHKN|
+1WH|Hod B|ENWH|
+1BG|Hospital Bergen Grønviksøren|ENBG|04.12.2020
+1BX|Hospital Bergen Haukeland|ENBX|04.12.2020
+1RH|Hospital Oslo Rikshospitalet|ENRH|04.12.2020
+8SX|Hospital Stavanger|ENSX|04.12.2020
+1UH|Hospital Oslo Ullevål|ENUH|04.12.2020
+1HU|Hugin A|ENHU|
+1XH|Hugin B|ENXH|
+9IK|Ingrid Knutsen|XIKN|
+2CO|Island Constructor|XICO|
+1SF|Island Frontier|XISF|
+1SV|Island Innovator|XIIV|
+2WE|Island Wellserver|XIWE|
+2IA|Ivar Aasen|ENWI|
+1JC|Johan Castberg|ENUJ|20.08.2024
+1JS|Johan Sverdrup|ENJS|
+1XN|Jotun FPSO|ENXN|31.03.2025
+1UK|Kristin|ENUK|03.12.2020
+1QK|Kvitebjørn|ENQK|
+2ER|Leiv Eiriksson|XLER|
+3OR|Lorelay|XLOR|
+1IR|Maersk Innovator|XMIR|
+2IG|Noble Integrator|XMIG|
+1IT|Noble Interceptor|XMIT|
+2ID|Noble Intrepid|XMID|
+2IV|Noble Invincible|XMKI|
+2MR|Maersk Reacher|XMRA|
+1QM|Martin Linge A|ENQM|
+2ML|Martin Linge B|ENQL|
+9AN|Nansen Spirit|XNAN|
+2AG|Navion Anglia|XNAG|
+1AO|Navion Oceania|XNAO|
+1NJ|Njord A|ENUD|
+1NI|Njord B|ENUE|
+7VI|NKT Victoria|XNVI|
+1NF|Normand Frontier|XNFR|
+9JX|Normand Jarstein|XNJA|
+1SU|Normand Subsea|XNSU|
+1MV|Normand Vision|XNMV|
+1NE|Norne|ENNE|
+1GT|North Sea Giant|XNGT|
+1VO|Oceanic|XMVO|
+4OL|Olympic Ares|XOLA|17.08.2023
+1CH|Olympic Challenger|XOCH|
+1QO|Oseberg Sør|ENQO|
+1LT|Olympic Triton|XOLT|
+8QE|Oseberg Øst|ENQE|
+3OA|Oseberg-A|ENOA|
+2OC|Oseberg-C|ENOC|
+6EA|Peary Spirit|XPSP|
+1XP|Petrojarl Varg|ENXP|
+6SI|Pioneering Spirit|XPSI|24.07.2024
+88J|Pyramiden|ENPY|
+JUL|Reisen til julestjernen|XJUL|
+1XO|Ringhorne|ENXO|
+5ON|Rowan Norway|XRNO|
+8RS|Rowan Stavanger|XRSA|
+2AB|Safe Boreas|XSAB|
+3SC|Safe Scandinavia|XSSC|
+1AI|Saipem 7000|XSAI|
+8WF|Sanco Swift|XSWF|
+1CD|Scarabeo 8|XSCD|
+5PI|Scott Spirit|XSCS|
+9SR|Siem Stingray|XSSR|
+9SV|Seven Arctic|XSVA|
+9AA|Seven Atlantic|XSAA|
+2FL|Seven Falcon|XSFL|
+9SO|Seven Oceanic|XSER|04.10.2023
+4OC|Seven Oceans|XSOC|
+3ES|Seven Seas|XSVN|
+8SV|Seven Vega|XSVE|24.04.2026
+9EV|Seven Viking|XAVI|
+9DB|Shelf Drilling Barsk|XSDB|
+2BA|Siem Barracuda|XSBA|29.06.2023
+9SK|Sindre Knutsen|XSKN|29.02.2024
+1AE|Skandi Acergy|XSAE|
+9AF|Skandi Africa|XSAF|
+3SK|Skarv|ENUS|
+1SL|Sleipner A|ENSL|
+1XZ|Sleipner B|ENXZ|
+1PS|Sleipnir|XSPR|
+3SE|Snorre A|ENSE|
+1QR|Snorre B|ENQR|
+1OL|Solitaire|XSOL|
+8SF|Statfjord A|ENSF|
+1FB|Statfjord B|ENFB|
+1QS|Statfjord C|ENQS|
+4ON|Stena Don|XSDO|
+1NA|Stena Natalita|XSTN|
+1SI|Stena Sirita|XSSI|
+6XR|Tambar|ENXR|
+1HF|Thialf|XTHF|
+6UT|Torill Knutsen|XTUT|
+4BA|Transocean Barents|XABA|10.05.2021
+5TA|Transocean Arctic|XTAR|
+8NA|Transocean Enabler|XENA|
+1OE|Transocean Encourage|XENC|
+9SN|Transocean Endurance|XSEN|
+1EQ|Transocean Equinox|XSEQ|
+4NO|Transocean Norge|XTNO|
+6SP|Transocean Spitsbergen|XASP|
+1QA|Troll A|ENQA|
+1QB|Troll B|ENQB|
+1QC|Troll C|ENQC|
+4LA|Ula|ENLA|
+ZZZ|Unknown|ZZZZ|
+2VO|Valaris Viking|XVVI|
+1QW|Valemon|ENQW|23.01.2020
+1XI|Valhall Flank North|ENXI|
+1XJ|Valhall Flank South|ENXJ|
+9WF|Valhall Flank West|ENWF|04.12.2020
+1WV|Valhall PH|ENWV|
+1VH|Valhall QP|ENVH|
+1QF|Veslefrikk A|ENQF|
+1VF|Veslefrikk B|ENVF|
+1NN|Viking Neptun|XVNN|
+2VI|Viking Wind Power|XSEV|15.09.2026
+1IN|Vinland|XVIN|
+1QV|Visund|ENQV|
+3OL|Volantis|XVOL|08.09.2021
+2EL|West Elara|XWEL|
+1HR|West Hercules|XWHR|
+4LN|Linus|XWLN|
+1MI|West Mira|XWMI|
+1PH|West Phoenix|XWPH|
+1NW|Yme Inspirer|ENWY|23.07.2024
+4UA|Åsgard A|ENUA|
+1UB|Åsgard B|ENUB|
+1UC|Åsgard C|ENUC|

@@ -23,6 +23,7 @@ const BASES = ['SVG', 'BGO', 'FRO', 'KSU', 'HFT', 'BNN'];
 const OPERATORS = new Set(['HKS', 'NOR', 'LTR']);
 const FEED = 'https://asrv.avinor.no/XmlFeed/v1.0';
 const OUT_DIR = path.join('data', 'heli');
+const DEST_FILE = path.join(OUT_DIR, 'installasjoner.json');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -78,6 +79,11 @@ function parseFlights(xml, base) {
   return out;
 }
 
+// Avinor-kode → feltoperatør, fra data/heli/installasjoner.json.
+let DEST = {};
+try { DEST = JSON.parse(fs.readFileSync(DEST_FILE, 'utf8')).codes || {}; } catch { /* ingen fil ennå */ }
+const fieldOps = (route) => [...new Set(route.map((c) => DEST[c] && DEST[c].op).filter(Boolean))];
+
 function loadMonth(month) {
   const file = path.join(OUT_DIR, `${month}.json`);
   if (!fs.existsSync(file)) return { file, data: { flights: {} } };
@@ -116,6 +122,11 @@ async function main() {
     const prev = store[f.id];
     const rec = { ...f };
     delete rec.id;
+    // Feltoperatør(er) for destinasjonene, låst ved første arkivering så
+    // historikken stemmer selv om en rigg senere bytter operatør.
+    const ops = fieldOps(rec.r);
+    if (prev && prev.fo && prev.fo.length >= ops.length) rec.fo = prev.fo;
+    else if (ops.length) rec.fo = ops;
     if (!prev) {
       store[f.id] = { ...rec, fs: now };
       added++;

@@ -9,7 +9,7 @@ name: Update heli data
 on:
   schedule:
     - cron: '13,43 * * * *'
-    # Daglig: oppdater riggposisjoner fra Sodirs brønndata.
+    # Daglig: oppdater navn og posisjoner for installasjoner og rigger (Sodir).
     - cron: '7 4 * * *'
   workflow_dispatch:
 
@@ -33,9 +33,9 @@ jobs:
       - name: Fetch data
         run: node scripts/fetch-heli-data.js
 
-      - name: Update rig positions (daily)
+      - name: Update destinations (daily)
         if: github.event.schedule == '7 4 * * *' || github.event_name == 'workflow_dispatch'
-        run: node scripts/update-rig-positions.js || echo "Sodir utilgjengelig – beholder forrige posisjoner."
+        run: node scripts/update-destinations.js || echo "Sodir/OurAirports utilgjengelig – beholder forrige posisjoner."
 
       - name: Commit if changed
         run: |

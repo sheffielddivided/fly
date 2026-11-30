@@ -1,5 +1,5 @@
 {
- "_kilde": "Installasjoner: OurAirports (public domain) og Sodir faktasider (NLOD). Avinor-koden <siffer>XY tilsvarer som regel ICAO ENXY (sifferet ignoreres), jf. AIP Norge GEN 2.4. Koder uten ICAO-indikator (rigger, flotell) ligger i \"codes\" med eksakt Avinor-kode. Rigger med \"sodir\"-felt får posisjonen oppdatert daglig fra Sodirs brønndata (scripts/update-rig-positions.js).",
+ "_kilde": "Generert av scripts/update-destinations.js fra data/heli/avinor-destinasjoner.txt (Avinor), Sodir faktasider (NLOD), Kystverkets AIS (Kystdatahuset), riggkontrakter fra ncs-production og OurAirports. Ikke rediger for hånd – endre kildefilene eller skriptet.",
  "bases": {
   "SVG": {
    "name": "Stavanger (Sola)",
@@ -33,396 +33,1843 @@
   }
  },
  "codes": {
+  "8UN": {
+   "name": "Aasta Hansteen",
+   "icao": "ENUN",
+   "lat": 67.067,
+   "lon": 7.0975,
+   "src": "sodir",
+   "sodir": "AASTA HANSTEEN SPAR",
+   "op": "Equinor",
+   "opSrc": "felt"
+  },
+  "1EG": {
+   "name": "Aegir",
+   "icao": "XAEG",
+   "type": "fartøy",
+   "lat": 61.5979,
+   "lon": 5.2017,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "mmsi": 257032320,
+   "mmsiSrc": "ais-navn"
+  },
+  "5AK": {
+   "name": "Akofs Seafarer",
+   "icao": "XASE",
+   "type": "fartøy"
+  },
+  "1WA": {
+   "name": "Alvheim",
+   "icao": "ENWA",
+   "lat": 59.5675,
+   "lon": 1.9985,
+   "src": "sodir",
+   "sodir": "ALVHEIM FPSO",
+   "op": "Aker BP",
+   "opSrc": "innretning"
+  },
+  "1MP": {
+   "name": "Amundsen Spirit",
+   "icao": "XAMP",
+   "type": "fartøy"
+  },
+  "5AO": {
+   "name": "Askeladden",
+   "icao": "XAKL",
+   "type": "rigg",
+   "lat": 61.1351,
+   "lon": 2.0157,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "aisDest": "GULLFAKS-K",
+   "at": "GULLFAKS SØR K",
+   "op": "Equinor",
+   "opSrc": "ais-innretning",
+   "mmsi": 257452000,
+   "mmsiSrc": "ncs-production",
+   "well": "34/10-D-4 CH",
+   "field": "GULLFAKS SØR",
+   "wellStart": "2026-09-17",
+   "wellDone": "2026-10-06"
+  },
+  "4AO": {
+   "name": "Askepott",
+   "icao": "XAPT",
+   "type": "rigg",
+   "lat": 60.506,
+   "lon": 2.0406,
+   "src": "ais-spor",
+   "aisTime": "2026-06-06T15:41Z",
+   "at": "MARTIN LINGE A",
+   "op": "Equinor",
+   "opSrc": "ais-innretning",
+   "mmsi": 257459000,
+   "mmsiSrc": "ncs-production",
+   "well": "30/4-A-18",
+   "field": "MARTIN LINGE",
+   "wellStart": "2026-04-04"
+  },
+  "9US": {
+   "name": "Aurora Spirit",
+   "icao": "XAUS",
+   "type": "fartøy",
+   "lat": 71.2848,
+   "lon": 22.9454,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "aisDest": "JOHAN CASTBERG",
+   "op": "Equinor",
+   "opSrc": "ais-destinasjon",
+   "at": "på vei til JOHAN CASTBERG",
+   "mmsi": 311001583,
+   "mmsiSrc": "ais-navn"
+  },
+  "1AB": {
+   "name": "Balder (Crane Vessel)",
+   "icao": "XDBA",
+   "type": "fartøy"
+  },
+  "1AF": {
+   "name": "Balder FPU",
+   "icao": "ENBE",
+   "lat": 59.1916,
+   "lon": 2.3874,
+   "src": "sodir",
+   "sodir": "BALDER FPU",
+   "op": "Vår Energi",
+   "opSrc": "innretning"
+  },
+  "9KN": {
+   "name": "Bodil Knutsen",
+   "icao": "XBKN",
+   "type": "fartøy"
+  },
+  "1DO": {
+   "name": "Borgland Dolphin",
+   "icao": "XBDO",
+   "type": "rigg"
+  },
+  "1QD": {
+   "name": "Brage",
+   "icao": "ENQD",
+   "lat": 60.5426,
+   "lon": 3.0468,
+   "src": "sodir",
+   "sodir": "BRAGE",
+   "op": "OKEA",
+   "opSrc": "felt"
+  },
+  "2CT": {
+   "name": "Casterone",
+   "icao": "XCST",
+   "type": "fartøy"
+  },
   "2CI": {
-   "name": "COSL Innovator",
-   "rig": true,
-   "sodir": "COSLInnovator",
-   "lat": 61.02,
-   "lon": 2.1485,
+   "name": "Cosl Innovator",
+   "icao": "XCOI",
+   "type": "rigg",
+   "lat": 61.0196,
+   "lon": 2.1456,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:54Z",
+   "aisDest": "RAV BETA",
+   "at": "34/10-56 S",
+   "op": "Equinor",
+   "opSrc": "ais-brønn",
+   "mmsi": 566391000,
+   "mmsiSrc": "ncs-production",
    "well": "34/10-56 S",
    "field": null,
    "wellStart": "2026-08-25",
-   "wellDone": null
+   "contract": "Equinor 2025-01-01–2028-07-16"
   },
   "2CP": {
-   "name": "COSL Prospector",
-   "rig": true,
-   "sodir": "COSLProspector",
-   "lat": 61.4401,
-   "lon": 4.2271,
+   "name": "Cosl Pioneer",
+   "icao": "XCOP",
+   "type": "rigg",
+   "lat": 61.3395,
+   "lon": 3.9567,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:56Z",
+   "aisDest": "GJOA",
+   "at": "GJØA B",
+   "op": "Vår Energi",
+   "opSrc": "ais-innretning",
+   "mmsi": 563050900,
+   "mmsiSrc": "ais-navn",
+   "well": "35/9-B-1 BH",
+   "field": "GJØA",
+   "wellStart": "2026-11-18",
+   "contract": "Vår Energi 2025-01-01–2028-01-18"
+  },
+  "8PR": {
+   "name": "Cosl Promoter",
+   "icao": "XCPR",
+   "type": "rigg",
+   "lat": 61.446,
+   "lon": 1.9545,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:56Z",
+   "aisDest": "OFFSHORE OILFIELD.ST",
+   "at": "STATFJORD NORD F",
+   "op": "Equinor",
+   "opSrc": "ais-innretning",
+   "mmsi": 565798000,
+   "mmsiSrc": "ncs-production",
+   "well": "35/11-B-11 BH",
+   "field": "FRAM",
+   "wellStart": "2026-11-01",
+   "contract": "Equinor 2025-01-01–2028-01-26"
+  },
+  "4PC": {
+   "name": "Cosl Prospector",
+   "icao": "XCPC",
+   "type": "rigg",
+   "lat": 61.5548,
+   "lon": 3.9458,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "aisDest": "ANABELLE",
+   "at": "35/6-7 S",
+   "op": "Vår Energi",
+   "opSrc": "ais-brønn",
+   "mmsi": 565369000,
+   "mmsiSrc": "ncs-production",
    "well": "36/7-6 S",
    "field": null,
    "wellStart": "2026-11-03",
-   "wellDone": "2026-11-16"
+   "wellDone": "2026-11-16",
+   "contract": "Vår Energi 2025-01-01–2027-10-08"
   },
-  "2IV": {
-   "name": "Noble Invincible",
-   "rig": true,
-   "sodir": "NOBLE INVINCIBLE",
+  "9CS": {
+   "name": "Current Spirit",
+   "icao": "XCSP",
+   "type": "fartøy"
+  },
+  "1AR": {
+   "name": "Deep Arctic",
+   "icao": "XDAR",
+   "type": "fartøy"
+  },
+  "9AY": {
+   "name": "Deep Energy",
+   "icao": "XDEY",
+   "type": "fartøy"
+  },
+  "1XE": {
+   "name": "Deep Explorer",
+   "icao": "XEXP",
+   "type": "fartøy",
+   "lat": 63.0754,
+   "lon": 7.6669,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:54Z",
+   "aisDest": "KRISTIANSUND",
+   "mmsi": 311000411,
+   "mmsiSrc": "ais-navn"
+  },
+  "1CY": {
+   "name": "Deep Cygnus",
+   "icao": "XDCY",
+   "type": "fartøy",
+   "lat": 59.3386,
+   "lon": 5.2994,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:53Z",
+   "aisDest": "NO HSO",
+   "mmsi": 257205000,
+   "mmsiSrc": "ais-navn"
+  },
+  "3BE": {
+   "name": "Deepsea Aberdeen",
+   "icao": "XDBE",
+   "type": "rigg",
+   "lat": 59.2535,
+   "lon": 2.6028,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:54Z",
+   "aisDest": "BLOCK 25/8 BREIDABLI",
+   "at": "BREIDABLIKK L",
+   "op": "Equinor",
+   "opSrc": "ais-innretning",
+   "mmsi": 310713000,
+   "mmsiSrc": "ncs-production",
+   "well": "25/11-J-5 AY2H",
+   "field": "BREIDABLIKK",
+   "wellStart": "2026-10-04",
+   "contract": "Equinor 2026-01-01–2029-03-04"
+  },
+  "4SA": {
+   "name": "Deepsea Atlantic",
+   "icao": "XDSA",
+   "type": "rigg",
+   "mmsi": 310766000,
+   "mmsiSrc": "ncs-production",
+   "op": "Equinor",
+   "opSrc": "siste brønn",
+   "well": "34/4-19 S",
+   "field": null,
+   "wellStart": "2026-01-23",
+   "wellDone": "2026-03-07",
+   "lat": 61.5283,
+   "lon": 2.3187,
+   "src": "sodir-brønn"
+  },
+  "1SB": {
+   "name": "Deepsea Bergen",
+   "icao": "XDSB",
+   "type": "rigg",
+   "lat": 58.7983,
+   "lon": 2.6621,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:56Z",
+   "aisDest": "J-TEMPLATE",
+   "at": "JOHAN SVERDRUP N",
+   "op": "Equinor",
+   "opSrc": "ais-innretning",
+   "mmsi": 257440000,
+   "mmsiSrc": "ais-navn",
+   "well": "16/2-N-5 H",
+   "field": "JOHAN SVERDRUP",
+   "wellStart": "2026-11-18",
+   "contract": "OMV 2026-01-01–2031-02-05"
+  },
+  "1SN": {
+   "name": "Deepsea Nordkapp",
+   "icao": "XDSN",
+   "type": "rigg",
+   "lat": 59.8947,
+   "lon": 2.4121,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:56Z",
+   "aisDest": "A",
+   "at": "ØST FRIGG",
+   "op": "Aker BP",
+   "opSrc": "ais-innretning",
+   "mmsi": 310776000,
+   "mmsiSrc": "ncs-production",
+   "well": "25/2-H-4 H",
+   "field": "HUGIN",
+   "wellStart": "2026-11-04",
+   "contract": "Aker BP 2026-01-01–2028-12-31"
+  },
+  "1SS": {
+   "name": "Deepsea Stavanger",
+   "icao": "XSTV",
+   "type": "rigg",
+   "lat": 60.1111,
+   "lon": 2.5921,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:54Z",
+   "aisDest": "DRILLNG FIELD",
+   "at": "ASKJA A",
+   "op": "Aker BP",
+   "opSrc": "ais-innretning",
+   "mmsi": 310767000,
+   "mmsiSrc": "ncs-production",
+   "well": "30/11-W-4 DH",
+   "field": null,
+   "wellStart": "2026-11-13",
+   "contract": "Aker BP 2026-01-01–2029-12-31"
+  },
+  "9SY": {
+   "name": "Deepsea Yantai",
+   "icao": "XDSY",
+   "type": "rigg",
+   "lat": 63.8324,
+   "lon": 7.5509,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "aisDest": "MARULK",
+   "op": "DNO",
+   "opSrc": "ais-destinasjon",
+   "at": "på vei til MARULK",
+   "mmsi": 311000483,
+   "mmsiSrc": "ncs-production",
+   "well": "35/7-2",
+   "field": null,
+   "wellStart": "2026-07-15",
+   "wellDone": "2026-11-24"
+  },
+  "1DR": {
+   "name": "Draugen",
+   "icao": "ENDR",
+   "lat": 64.3532,
+   "lon": 7.7826,
+   "src": "sodir",
+   "sodir": "DRAUGEN",
+   "op": "OKEA",
+   "opSrc": "felt"
+  },
+  "2DP": {
+   "name": "Draupner",
+   "icao": "ENDP",
+   "lat": 58.1889,
+   "lon": 2.4728,
+   "src": "sodir",
+   "sodir": "DRAUPNER S",
+   "op": "Gassco",
+   "opSrc": "innretning"
+  },
+  "9BI": {
+   "name": "Eagle Barents",
+   "icao": "XEBI",
+   "type": "fartøy"
+  },
+  "2GL": {
+   "name": "Eagle Bergen",
+   "icao": "XEBG",
+   "type": "fartøy",
+   "lat": 57.7931,
+   "lon": 8.5369,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "aisDest": "MARTIN LINGE FSU",
+   "op": "Equinor",
+   "opSrc": "ais-destinasjon",
+   "at": "på vei til MARTIN LINGE",
+   "mmsi": 311000340,
+   "mmsiSrc": "ais-navn"
+  },
+  "4FA": {
+   "name": "Edda Fauna",
+   "icao": "XEFA",
+   "type": "fartøy",
+   "lat": 60.4406,
+   "lon": 3.0298,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:56Z",
+   "aisDest": "BRAGE",
+   "at": "BESTLA",
+   "op": "OKEA",
+   "opSrc": "ais-innretning",
+   "mmsi": 259665000,
+   "mmsiSrc": "ais-navn"
+  },
+  "1FL": {
+   "name": "Edda Flora",
+   "icao": "XEFL",
+   "type": "fartøy",
+   "lat": 59.4117,
+   "lon": 5.2555,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "aisDest": "HAUGESUND",
+   "mmsi": 258245000,
+   "mmsiSrc": "ais-navn"
+  },
+  "1FR": {
+   "name": "Edda Freya",
+   "icao": "XEFR",
+   "type": "fartøy"
+  },
+  "2GI": {
+   "name": "Edvard Grieg",
+   "icao": "ENWE",
+   "lat": 58.8427,
+   "lon": 2.2483,
+   "src": "sodir",
+   "sodir": "EDVARD GRIEG",
+   "op": "Aker BP",
+   "opSrc": "innretning"
+  },
+  "1KK": {
+   "name": "Ekofisk K",
+   "icao": "ENXK",
+   "lat": 56.5658,
+   "lon": 3.2061,
+   "src": "sodir",
+   "sodir": "EKOFISK K",
+   "op": "ConocoPhillips",
+   "opSrc": "innretning"
+  },
+  "2LE": {
+   "name": "Ekofisk L",
+   "icao": "ENLE",
+   "lat": 56.5333,
+   "lon": 3.2167,
+   "src": "ourairports",
+   "op": "ConocoPhillips",
+   "opSrc": "innretning"
+  },
+  "1XL": {
+   "name": "Eldfisk A",
+   "icao": "ENXL",
+   "lat": 56.3769,
+   "lon": 3.2658,
+   "src": "sodir",
+   "sodir": "ELDFISK A",
+   "op": "ConocoPhillips",
+   "opSrc": "innretning"
+  },
+  "1XB": {
+   "name": "Eldfisk B",
+   "icao": "ENXB",
+   "lat": 56.4186,
+   "lon": 3.2169,
+   "src": "ourairports",
+   "op": "ConocoPhillips",
+   "opSrc": "innretning"
+  },
+  "1WS": {
+   "name": "Eldfisk S",
+   "icao": "ENWS",
+   "lat": 56.3736,
+   "lon": 3.2628,
+   "src": "ourairports",
+   "op": "ConocoPhillips",
+   "opSrc": "innretning"
+  },
+  "1XM": {
+   "name": "Embla",
+   "icao": "ENXM",
+   "lat": 56.3332,
+   "lon": 3.2483,
+   "src": "sodir",
+   "sodir": "EMBLA",
+   "op": "ConocoPhillips",
+   "opSrc": "innretning"
+  },
+  "9FE": {
+   "name": "Floatel Endurance",
+   "icao": "XFED",
+   "type": "flotell",
+   "lat": 60.8617,
+   "lon": 5.0321,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:54Z",
+   "aisDest": "SKIPAVIKA",
+   "mmsi": 310675000,
+   "mmsiSrc": "ais-navn"
+  },
+  "1SP": {
+   "name": "Floatel Superior",
+   "icao": "XFSP",
+   "type": "flotell",
+   "lat": 60.1166,
+   "lon": 2.6076,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "aisDest": "MUNIN",
+   "at": "MUNIN",
+   "op": "Aker BP",
+   "opSrc": "ais-innretning",
+   "mmsi": 310588000,
+   "mmsiSrc": "ais-navn"
+  },
+  "1LV": {
+   "name": "Floatel Victory",
+   "icao": "XFLV",
+   "type": "fartøy"
+  },
+  "1FK": {
+   "name": "Frida Knutsen",
+   "icao": "XFKN",
+   "type": "fartøy",
+   "lat": 71.7375,
+   "lon": 23.787,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "aisDest": "XZ JOHAN CASTBERG",
+   "mmsi": 257956000,
+   "mmsiSrc": "ais-navn"
+  },
+  "9CA": {
+   "name": "Geo Caspian",
+   "icao": "XGCA",
+   "type": "fartøy"
+  },
+  "8CO": {
+   "name": "Geo Coral",
+   "icao": "XGCO",
+   "type": "fartøy"
+  },
+  "2EU": {
+   "name": "Geosund",
+   "icao": "XGEU",
+   "type": "fartøy"
+  },
+  "1WK": {
+   "name": "Gina Krog",
+   "icao": "ENWK",
+   "lat": 58.5722,
+   "lon": 1.6968,
+   "src": "sodir",
+   "sodir": "GINA KROG",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1QJ": {
+   "name": "Gjøa",
+   "icao": "ENQJ",
+   "lat": 61.3324,
+   "lon": 3.8968,
+   "src": "sodir",
+   "sodir": "GJØA",
+   "op": "Vår Energi",
+   "opSrc": "innretning"
+  },
+  "1UG": {
+   "name": "Goliat FPSO",
+   "icao": "ENUG",
+   "lat": 71.311,
+   "lon": 22.2525,
+   "src": "sodir",
+   "sodir": "GOLIAT FPSO",
+   "op": "Vår Energi",
+   "opSrc": "innretning"
+  },
+  "1XW": {
+   "name": "Grane",
+   "icao": "ENXW",
+   "lat": 59.1652,
+   "lon": 2.4874,
+   "src": "sodir",
+   "sodir": "GRANE",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "2RE": {
+   "name": "Grena Knutsen",
+   "icao": "XGRE",
+   "type": "fartøy"
+  },
+  "1WG": {
+   "name": "Gudrun",
+   "icao": "ENWG",
+   "lat": 58.8452,
+   "lon": 1.7437,
+   "src": "sodir",
+   "sodir": "GUDRUN",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1FA": {
+   "name": "Gullfaks-A",
+   "icao": "ENGA",
+   "lat": 61.1761,
+   "lon": 2.1891,
+   "src": "sodir",
+   "sodir": "GULLFAKS A",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1QG": {
+   "name": "Gullfaks-B",
+   "icao": "ENQG",
+   "lat": 61.2029,
+   "lon": 2.2013,
+   "src": "sodir",
+   "sodir": "GULLFAKS B",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1GC": {
+   "name": "Gullfaks-C",
+   "icao": "ENGC",
+   "lat": 61.2149,
+   "lon": 2.2739,
+   "src": "sodir",
+   "sodir": "GULLFAKS C",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1BH": {
+   "name": "Haakonsvern",
+   "icao": "ENBH"
+  },
+  "3HV": {
+   "name": "Haven",
+   "icao": "XHAV",
+   "type": "flotell",
+   "lat": 56.2738,
+   "lon": 3.3932,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:56Z",
+   "aisDest": "VALLHALL FIELD",
+   "at": "VALHALL PH",
+   "op": "Aker BP",
+   "opSrc": "ais-innretning",
+   "mmsi": 210288000,
+   "mmsiSrc": "ais-navn"
+  },
+  "8UB": {
+   "name": "Havila Subsea",
+   "icao": "XSUB",
+   "type": "fartøy",
+   "lat": 59.4101,
+   "lon": 5.2593,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "aisDest": "STATIONARY ON DP",
+   "mmsi": 259073000,
+   "mmsiSrc": "ais-navn"
+  },
+  "3AT": {
+   "name": "Havila Troll",
+   "icao": "XHAT",
+   "type": "fartøy"
+  },
+  "9HE": {
+   "name": "Heidrun B",
+   "icao": "ENUR",
+   "lat": 65.3433,
+   "lon": 7.3672,
+   "src": "ourairports",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1HE": {
+   "name": "Heidrun Tlp",
+   "icao": "ENHE",
+   "lat": 65.3258,
+   "lon": 7.3175,
+   "src": "sodir",
+   "sodir": "HEIDRUN",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1SH": {
+   "name": "Hermod",
+   "icao": "XHMO",
+   "type": "fartøy"
+  },
+  "3IK": {
+   "name": "Hilda Knutsen",
+   "icao": "XHKN",
+   "type": "fartøy",
+   "lat": 61.6358,
+   "lon": 1.6977,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "aisDest": "PENGUINS FPSO",
+   "mmsi": 257895000,
+   "mmsiSrc": "ais-navn"
+  },
+  "1WH": {
+   "name": "Hod B",
+   "icao": "ENWH",
+   "lat": 56.1808,
+   "lon": 3.4653,
+   "src": "sodir",
+   "sodir": "HOD B",
+   "op": "Aker BP",
+   "opSrc": "innretning"
+  },
+  "1BG": {
+   "name": "Hospital Bergen Grønviksøren",
+   "icao": "ENBG",
+   "lat": 60.3799,
+   "lon": 5.346,
+   "src": "ourairports"
+  },
+  "1BX": {
+   "name": "Hospital Bergen Haukeland",
+   "icao": "ENBX"
+  },
+  "1RH": {
+   "name": "Hospital Oslo Rikshospitalet",
+   "icao": "ENRH",
+   "lat": 59.9485,
+   "lon": 10.7161,
+   "src": "ourairports"
+  },
+  "8SX": {
+   "name": "Hospital Stavanger",
+   "icao": "ENSX",
+   "lat": 58.9521,
+   "lon": 5.7309,
+   "src": "ourairports"
+  },
+  "1UH": {
+   "name": "Hospital Oslo Ullevål",
+   "icao": "ENUH",
+   "lat": 59.9362,
+   "lon": 10.7365,
+   "src": "ourairports"
+  },
+  "1HU": {
+   "name": "Hugin A",
+   "icao": "ENHU",
+   "lat": 59.8714,
+   "lon": 2.567,
+   "src": "sodir",
+   "sodir": "HUGIN A",
+   "op": "Aker BP",
+   "opSrc": "innretning"
+  },
+  "1XH": {
+   "name": "Hugin B",
+   "icao": "ENXH",
+   "lat": 59.7294,
+   "lon": 2.5596,
+   "src": "sodir",
+   "sodir": "HUGIN B",
+   "op": "Aker BP",
+   "opSrc": "innretning"
+  },
+  "9IK": {
+   "name": "Ingrid Knutsen",
+   "icao": "XIKN",
+   "type": "fartøy"
+  },
+  "2CO": {
+   "name": "Island Constructor",
+   "icao": "XICO",
+   "type": "fartøy",
+   "lat": 61.3996,
+   "lon": 4.0657,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "aisDest": "DUVA",
+   "at": "DUVA K",
+   "op": "Vår Energi",
+   "opSrc": "ais-innretning",
+   "mmsi": 259749000,
+   "mmsiSrc": "ais-navn"
+  },
+  "1SF": {
+   "name": "Island Frontier",
+   "icao": "XISF",
+   "type": "fartøy"
+  },
+  "1SV": {
+   "name": "Island Innovator",
+   "icao": "XIIV",
+   "type": "rigg",
+   "lat": 65.286,
+   "lon": 7.3005,
+   "src": "ais-spor",
+   "aisTime": "2026-09-09T04:05Z",
+   "at": "HEIDRUN C",
+   "op": "Equinor",
+   "opSrc": "ais-innretning",
+   "mmsi": 259081000,
+   "mmsiSrc": "kystverket-søk"
+  },
+  "2WE": {
+   "name": "Island Wellserver",
+   "icao": "XIWE",
+   "type": "fartøy",
+   "lat": 61.0972,
+   "lon": 2.2756,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "aisDest": "GULLFAKS F",
+   "at": "GULLFAKS SØR G",
+   "op": "Equinor",
+   "opSrc": "ais-innretning",
+   "mmsi": 257202000,
+   "mmsiSrc": "ais-navn"
+  },
+  "2IA": {
+   "name": "Ivar Aasen",
+   "icao": "ENWI",
    "lat": 58.9223,
    "lon": 2.1981,
-   "well": "16/1-D-6 C",
-   "field": "IVAR AASEN",
-   "wellStart": "2026-11-17",
-   "wellDone": null
+   "src": "sodir",
+   "sodir": "IVAR AASEN",
+   "op": "Aker BP",
+   "opSrc": "innretning"
+  },
+  "1JC": {
+   "name": "Johan Castberg",
+   "icao": "ENUJ",
+   "lat": 72.484,
+   "lon": 20.2371,
+   "src": "sodir",
+   "sodir": "JOHAN CASTBERG FPSO",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1JS": {
+   "name": "Johan Sverdrup",
+   "icao": "ENJS",
+   "lat": 58.8359,
+   "lon": 2.5473,
+   "src": "sodir",
+   "sodir": "JOHAN SVERDRUP LQ",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1XN": {
+   "name": "Jotun FPSO",
+   "icao": "ENXN",
+   "lat": 59.2464,
+   "lon": 2.4019,
+   "src": "sodir",
+   "sodir": "JOTUN FPSO",
+   "op": "Vår Energi",
+   "opSrc": "innretning"
+  },
+  "1UK": {
+   "name": "Kristin",
+   "icao": "ENUK",
+   "lat": 64.994,
+   "lon": 6.5513,
+   "src": "sodir",
+   "sodir": "KRISTIN",
+   "op": "Equinor",
+   "opSrc": "felt"
+  },
+  "1QK": {
+   "name": "Kvitebjørn",
+   "icao": "ENQK",
+   "lat": 61.0803,
+   "lon": 2.4997,
+   "src": "sodir",
+   "sodir": "KVITEBJØRN",
+   "op": "Equinor",
+   "opSrc": "felt"
+  },
+  "2ER": {
+   "name": "Leiv Eiriksson",
+   "icao": "XLER",
+   "type": "rigg"
+  },
+  "3OR": {
+   "name": "Lorelay",
+   "icao": "XLOR",
+   "type": "fartøy"
+  },
+  "1IR": {
+   "name": "Maersk Innovator",
+   "icao": "XMIR",
+   "type": "fartøy"
   },
   "2IG": {
    "name": "Noble Integrator",
-   "rig": true,
-   "sodir": "NOBLE INTEGRATOR",
-   "lat": 59.8715,
-   "lon": 2.5676,
+   "icao": "XMIG",
+   "type": "rigg",
+   "lat": 56.25,
+   "lon": 3.349,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "aisDest": "VALHALL",
+   "at": "VALHALL FLANKE VEST",
+   "op": "Aker BP",
+   "opSrc": "ais-innretning",
+   "mmsi": 538010630,
+   "mmsiSrc": "ncs-production",
    "well": "25/2-D-4 Y4",
    "field": "HUGIN",
    "wellStart": "2026-08-16",
-   "wellDone": "2026-08-24"
-  }
- },
- "installations": {
-  "BE": {
-   "name": "Balder A FPU",
-   "lat": 59.1906,
-   "lon": 2.3581
+   "wellDone": "2026-08-24",
+   "contract": "Aker BP 2024-04-01–2027-11-30"
   },
-  "DP": {
-   "name": "Draupner",
-   "lat": 58.1881,
-   "lon": 2.4711
+  "1IT": {
+   "name": "Noble Interceptor",
+   "icao": "XMIT",
+   "type": "rigg",
+   "lat": 56.2746,
+   "lon": 3.3997,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:53Z",
+   "aisDest": "VALHALL PWP",
+   "at": "VALHALL PWP",
+   "op": "Aker BP",
+   "opSrc": "manuell",
+   "mmsi": 538010662,
+   "mmsiSrc": "ncs-production",
+   "contract": "Aker BP 2026-09-01–2027-01-31"
   },
-  "DR": {
-   "name": "Draugen",
-   "lat": 64.3556,
-   "lon": 7.7917
+  "2ID": {
+   "name": "Noble Intrepid",
+   "icao": "XMID",
+   "type": "rigg",
+   "mmsi": 538010631,
+   "mmsiSrc": "ncs-production",
+   "op": "DNO",
+   "opSrc": "siste brønn",
+   "well": "2/6-8 S",
+   "field": null,
+   "wellStart": "2025-09-01",
+   "wellDone": "2025-11-23",
+   "lat": 56.6833,
+   "lon": 3.8007,
+   "src": "sodir-brønn"
   },
-  "FB": {
-   "name": "Statfjord B",
-   "lat": 61.2064,
-   "lon": 1.8289
+  "2IV": {
+   "name": "Noble Invincible",
+   "icao": "XMKI",
+   "type": "rigg",
+   "lat": 58.9209,
+   "lon": 2.1973,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:54Z",
+   "aisDest": "VALHALL",
+   "at": "IVAR AASEN",
+   "op": "Aker BP",
+   "opSrc": "ais-innretning",
+   "mmsi": 538010632,
+   "mmsiSrc": "ncs-production",
+   "well": "16/1-D-6 C",
+   "field": "IVAR AASEN",
+   "wellStart": "2026-11-17",
+   "contract": "Aker BP 2024-12-01–2027-11-30"
   },
-  "GA": {
-   "name": "Gullfaks A",
-   "lat": 61.1756,
-   "lon": 2.1875
+  "2MR": {
+   "name": "Maersk Reacher",
+   "icao": "XMRA",
+   "type": "fartøy"
   },
-  "GC": {
-   "name": "Gullfaks C",
-   "lat": 61.2141,
-   "lon": 2.271
-  },
-  "HE": {
-   "name": "Heidrun A",
-   "lat": 65.3256,
-   "lon": 7.3158
-  },
-  "HM": {
-   "name": "Heimdal",
-   "lat": 59.5667,
-   "lon": 2.2333
-  },
-  "JC": {
-   "name": "Johan Castberg FPSO",
-   "lat": 72.484,
-   "lon": 20.2371
-  },
-  "JS": {
-   "name": "Johan Sverdrup",
-   "lat": 58.8353,
-   "lon": 2.5456
-  },
-  "LA": {
-   "name": "Ula",
-   "lat": 57.1117,
-   "lon": 2.8467
-  },
-  "LE": {
-   "name": "Ekofisk",
-   "lat": 56.5333,
-   "lon": 3.2167
-  },
-  "NE": {
-   "name": "Norne A",
-   "lat": 66.0333,
-   "lon": 8.0833
-  },
-  "OA": {
-   "name": "Oseberg A",
-   "lat": 60.4914,
-   "lon": 2.8256
-  },
-  "OC": {
-   "name": "Oseberg C",
-   "lat": 60.6078,
-   "lon": 2.7744
-  },
-  "QA": {
-   "name": "Troll A",
-   "lat": 60.645,
-   "lon": 3.7247
-  },
-  "QB": {
-   "name": "Troll B FPU",
-   "lat": 60.7739,
-   "lon": 3.5014
-  },
-  "QC": {
-   "name": "Troll C FPU",
-   "lat": 60.8858,
-   "lon": 3.6097
-  },
-  "QD": {
-   "name": "Brage A",
-   "lat": 60.5419,
-   "lon": 3.0458
-  },
-  "QE": {
-   "name": "Oseberg East",
-   "lat": 60.7,
-   "lon": 2.9336
-  },
-  "QG": {
-   "name": "Gullfaks B",
-   "lat": 61.2021,
-   "lon": 2.1988
-  },
-  "QJ": {
-   "name": "Gjøa",
-   "lat": 61.3317,
-   "lon": 3.895
-  },
-  "QK": {
-   "name": "Kvitebjørn",
-   "lat": 61.0833,
-   "lon": 2.5
-  },
-  "QL": {
-   "name": "Martin Linge B",
-   "lat": 60.4983,
-   "lon": 2.0733
-  },
-  "QM": {
+  "1QM": {
    "name": "Martin Linge A",
-   "lat": 60.5075,
-   "lon": 2.0147
+   "icao": "ENQM",
+   "lat": 60.5062,
+   "lon": 2.0148,
+   "src": "sodir",
+   "sodir": "MARTIN LINGE A",
+   "op": "Equinor",
+   "opSrc": "innretning"
   },
-  "QO": {
-   "name": "Oseberg South",
-   "lat": 60.3897,
-   "lon": 2.7956
+  "2ML": {
+   "name": "Martin Linge B",
+   "icao": "ENQL",
+   "lat": 60.4978,
+   "lon": 2.0736,
+   "src": "sodir",
+   "sodir": "MARTIN LINGE B",
+   "op": "Equinor",
+   "opSrc": "innretning"
   },
-  "QR": {
-   "name": "Snorre B",
-   "lat": 61.5167,
-   "lon": 2.2167
+  "9AN": {
+   "name": "Nansen Spirit",
+   "icao": "XNAN",
+   "type": "fartøy"
   },
-  "QS": {
-   "name": "Statfjord C",
-   "lat": 61.2961,
-   "lon": 1.9008
+  "2AG": {
+   "name": "Navion Anglia",
+   "icao": "XNAG",
+   "type": "fartøy"
   },
-  "QV": {
-   "name": "Visund A",
-   "lat": 61.3697,
-   "lon": 2.4572
+  "1AO": {
+   "name": "Navion Oceania",
+   "icao": "XNAO",
+   "type": "fartøy"
   },
-  "QW": {
-   "name": "Valemon",
-   "lat": 61.04,
-   "lon": 2.3669
-  },
-  "SE": {
-   "name": "Snorre A",
-   "lat": 61.4489,
-   "lon": 2.1425
-  },
-  "SF": {
-   "name": "Statfjord A",
-   "lat": 61.2552,
-   "lon": 1.8521
-  },
-  "SL": {
-   "name": "Sleipner A",
-   "lat": 58.3667,
-   "lon": 1.9069
-  },
-  "UA": {
-   "name": "Kristin FPU",
-   "lat": 64.994,
-   "lon": 6.5513
-  },
-  "UB": {
-   "name": "Åsgard B FPU",
-   "lat": 65.1101,
-   "lon": 6.7894
-  },
-  "UC": {
-   "name": "Åsgard C FSO (Jorunn Knutsen)",
-   "lat": 65.1311,
-   "lon": 6.864
-  },
-  "UD": {
+  "1NJ": {
    "name": "Njord A",
-   "lat": 64.2707,
-   "lon": 7.2001
+   "icao": "ENUD",
+   "lat": 64.271,
+   "lon": 7.2015,
+   "src": "sodir",
+   "sodir": "NJORD A",
+   "op": "Equinor",
+   "opSrc": "innretning"
   },
-  "UE": {
+  "1NI": {
    "name": "Njord B",
-   "lat": 64.2711,
-   "lon": 7.2014
+   "icao": "ENUE",
+   "lat": 64.2721,
+   "lon": 7.2531,
+   "src": "sodir",
+   "sodir": "NJORD BRAVO",
+   "op": "Equinor",
+   "opSrc": "innretning"
   },
-  "UG": {
-   "name": "Goliat",
-   "lat": 71.3,
-   "lon": 22.25
+  "7VI": {
+   "name": "NKT Victoria",
+   "icao": "XNVI",
+   "type": "fartøy"
   },
-  "UK": {
-   "name": "Åsgard A FPSO",
-   "lat": 65.0641,
-   "lon": 6.7257
+  "1NF": {
+   "name": "Normand Frontier",
+   "icao": "XNFR",
+   "type": "fartøy"
   },
-  "UN": {
-   "name": "Aasta Hansteen FPU",
-   "lat": 67.0408,
-   "lon": 7.055
+  "9JX": {
+   "name": "Normand Jarstein",
+   "icao": "XNJA",
+   "type": "flotell"
   },
-  "UR": {
-   "name": "Heidrun B",
-   "lat": 65.3433,
-   "lon": 7.3672
+  "1SU": {
+   "name": "Normand Subsea",
+   "icao": "XNSU",
+   "type": "fartøy",
+   "lat": 59.862,
+   "lon": 2.5092,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "aisDest": "YGGDRASIL FIELD",
+   "mmsi": 258377000,
+   "mmsiSrc": "ais-navn"
   },
-  "US": {
-   "name": "Skarv",
-   "lat": 65.6997,
-   "lon": 7.6508
+  "1MV": {
+   "name": "Normand Vision",
+   "icao": "XNMV",
+   "type": "fartøy"
   },
-  "WA": {
-   "name": "Alvheim FPSO",
-   "lat": 59.5667,
-   "lon": 1.9917
+  "1NE": {
+   "name": "Norne",
+   "icao": "ENNE",
+   "lat": 66.0273,
+   "lon": 8.0884,
+   "src": "sodir",
+   "sodir": "NORNE FPSO",
+   "op": "Equinor",
+   "opSrc": "felt"
   },
-  "WE": {
-   "name": "Edvard Grieg",
-   "lat": 58.8425,
-   "lon": 2.2472
+  "1GT": {
+   "name": "North Sea Giant",
+   "icao": "XNGT",
+   "type": "fartøy",
+   "lat": 59.4218,
+   "lon": 5.2467,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:53Z",
+   "aisDest": "NOHAU",
+   "mmsi": 259362000,
+   "mmsiSrc": "ais-navn"
   },
-  "WF": {
-   "name": "Valhall Flanke Vest",
-   "lat": 56.2513,
-   "lon": 3.3491
+  "1VO": {
+   "name": "Oceanic",
+   "icao": "XMVO",
+   "type": "fartøy"
   },
-  "WG": {
-   "name": "Gudrun",
-   "lat": 58.845,
-   "lon": 1.7433
+  "4OL": {
+   "name": "Olympic Ares",
+   "icao": "XOLA",
+   "type": "fartøy",
+   "lat": 59.3371,
+   "lon": 5.307,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "aisDest": "HUSOYA",
+   "mmsi": 257341000,
+   "mmsiSrc": "ais-navn"
   },
-  "WH": {
-   "name": "Hod B",
-   "lat": 56.1808,
-   "lon": 3.4653
+  "1CH": {
+   "name": "Olympic Challenger",
+   "icao": "XOCH",
+   "type": "fartøy"
   },
-  "WI": {
-   "name": "Ivar Aasen",
-   "lat": 58.9222,
-   "lon": 2.1978
+  "1QO": {
+   "name": "Oseberg Sør",
+   "icao": "ENQO",
+   "lat": 60.3902,
+   "lon": 2.797,
+   "src": "sodir",
+   "sodir": "OSEBERG SØR",
+   "op": "Equinor",
+   "opSrc": "innretning"
   },
-  "WK": {
-   "name": "Gina Krog",
-   "lat": 58.5714,
-   "lon": 1.6953
+  "1LT": {
+   "name": "Olympic Triton",
+   "icao": "XOLT",
+   "type": "fartøy"
   },
-  "WR": {
-   "name": "Randgrid",
-   "lat": 58.5833,
-   "lon": 1.7328
+  "8QE": {
+   "name": "Oseberg Øst",
+   "icao": "ENQE",
+   "lat": 60.7005,
+   "lon": 2.9352,
+   "src": "sodir",
+   "sodir": "OSEBERG ØST",
+   "op": "Equinor",
+   "opSrc": "innretning"
   },
-  "WS": {
-   "name": "Eldfisk S",
-   "lat": 56.3736,
-   "lon": 3.2628
+  "3OA": {
+   "name": "Oseberg-A",
+   "icao": "ENOA",
+   "lat": 60.4919,
+   "lon": 2.8273,
+   "src": "sodir",
+   "sodir": "OSEBERG A",
+   "op": "Equinor",
+   "opSrc": "innretning"
   },
-  "WV": {
-   "name": "Valhall PH",
-   "lat": 56.2833,
-   "lon": 3.4
+  "2OC": {
+   "name": "Oseberg-C",
+   "icao": "ENOC",
+   "lat": 60.6083,
+   "lon": 2.7756,
+   "src": "sodir",
+   "sodir": "OSEBERG C",
+   "op": "Equinor",
+   "opSrc": "innretning"
   },
-  "WY": {
-   "name": "Yme Inspirer",
-   "lat": 57.4888,
-   "lon": 4.3212
+  "6EA": {
+   "name": "Peary Spirit",
+   "icao": "XPSP",
+   "type": "fartøy"
   },
-  "XA": {
-   "name": "Ekofisk A",
-   "lat": 56.5203,
-   "lon": 3.2214
+  "1XP": {
+   "name": "Petrojarl Varg",
+   "icao": "ENXP",
+   "op": "Repsol",
+   "opSrc": "innretning"
   },
-  "XB": {
-   "name": "Eldfisk B",
-   "lat": 56.4186,
-   "lon": 3.2169
+  "6SI": {
+   "name": "Pioneering Spirit",
+   "icao": "XPSI",
+   "type": "fartøy"
   },
-  "XD": {
-   "name": "Ekofisk D",
-   "lat": 56.5625,
-   "lon": 3.0842
+  "88J": {
+   "name": "Pyramiden",
+   "icao": "ENPY",
+   "lat": 78.6523,
+   "lon": 16.3372,
+   "src": "ourairports"
   },
-  "XH": {
-   "name": "Hod",
-   "lat": 56.1758,
-   "lon": 3.4586
+  "JUL": {
+   "name": "Reisen til julestjernen",
+   "icao": "XJUL",
+   "type": "fartøy"
   },
-  "XI": {
-   "name": "Valhall Flank North",
-   "lat": 56.3239,
-   "lon": 3.3511
-  },
-  "XJ": {
-   "name": "Valhall Flank South",
-   "lat": 56.2269,
-   "lon": 3.4358
-  },
-  "XK": {
-   "name": "Ekofisk K",
-   "lat": 56.5653,
-   "lon": 3.2047
-  },
-  "XL": {
-   "name": "Eldfisk A",
-   "lat": 56.3761,
-   "lon": 3.2644
-  },
-  "XM": {
-   "name": "Embla",
-   "lat": 56.3325,
-   "lon": 3.2469
-  },
-  "XN": {
-   "name": "Jotun FPSO",
-   "lat": 59.2464,
-   "lon": 2.4019
-  },
-  "XO": {
+  "1XO": {
    "name": "Ringhorne",
-   "lat": 59.2667,
-   "lon": 2.45
+   "icao": "ENXO",
+   "lat": 59.2661,
+   "lon": 2.4499,
+   "src": "sodir",
+   "sodir": "RINGHORNE",
+   "op": "Vår Energi",
+   "opSrc": "innretning"
   },
-  "XR": {
-   "name": "Tambar",
-   "lat": 56.9833,
-   "lon": 2.9583
+  "5ON": {
+   "name": "Rowan Norway",
+   "icao": "XRNO",
+   "type": "rigg"
   },
-  "XT": {
-   "name": "Tor",
-   "lat": 56.6414,
-   "lon": 3.3256
+  "8RS": {
+   "name": "Rowan Stavanger",
+   "icao": "XRSA",
+   "type": "rigg"
   },
-  "XW": {
-   "name": "Grane",
-   "lat": 59.165,
-   "lon": 2.4867
+  "2AB": {
+   "name": "Safe Boreas",
+   "icao": "XSAB",
+   "type": "rigg"
   },
-  "XZ": {
+  "3SC": {
+   "name": "Safe Scandinavia",
+   "icao": "XSSC",
+   "type": "flotell"
+  },
+  "1AI": {
+   "name": "Saipem 7000",
+   "icao": "XSAI",
+   "type": "fartøy"
+  },
+  "8WF": {
+   "name": "Sanco Swift",
+   "icao": "XSWF",
+   "type": "fartøy"
+  },
+  "1CD": {
+   "name": "Scarabeo 8",
+   "icao": "XSCD",
+   "type": "rigg",
+   "lat": 59.9997,
+   "lon": 2.3697,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "aisDest": "FULLA",
+   "at": "FULLA",
+   "op": "Aker BP",
+   "opSrc": "ais-innretning",
+   "mmsi": 308928000,
+   "mmsiSrc": "ncs-production",
+   "well": "25/2-S-4 CH",
+   "field": "HUGIN SATELLITTER",
+   "wellStart": "2026-10-29",
+   "contract": "Aker BP 2026-01-01–2026-12-31"
+  },
+  "5PI": {
+   "name": "Scott Spirit",
+   "icao": "XSCS",
+   "type": "fartøy"
+  },
+  "9SR": {
+   "name": "Siem Stingray",
+   "icao": "XSSR",
+   "type": "fartøy",
+   "lat": 59.1096,
+   "lon": 5.4858,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "aisDest": "DUSAVIK",
+   "mmsi": 311001327,
+   "mmsiSrc": "ais-navn"
+  },
+  "9SV": {
+   "name": "Seven Arctic",
+   "icao": "XSVA",
+   "type": "fartøy"
+  },
+  "9AA": {
+   "name": "Seven Atlantic",
+   "icao": "XSAA",
+   "type": "fartøy"
+  },
+  "2FL": {
+   "name": "Seven Falcon",
+   "icao": "XSFL",
+   "type": "fartøy"
+  },
+  "9SO": {
+   "name": "Seven Oceanic",
+   "icao": "XSER",
+   "type": "fartøy"
+  },
+  "4OC": {
+   "name": "Seven Oceans",
+   "icao": "XSOC",
+   "type": "fartøy"
+  },
+  "3ES": {
+   "name": "Seven Seas",
+   "icao": "XSVN",
+   "type": "fartøy"
+  },
+  "8SV": {
+   "name": "Seven Vega",
+   "icao": "XSVE",
+   "type": "fartøy"
+  },
+  "9EV": {
+   "name": "Seven Viking",
+   "icao": "XAVI",
+   "type": "fartøy",
+   "lat": 72.5406,
+   "lon": 20.3573,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:56Z",
+   "aisDest": "JOHAN CASTBERG",
+   "at": "JOHAN CASTBERG EC",
+   "op": "Equinor",
+   "opSrc": "ais-innretning",
+   "mmsi": 257973000,
+   "mmsiSrc": "ais-navn"
+  },
+  "9DB": {
+   "name": "Shelf Drilling Barsk",
+   "icao": "XSDB",
+   "type": "rigg",
+   "lat": 58.8438,
+   "lon": 1.7429,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "aisDest": "GUDRUN PLATFORM",
+   "at": "GUDRUN",
+   "op": "Equinor",
+   "opSrc": "ais-innretning",
+   "mmsi": 636016111,
+   "mmsiSrc": "ncs-production",
+   "well": "15/3-A-3",
+   "field": "GUDRUN",
+   "wellStart": "2026-07-22",
+   "contract": "Equinor 2024-11-01–2026-12-31"
+  },
+  "2BA": {
+   "name": "Siem Barracuda",
+   "icao": "XSBA",
+   "type": "fartøy"
+  },
+  "9SK": {
+   "name": "Sindre Knutsen",
+   "icao": "XSKN",
+   "type": "fartøy"
+  },
+  "1AE": {
+   "name": "Skandi Acergy",
+   "icao": "XSAE",
+   "type": "fartøy",
+   "lat": 59.0242,
+   "lon": 5.6168,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "aisDest": "NO SVG",
+   "mmsi": 257691000,
+   "mmsiSrc": "ais-navn"
+  },
+  "9AF": {
+   "name": "Skandi Africa",
+   "icao": "XSAF",
+   "type": "fartøy"
+  },
+  "3SK": {
+   "name": "Skarv",
+   "icao": "ENUS",
+   "lat": 65.6978,
+   "lon": 7.6511,
+   "src": "sodir",
+   "sodir": "SKARV FPSO",
+   "op": "Aker BP",
+   "opSrc": "innretning"
+  },
+  "1SL": {
+   "name": "Sleipner A",
+   "icao": "ENSL",
+   "lat": 58.3673,
+   "lon": 1.9086,
+   "src": "sodir",
+   "sodir": "SLEIPNER A",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1XZ": {
    "name": "Sleipner B",
+   "icao": "ENXZ",
+   "lat": 58.4179,
+   "lon": 1.7179,
+   "src": "sodir",
+   "sodir": "SLEIPNER B",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1PS": {
+   "name": "Sleipnir",
+   "icao": "XSPR",
+   "type": "fartøy"
+  },
+  "3SE": {
+   "name": "Snorre A",
+   "icao": "ENSE",
+   "lat": 61.4493,
+   "lon": 2.1443,
+   "src": "sodir",
+   "sodir": "SNORRE A",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1QR": {
+   "name": "Snorre B",
+   "icao": "ENQR",
+   "lat": 61.5254,
+   "lon": 2.2115,
+   "src": "sodir",
+   "sodir": "SNORRE B",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1OL": {
+   "name": "Solitaire",
+   "icao": "XSOL",
+   "type": "fartøy"
+  },
+  "8SF": {
+   "name": "Statfjord A",
+   "icao": "ENSF",
+   "lat": 61.2557,
+   "lon": 1.8539,
+   "src": "sodir",
+   "sodir": "STATFJORD A",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1FB": {
+   "name": "Statfjord B",
+   "icao": "ENFB",
+   "lat": 61.2069,
+   "lon": 1.8306,
+   "src": "sodir",
+   "sodir": "STATFJORD B",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1QS": {
+   "name": "Statfjord C",
+   "icao": "ENQS",
+   "lat": 61.2966,
+   "lon": 1.9025,
+   "src": "sodir",
+   "sodir": "STATFJORD C",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "4ON": {
+   "name": "Stena Don",
+   "icao": "XSDO",
+   "type": "rigg",
+   "lat": 61.6305,
+   "lon": 1.4942,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "aisDest": "PENGUINS",
+   "mmsi": 232020225,
+   "mmsiSrc": "ais-navn"
+  },
+  "1NA": {
+   "name": "Stena Natalita",
+   "icao": "XSTN",
+   "type": "fartøy"
+  },
+  "1SI": {
+   "name": "Stena Sirita",
+   "icao": "XSSI",
+   "type": "fartøy"
+  },
+  "6XR": {
+   "name": "Tambar",
+   "icao": "ENXR",
+   "lat": 56.9828,
+   "lon": 2.9588,
+   "src": "sodir",
+   "sodir": "TAMBAR",
+   "op": "Aker BP",
+   "opSrc": "innretning"
+  },
+  "1HF": {
+   "name": "Thialf",
+   "icao": "XTHF",
+   "type": "fartøy"
+  },
+  "6UT": {
+   "name": "Torill Knutsen",
+   "icao": "XTUT",
+   "type": "fartøy"
+  },
+  "4BA": {
+   "name": "Transocean Barents",
+   "icao": "XABA",
+   "type": "rigg",
+   "mmsi": 538004907,
+   "mmsiSrc": "ncs-production"
+  },
+  "5TA": {
+   "name": "Transocean Arctic",
+   "icao": "XTAR",
+   "type": "rigg"
+  },
+  "8NA": {
+   "name": "Transocean Enabler",
+   "icao": "XENA",
+   "type": "rigg",
+   "lat": 72.3904,
+   "lon": 20.1255,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:56Z",
+   "aisDest": "JOHAN CASTBERG",
+   "at": "JOHAN CASTBERG CC",
+   "op": "Equinor",
+   "opSrc": "ais-innretning",
+   "mmsi": 258615000,
+   "mmsiSrc": "ncs-production",
+   "well": "7220/7-CC-1 Y1H",
+   "field": "JOHAN CASTBERG",
+   "wellStart": "2026-11-21",
+   "contract": "Equinor 2026-05-01–2026-12-31"
+  },
+  "1OE": {
+   "name": "Transocean Encourage",
+   "icao": "XENC",
+   "type": "rigg",
+   "lat": 65.3694,
+   "lon": 7.3547,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:55Z",
+   "aisDest": "HEIDRUN F",
+   "at": "HEIDRUN F",
+   "op": "Equinor",
+   "opSrc": "ais-innretning",
+   "mmsi": 258627000,
+   "mmsiSrc": "ncs-production",
+   "well": "6507/8-F-3 BH",
+   "field": "HEIDRUN",
+   "wellStart": "2026-11-16",
+   "contract": "Equinor 2026-01-01–2027-05-31"
+  },
+  "9SN": {
+   "name": "Transocean Endurance",
+   "icao": "XSEN",
+   "type": "rigg",
+   "mmsi": 538010768,
+   "mmsiSrc": "ncs-production"
+  },
+  "1EQ": {
+   "name": "Transocean Equinox",
+   "icao": "XSEQ",
+   "type": "rigg"
+  },
+  "4NO": {
+   "name": "Transocean Norge",
+   "icao": "XTNO",
+   "type": "rigg",
+   "lat": 67.027,
+   "lon": 5.3032,
+   "src": "ais-spor",
+   "aisTime": "2026-09-12T18:05Z",
+   "at": "IRPA",
+   "op": "Equinor",
+   "opSrc": "ais-innretning",
+   "mmsi": 538007928,
+   "mmsiSrc": "ncs-production",
+   "well": "6705/10-A-2 H",
+   "field": "IRPA",
+   "wellStart": "2026-07-06"
+  },
+  "6SP": {
+   "name": "Transocean Spitsbergen",
+   "icao": "XASP",
+   "type": "rigg",
+   "lat": 64.8806,
+   "lon": 6.4331,
+   "src": "ais-spor",
+   "aisTime": "2026-09-12T17:34Z",
+   "at": "KRISTIN Q",
+   "op": "Equinor",
+   "opSrc": "ais-innretning",
+   "mmsi": 538004905,
+   "mmsiSrc": "ncs-production",
+   "well": "6507/11-WA-1 H",
+   "field": "HALTEN ØST",
+   "wellStart": "2025-09-30",
+   "wellDone": "2025-11-06",
+   "contract": "Equinor 2026-09-01–2027-04-30"
+  },
+  "1QA": {
+   "name": "Troll A",
+   "icao": "ENQA",
+   "lat": 60.6456,
+   "lon": 3.7265,
+   "src": "sodir",
+   "sodir": "TROLL A",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1QB": {
+   "name": "Troll B",
+   "icao": "ENQB",
+   "lat": 60.7744,
+   "lon": 3.5032,
+   "src": "sodir",
+   "sodir": "TROLL B",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1QC": {
+   "name": "Troll C",
+   "icao": "ENQC",
+   "lat": 60.8863,
+   "lon": 3.6114,
+   "src": "sodir",
+   "sodir": "TROLL C",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "4LA": {
+   "name": "Ula",
+   "icao": "ENLA",
+   "lat": 57.1111,
+   "lon": 2.846,
+   "src": "sodir",
+   "sodir": "ULA QP",
+   "op": "Aker BP",
+   "opSrc": "innretning"
+  },
+  "ZZZ": {
+   "name": "Unknown",
+   "icao": "ZZZZ"
+  },
+  "2VO": {
+   "name": "Valaris Viking",
+   "icao": "XVVI",
+   "type": "rigg"
+  },
+  "1QW": {
+   "name": "Valemon",
+   "icao": "ENQW",
+   "lat": 61.0407,
+   "lon": 2.339,
+   "src": "sodir",
+   "sodir": "VALEMON",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1XI": {
+   "name": "Valhall Flank North",
+   "icao": "ENXI",
+   "lat": 56.3244,
+   "lon": 3.3526,
+   "src": "sodir",
+   "sodir": "VALHALL FLANKE NORD",
+   "op": "Aker BP",
+   "opSrc": "innretning"
+  },
+  "1XJ": {
+   "name": "Valhall Flank South",
+   "icao": "ENXJ",
+   "lat": 56.2277,
+   "lon": 3.4374,
+   "src": "sodir",
+   "sodir": "VALHALL FLANKE SØR",
+   "op": "Aker BP",
+   "opSrc": "innretning"
+  },
+  "9WF": {
+   "name": "Valhall Flank West",
+   "icao": "ENWF",
+   "lat": 56.2513,
+   "lon": 3.3491,
+   "src": "sodir",
+   "sodir": "VALHALL FLANKE VEST",
+   "op": "Aker BP",
+   "opSrc": "innretning"
+  },
+  "1WV": {
+   "name": "Valhall PH",
+   "icao": "ENWV",
+   "lat": 56.2755,
+   "lon": 3.3956,
+   "src": "sodir",
+   "sodir": "VALHALL PH",
+   "op": "Aker BP",
+   "opSrc": "innretning"
+  },
+  "1VH": {
+   "name": "Valhall QP",
+   "icao": "ENVH",
+   "op": "Aker BP",
+   "opSrc": "felt"
+  },
+  "1QF": {
+   "name": "Veslefrikk A",
+   "icao": "ENQF",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1VF": {
+   "name": "Veslefrikk B",
+   "icao": "ENVF",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1NN": {
+   "name": "Viking Neptun",
+   "icao": "XVNN",
+   "type": "fartøy"
+  },
+  "2VI": {
+   "name": "Viking Wind Power",
+   "icao": "XSEV",
+   "type": "fartøy"
+  },
+  "1IN": {
+   "name": "Vinland",
+   "icao": "XVIN",
+   "type": "fartøy"
+  },
+  "1QV": {
+   "name": "Visund",
+   "icao": "ENQV",
+   "lat": 61.3702,
+   "lon": 2.4589,
+   "src": "sodir",
+   "sodir": "VISUND",
+   "op": "Equinor",
+   "opSrc": "felt"
+  },
+  "3OL": {
+   "name": "Volantis",
+   "icao": "XVOL",
+   "type": "fartøy"
+  },
+  "2EL": {
+   "name": "West Elara",
+   "icao": "XWEL",
+   "type": "rigg",
    "lat": 58.4167,
-   "lon": 1.7167
+   "lon": 1.7144,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:54Z",
+   "aisDest": "SLEIPNER B",
+   "at": "SLEIPNER B",
+   "op": "Equinor",
+   "opSrc": "ais-innretning",
+   "mmsi": 259783000,
+   "mmsiSrc": "ncs-production",
+   "well": "2/7-NC-3 H",
+   "field": "ELDFISK",
+   "wellStart": "2025-01-29",
+   "wellDone": "2025-03-13"
+  },
+  "1HR": {
+   "name": "West Hercules",
+   "icao": "XWHR",
+   "type": "rigg",
+   "lat": 59.6049,
+   "lon": 5.766,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:51Z",
+   "aisDest": "OLEN NORWAY",
+   "mmsi": 210566000,
+   "mmsiSrc": "ncs-production"
+  },
+  "4LN": {
+   "name": "Linus",
+   "icao": "XWLN",
+   "type": "rigg",
+   "mmsi": 257095000,
+   "mmsiSrc": "ncs-production",
+   "op": "ConocoPhillips",
+   "opSrc": "kontrakt",
+   "well": "2/7-NA-6 H",
+   "field": "ELDFISK",
+   "wellStart": "2026-01-08",
+   "wellDone": "2026-04-06",
+   "contract": "ConocoPhillips 2019-06-01–2029-06-30",
+   "lat": 56.4247,
+   "lon": 3.2129,
+   "src": "sodir-brønn"
+  },
+  "1MI": {
+   "name": "West Mira",
+   "icao": "XWMI",
+   "type": "rigg"
+  },
+  "1PH": {
+   "name": "West Phoenix",
+   "icao": "XWPH",
+   "type": "rigg",
+   "lat": 60.8671,
+   "lon": 5.0288,
+   "src": "ais",
+   "aisTime": "2026-11-30T18:52Z",
+   "aisDest": "SKIPAVIKA",
+   "mmsi": 370506000,
+   "mmsiSrc": "ncs-production"
+  },
+  "1NW": {
+   "name": "Yme Inspirer",
+   "icao": "ENWY",
+   "lat": 57.4888,
+   "lon": 4.3212,
+   "src": "ourairports",
+   "op": "Repsol",
+   "opSrc": "felt"
+  },
+  "4UA": {
+   "name": "Åsgard A",
+   "icao": "ENUA",
+   "lat": 65.0644,
+   "lon": 6.7274,
+   "src": "sodir",
+   "sodir": "ÅSGARD A",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1UB": {
+   "name": "Åsgard B",
+   "icao": "ENUB",
+   "lat": 65.1104,
+   "lon": 6.7912,
+   "src": "sodir",
+   "sodir": "ÅSGARD B",
+   "op": "Equinor",
+   "opSrc": "innretning"
+  },
+  "1UC": {
+   "name": "Åsgard C",
+   "icao": "ENUC",
+   "lat": 65.1314,
+   "lon": 6.8658,
+   "src": "sodir",
+   "sodir": "ÅSGARD C",
+   "op": "Equinor",
+   "opSrc": "innretning"
   }
  }
 }
