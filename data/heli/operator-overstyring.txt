@@ -2,3 +2,4 @@
 # Format: Avinor-kode|Operatør|kommentar (valgfri). Overstyrer automatikken.
 # Eksempel:
 # 3HV|Equinor|Haven ligger ved Johan Sverdrup
+1IT|Aker BP|Noble Interceptor brukes av Aker BP som boligrigg (opplyst av eier av siden, 2026-11-30)

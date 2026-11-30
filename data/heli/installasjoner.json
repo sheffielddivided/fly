@@ -765,6 +765,8 @@
   "1IT": {
    "name": "Noble Interceptor",
    "icao": "XMIT",
+   "op": "Aker BP",
+   "opSrc": "manuell",
    "type": "rigg"
   },
   "2ID": {
