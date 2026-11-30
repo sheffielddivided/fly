@@ -1,0 +1,368 @@
+{
+ "_kilde": "Installasjoner: OurAirports (ourairports.com, public domain), ICAO EN?? -> Avinor-kode <siffer>??. Johan Castberg lagt til manuelt (omtrentlig posisjon). Rediger fritt.",
+ "bases": {
+  "SVG": {
+   "name": "Stavanger (Sola)",
+   "lat": 58.8767,
+   "lon": 5.6378
+  },
+  "BGO": {
+   "name": "Bergen (Flesland)",
+   "lat": 60.2934,
+   "lon": 5.2181
+  },
+  "FRO": {
+   "name": "Florø",
+   "lat": 61.5836,
+   "lon": 5.0247
+  },
+  "KSU": {
+   "name": "Kristiansund (Kvernberget)",
+   "lat": 63.1118,
+   "lon": 7.8245
+  },
+  "HFT": {
+   "name": "Hammerfest",
+   "lat": 70.6797,
+   "lon": 23.6686
+  },
+  "BNN": {
+   "name": "Brønnøysund",
+   "lat": 65.4611,
+   "lon": 12.2175
+  }
+ },
+ "installations": {
+  "BE": {
+   "name": "Balder A FPU",
+   "lat": 59.1906,
+   "lon": 2.3581
+  },
+  "DP": {
+   "name": "Draupner",
+   "lat": 58.1881,
+   "lon": 2.4711
+  },
+  "DR": {
+   "name": "Draugen",
+   "lat": 64.3556,
+   "lon": 7.7917
+  },
+  "FB": {
+   "name": "Statfjord B",
+   "lat": 61.2064,
+   "lon": 1.8289
+  },
+  "GA": {
+   "name": "Gullfaks A",
+   "lat": 61.1756,
+   "lon": 2.1875
+  },
+  "GC": {
+   "name": "Gullfaks C",
+   "lat": 61.2141,
+   "lon": 2.271
+  },
+  "HE": {
+   "name": "Heidrun A",
+   "lat": 65.3256,
+   "lon": 7.3158
+  },
+  "HM": {
+   "name": "Heimdal",
+   "lat": 59.5667,
+   "lon": 2.2333
+  },
+  "JC": {
+   "name": "Johan Castberg FPSO",
+   "lat": 72.49,
+   "lon": 20.33,
+   "approx": true
+  },
+  "JS": {
+   "name": "Johan Sverdrup",
+   "lat": 58.8353,
+   "lon": 2.5456
+  },
+  "LA": {
+   "name": "Ula",
+   "lat": 57.1117,
+   "lon": 2.8467
+  },
+  "LE": {
+   "name": "Ekofisk",
+   "lat": 56.5333,
+   "lon": 3.2167
+  },
+  "NE": {
+   "name": "Norne A",
+   "lat": 66.0333,
+   "lon": 8.0833
+  },
+  "OA": {
+   "name": "Oseberg A",
+   "lat": 60.4914,
+   "lon": 2.8256
+  },
+  "OC": {
+   "name": "Oseberg C",
+   "lat": 60.6078,
+   "lon": 2.7744
+  },
+  "QA": {
+   "name": "Troll A",
+   "lat": 60.645,
+   "lon": 3.7247
+  },
+  "QB": {
+   "name": "Troll B FPU",
+   "lat": 60.7739,
+   "lon": 3.5014
+  },
+  "QC": {
+   "name": "Troll C FPU",
+   "lat": 60.8858,
+   "lon": 3.6097
+  },
+  "QD": {
+   "name": "Brage A",
+   "lat": 60.5419,
+   "lon": 3.0458
+  },
+  "QE": {
+   "name": "Oseberg East",
+   "lat": 60.7,
+   "lon": 2.9336
+  },
+  "QG": {
+   "name": "Gullfaks B",
+   "lat": 61.2021,
+   "lon": 2.1988
+  },
+  "QJ": {
+   "name": "Gjøa",
+   "lat": 61.3317,
+   "lon": 3.895
+  },
+  "QK": {
+   "name": "Kvitebjørn",
+   "lat": 61.0833,
+   "lon": 2.5
+  },
+  "QL": {
+   "name": "Martin Linge B",
+   "lat": 60.4983,
+   "lon": 2.0733
+  },
+  "QM": {
+   "name": "Martin Linge A",
+   "lat": 60.5075,
+   "lon": 2.0147
+  },
+  "QO": {
+   "name": "Oseberg South",
+   "lat": 60.3897,
+   "lon": 2.7956
+  },
+  "QR": {
+   "name": "Snorre B",
+   "lat": 61.5167,
+   "lon": 2.2167
+  },
+  "QS": {
+   "name": "Statfjord C",
+   "lat": 61.2961,
+   "lon": 1.9008
+  },
+  "QV": {
+   "name": "Visund A",
+   "lat": 61.3697,
+   "lon": 2.4572
+  },
+  "QW": {
+   "name": "Valemon",
+   "lat": 61.04,
+   "lon": 2.3669
+  },
+  "SE": {
+   "name": "Snorre A",
+   "lat": 61.4489,
+   "lon": 2.1425
+  },
+  "SF": {
+   "name": "Statfjord A",
+   "lat": 61.2552,
+   "lon": 1.8521
+  },
+  "SL": {
+   "name": "Sleipner A",
+   "lat": 58.3667,
+   "lon": 1.9069
+  },
+  "UA": {
+   "name": "Kristin FPU",
+   "lat": 64.994,
+   "lon": 6.5513
+  },
+  "UB": {
+   "name": "Åsgard B FPU",
+   "lat": 65.1101,
+   "lon": 6.7894
+  },
+  "UC": {
+   "name": "Åsgard C FSO (Jorunn Knutsen)",
+   "lat": 65.1311,
+   "lon": 6.864
+  },
+  "UD": {
+   "name": "Njord A",
+   "lat": 64.2707,
+   "lon": 7.2001
+  },
+  "UE": {
+   "name": "Njord B",
+   "lat": 64.2711,
+   "lon": 7.2014
+  },
+  "UG": {
+   "name": "Goliat",
+   "lat": 71.3,
+   "lon": 22.25
+  },
+  "UK": {
+   "name": "Åsgard A FPSO",
+   "lat": 65.0641,
+   "lon": 6.7257
+  },
+  "UN": {
+   "name": "Aasta Hansteen FPU",
+   "lat": 67.0408,
+   "lon": 7.055
+  },
+  "UR": {
+   "name": "Heidrun B",
+   "lat": 65.3433,
+   "lon": 7.3672
+  },
+  "US": {
+   "name": "Skarv",
+   "lat": 65.6997,
+   "lon": 7.6508
+  },
+  "WA": {
+   "name": "Alvheim FPSO",
+   "lat": 59.5667,
+   "lon": 1.9917
+  },
+  "WE": {
+   "name": "Edvard Grieg",
+   "lat": 58.8425,
+   "lon": 2.2472
+  },
+  "WG": {
+   "name": "Gudrun",
+   "lat": 58.845,
+   "lon": 1.7433
+  },
+  "WI": {
+   "name": "Ivar Aasen",
+   "lat": 58.9222,
+   "lon": 2.1978
+  },
+  "WK": {
+   "name": "Gina Krog",
+   "lat": 58.5714,
+   "lon": 1.6953
+  },
+  "WR": {
+   "name": "Randgrid",
+   "lat": 58.5833,
+   "lon": 1.7328
+  },
+  "WS": {
+   "name": "Eldfisk S",
+   "lat": 56.3736,
+   "lon": 3.2628
+  },
+  "WV": {
+   "name": "Valhall PH",
+   "lat": 56.2833,
+   "lon": 3.4
+  },
+  "WY": {
+   "name": "Yme Inspirer",
+   "lat": 57.4888,
+   "lon": 4.3212
+  },
+  "XA": {
+   "name": "Ekofisk A",
+   "lat": 56.5203,
+   "lon": 3.2214
+  },
+  "XB": {
+   "name": "Eldfisk B",
+   "lat": 56.4186,
+   "lon": 3.2169
+  },
+  "XD": {
+   "name": "Ekofisk D",
+   "lat": 56.5625,
+   "lon": 3.0842
+  },
+  "XH": {
+   "name": "Hod",
+   "lat": 56.1758,
+   "lon": 3.4586
+  },
+  "XI": {
+   "name": "Valhall Flank North",
+   "lat": 56.3239,
+   "lon": 3.3511
+  },
+  "XJ": {
+   "name": "Valhall Flank South",
+   "lat": 56.2269,
+   "lon": 3.4358
+  },
+  "XK": {
+   "name": "Ekofisk K",
+   "lat": 56.5653,
+   "lon": 3.2047
+  },
+  "XL": {
+   "name": "Eldfisk A",
+   "lat": 56.3761,
+   "lon": 3.2644
+  },
+  "XM": {
+   "name": "Embla",
+   "lat": 56.3325,
+   "lon": 3.2469
+  },
+  "XO": {
+   "name": "Ringhorne",
+   "lat": 59.2667,
+   "lon": 2.45
+  },
+  "XR": {
+   "name": "Tambar",
+   "lat": 56.9833,
+   "lon": 2.9583
+  },
+  "XT": {
+   "name": "Tor",
+   "lat": 56.6414,
+   "lon": 3.3256
+  },
+  "XW": {
+   "name": "Grane",
+   "lat": 59.165,
+   "lon": 2.4867
+  },
+  "XZ": {
+   "name": "Sleipner B",
+   "lat": 58.4167,
+   "lon": 1.7167
+  }
+ }
+}
