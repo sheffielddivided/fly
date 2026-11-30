@@ -1,0 +1,52 @@
+name: Update heli data
+
+# Arkiverer offshore-helikopterflyvninger fra Avinor til data/heli/.
+# Avinors feed viser bare ca. ett døgn bakover, så dette må kjøre jevnlig for
+# at heli.html skal kunne vise regularitet over tid. Skriptet henter 36 timer
+# bakover, så noen bortfalte kjøringer gjør ingenting.
+# Minuttene er bevisst ikke :00/:30 – GitHub dropper ofte kjøringer på hel time.
+
+on:
+  schedule:
+    - cron: '13,43 * * * *'
+    # Daglig: oppdater riggposisjoner fra Sodirs brønndata.
+    - cron: '7 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-heli-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fetch data
+        run: node scripts/fetch-heli-data.js
+
+      - name: Update rig positions (daily)
+        if: github.event.schedule == '7 4 * * *' || github.event_name == 'workflow_dispatch'
+        run: node scripts/update-rig-positions.js || echo "Sodir utilgjengelig – beholder forrige posisjoner."
+
+      - name: Commit if changed
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/heli/
+          # index.json endrer bare tidsstempel – commit kun når flydata endres.
+          if git diff --staged --quiet -- 'data/heli/20*.json' data/heli/installasjoner.json; then
+            echo "Ingen endringer i flydataene."
+          else
+            git commit -m "Update heli data"
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
