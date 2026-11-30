@@ -352,12 +352,12 @@
       <h3>Om målingene</h3>
       <p><b>Regularitet</b> = gjennomførte ÷ (gjennomførte + innstilte) avganger fra base. Avganger der Avinor aldri meldte endelig status, telles som <i>ukjent</i> og holdes utenfor brøken, men vises separat.</p>
       <p><b>Punktlighet</b> = andel gjennomførte avganger som gikk senest 15 min etter opprinnelig planlagt tid (samme terskel som brukes for rutefly).</p>
-      <p><b>Feltoperatør</b> = selskapet som driver installasjonen, eller som borer brønnen riggen står på (fra Sodir). Den låses når flyvningen arkiveres, så historikken stemmer selv om en rigg bytter oppdrag. En flyvning som besøker flere operatørers installasjoner, telles hos hver av dem.</p>
+      <p><b>Feltoperatør</b> = selskapet som driver installasjonen. For rigger, flotell og fartøy: operatøren for innretningen eller brønnen enheten ligger ved i dag ifølge AIS, ellers pågående brønn eller riggkontrakt. Den låses når flyvningen arkiveres, så historikken stemmer selv om en rigg bytter oppdrag. En flyvning som besøker flere operatørers installasjoner, telles hos hver av dem.</p>
     </div>
     <div class="panel">
       <h3>Datakilder</h3>
       <p>Flydata fra <a href="https://partner.avinor.no/tjenester/flydata/" target="_blank" rel="noopener">Avinor</a> (XmlFeed med <code>serviceType=E</code>, som inkluderer helikopter). Avinor viser bare ca. ett døgn bakover, så historikken bygges opp av en GitHub Action som arkiverer feeden hver halvtime.</p>
-      <p>Installasjonsposisjoner fra <a href="https://ourairports.com" target="_blank" rel="noopener">OurAirports</a> og <a href="https://factpages.sodir.no" target="_blank" rel="noopener">Sodir</a>; riggenes posisjon oppdateres daglig fra Sodirs brønndata. Live-posisjoner fra <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> (ODbL) når ADS-B-proxy er satt opp – ellers estimeres posisjonen ut fra rutetidene.</p>
+      <p>Installasjoner og feltoperatører fra <a href="https://factpages.sodir.no" target="_blank" rel="noopener">Sodir</a> og <a href="https://ourairports.com" target="_blank" rel="noopener">OurAirports</a>. Rigger, flotell og fartøy plasseres daglig med AIS fra <a href="https://kystdatahuset.kystverket.no" target="_blank" rel="noopener">Kystverket</a>, med riggkontrakter fra ncs-production som reserve. Live-posisjoner fra <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> (ODbL) når ADS-B-proxy er satt opp – ellers estimeres posisjonen ut fra rutetidene.</p>
     </div>
     <div class="panel">
       <h3>Begrensninger</h3>
@@ -501,15 +501,27 @@ function initMap() {
 
 function drawPlaces(traffic) {
   instLayer.clearLayers();
-  const SRC = { sodir: 'Sodir (innretning)', 'sodir-brønn': 'Sodirs brønndata', ourairports: 'OurAirports' };
+  const SRC = { sodir: 'Sodir (innretning)', 'sodir-brønn': 'Sodirs brønndata', ourairports: 'OurAirports', ais: 'AIS (Kystverket)' };
+  const OPSRC = { innretning: 'innretningens operatør', felt: 'feltets operatør', 'ais-innretning': 'operatør der enheten ligger (AIS)',
+    'ais-brønn': 'operatør for brønnen enheten ligger ved (AIS)', 'pågående brønn': 'pågående brønn (Sodir)', kontrakt: 'riggkontrakt',
+    'siste brønn': 'siste brønn (Sodir) – usikker', manuell: 'satt manuelt' };
+  const fmtD = (iso) => new Date(iso).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', year: 'numeric' });
   for (const [code, r] of Object.entries(CODES)) {
     if (r.lat == null) continue;
     const n = traffic[code] || 0;
     // Faste innretninger vises alltid; rigger o.l. bare når de har trafikk i perioden.
     if (!n && r.src !== 'sodir') continue;
-    const popup = `<b>${esc(r.name)}</b><br><span class="muted">${esc(code)} · ${esc(r.icao)} · ${r.type || 'installasjon'}</span>` +
-      (r.well ? `<br>Brønn ${esc(r.well)}${r.field ? ' (' + esc(r.field) + ')' : ''}, start ${new Date(r.wellStart).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', year: 'numeric' })}${r.wellDone ? ', ferdig ' + new Date(r.wellDone).toLocaleDateString('nb-NO') : ''}` : '') +
-      `<br>${n} avganger i valgt periode<br><span class="muted">Posisjon: ${SRC[r.src] || r.src}</span>`;
+    const lines = [
+      `<b>${esc(r.name)}</b>`,
+      `<span class="muted">${esc(code)} · ${esc(r.icao)} · ${r.type || 'installasjon'}</span>`,
+      r.op ? `Operatør: <b>${esc(r.op)}</b> <span class="muted">(${esc(OPSRC[r.opSrc] || r.opSrc)})</span>` : 'Operatør: ukjent',
+      r.at ? `Ligger ved ${esc(r.at)}${r.aisTime ? ` <span class="muted">· AIS ${fmtTime(r.aisTime)} ${new Date(r.aisTime).toLocaleDateString('nb-NO')}</span>` : ''}` : '',
+      r.well ? `Siste brønn ${esc(r.well)}${r.field ? ' (' + esc(r.field) + ')' : ''}, start ${fmtD(r.wellStart)}${r.wellDone ? ', ferdig ' + fmtD(r.wellDone) : ''}` : '',
+      r.contract ? `<span class="muted">Kontrakt: ${esc(r.contract)}</span>` : '',
+      `${n} avganger i valgt periode`,
+      `<span class="muted">Posisjon: ${SRC[r.src] || r.src}</span>`,
+    ];
+    const popup = lines.filter(Boolean).join('<br>');
     const m = r.type
       ? L.marker([r.lat, r.lon], { icon: L.divIcon({ className: '', iconSize: [12, 12], html: `<div style="width:10px;height:10px;margin:1px;transform:rotate(45deg);background:#cfd8e6;border:1.5px solid #0a1322"></div>` }) })
       : L.circleMarker([r.lat, r.lon], {
