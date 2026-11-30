@@ -1,5 +1,5 @@
 {
- "_kilde": "Installasjoner: OurAirports (ourairports.com, public domain), ICAO EN?? -> Avinor-kode <siffer>??. Johan Castberg lagt til manuelt (omtrentlig posisjon). Rediger fritt.",
+ "_kilde": "Installasjoner: OurAirports (public domain) og Sodir faktasider (NLOD). Avinor-koden <siffer>XY tilsvarer som regel ICAO ENXY (sifferet ignoreres), jf. AIP Norge GEN 2.4. Koder uten ICAO-indikator (rigger, flotell) ligger i \"codes\" med eksakt Avinor-kode. Rigger med \"sodir\"-felt får posisjonen oppdatert daglig fra Sodirs brønndata (scripts/update-rig-positions.js).",
  "bases": {
   "SVG": {
    "name": "Stavanger (Sola)",
@@ -30,6 +30,52 @@
    "name": "Brønnøysund",
    "lat": 65.4611,
    "lon": 12.2175
+  }
+ },
+ "codes": {
+  "2CI": {
+   "name": "COSL Innovator",
+   "rig": true,
+   "sodir": "COSLInnovator",
+   "lat": 61.02,
+   "lon": 2.1485,
+   "well": "34/10-56 S",
+   "field": null,
+   "wellStart": "2026-08-25",
+   "wellDone": null
+  },
+  "2CP": {
+   "name": "COSL Prospector",
+   "rig": true,
+   "sodir": "COSLProspector",
+   "lat": 61.4401,
+   "lon": 4.2271,
+   "well": "36/7-6 S",
+   "field": null,
+   "wellStart": "2026-11-03",
+   "wellDone": "2026-11-16"
+  },
+  "2IV": {
+   "name": "Noble Invincible",
+   "rig": true,
+   "sodir": "NOBLE INVINCIBLE",
+   "lat": 58.9223,
+   "lon": 2.1981,
+   "well": "16/1-D-6 C",
+   "field": "IVAR AASEN",
+   "wellStart": "2026-11-17",
+   "wellDone": null
+  },
+  "2IG": {
+   "name": "Noble Integrator",
+   "rig": true,
+   "sodir": "NOBLE INTEGRATOR",
+   "lat": 59.8715,
+   "lon": 2.5676,
+   "well": "25/2-D-4 Y4",
+   "field": "HUGIN",
+   "wellStart": "2026-08-16",
+   "wellDone": "2026-08-24"
   }
  },
  "installations": {
@@ -75,9 +121,8 @@
   },
   "JC": {
    "name": "Johan Castberg FPSO",
-   "lat": 72.49,
-   "lon": 20.33,
-   "approx": true
+   "lat": 72.484,
+   "lon": 20.2371
   },
   "JS": {
    "name": "Johan Sverdrup",
@@ -259,10 +304,20 @@
    "lat": 58.8425,
    "lon": 2.2472
   },
+  "WF": {
+   "name": "Valhall Flanke Vest",
+   "lat": 56.2513,
+   "lon": 3.3491
+  },
   "WG": {
    "name": "Gudrun",
    "lat": 58.845,
    "lon": 1.7433
+  },
+  "WH": {
+   "name": "Hod B",
+   "lat": 56.1808,
+   "lon": 3.4653
   },
   "WI": {
    "name": "Ivar Aasen",
@@ -338,6 +393,11 @@
    "name": "Embla",
    "lat": 56.3325,
    "lon": 3.2469
+  },
+  "XN": {
+   "name": "Jotun FPSO",
+   "lat": 59.2464,
+   "lon": 2.4019
   },
   "XO": {
    "name": "Ringhorne",

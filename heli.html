@@ -254,6 +254,7 @@
         <span><span class="sw" style="background:var(--op-LTR)"></span>Lufttransport (LTR)</span>
         <span id="legEst"><span class="sw ring" style="color:var(--text-2)"></span>Estimert posisjon</span>
         <span><span class="sw" style="background:#cfd8e6;width:7px;height:7px"></span>Installasjon</span>
+        <span><span class="sw" style="background:#cfd8e6;width:7px;height:7px;border-radius:1px;transform:rotate(45deg)"></span>Rigg</span>
         <span><span class="sw" style="background:var(--accent);border-radius:2px"></span>Base</span>
       </div>
     </div>
@@ -349,7 +350,7 @@
     <div class="panel">
       <h3>Datakilder</h3>
       <p>Flydata fra <a href="https://partner.avinor.no/tjenester/flydata/" target="_blank" rel="noopener">Avinor</a> (XmlFeed med <code>serviceType=E</code>, som inkluderer helikopter). Avinor viser bare ca. ett døgn bakover, så historikken bygges opp av en GitHub Action som arkiverer feeden hver halvtime.</p>
-      <p>Installasjonsposisjoner fra <a href="https://ourairports.com" target="_blank" rel="noopener">OurAirports</a>. Live-posisjoner fra <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> (ODbL) når ADS-B-proxy er satt opp – ellers estimeres posisjonen ut fra rutetidene.</p>
+      <p>Installasjonsposisjoner fra <a href="https://ourairports.com" target="_blank" rel="noopener">OurAirports</a> og <a href="https://factpages.sodir.no" target="_blank" rel="noopener">Sodir</a>; riggenes posisjon oppdateres daglig fra Sodirs brønndata. Live-posisjoner fra <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> (ODbL) når ADS-B-proxy er satt opp – ellers estimeres posisjonen ut fra rutetidene.</p>
     </div>
     <div class="panel">
       <h3>Begrensninger</h3>
@@ -393,11 +394,14 @@ const pct = (x) => x == null || isNaN(x) ? '–' : (x * 100).toFixed(1).replace(
 const median = (a) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const km = (a, b) => { const R = 6371, r = Math.PI / 180; const dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r; const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 
-let INST = {}, BASEINFO = {};
-const placeName = (c) => BASEINFO[c]?.name.replace(/ \(.*\)/, '') || INST[c.slice(1)]?.name || (/^\d/.test(c) ? c : c);
+let INST = {}, BASEINFO = {}, CODES = {};
+// Eksakt Avinor-kode (rigger o.l.) først, ellers ICAO-suffiks (1JS -> ENJS).
+const instOf = (c) => /^\d/.test(c) ? (CODES[c] || INST[c.slice(1)] || null) : null;
+const placeName = (c) => BASEINFO[c]?.name.replace(/ \(.*\)/, '') || instOf(c)?.name || c;
 const placePos = (c) => {
   if (BASEINFO[c]) return [BASEINFO[c].lat, BASEINFO[c].lon];
-  if (/^\d/.test(c) && INST[c.slice(1)]) { const i = INST[c.slice(1)]; return [i.lat, i.lon]; }
+  const i = instOf(c);
+  if (i && i.lat != null) return [i.lat, i.lon];
   return null;
 };
 
@@ -491,12 +495,22 @@ function initMap() {
 function drawPlaces(traffic) {
   instLayer.clearLayers();
   for (const [code, i] of Object.entries(INST)) {
-    const n = traffic[code] || 0;
+    const n = traffic['EN' + code] || 0;
     const m = L.circleMarker([i.lat, i.lon], {
       radius: n ? Math.min(3 + Math.sqrt(n) * 1.1, 11) : 2.5,
       color: '#0a1322', weight: 1.5, fillColor: n ? '#cfd8e6' : '#5b6a82', fillOpacity: n ? 0.9 : 0.6,
     }).bindPopup(`<b>${esc(i.name)}</b><br><span class="muted">EN${esc(code)}${i.approx ? ' · omtrentlig posisjon' : ''}</span><br>${n} avganger i valgt periode`);
     m.addTo(instLayer);
+  }
+  for (const [code, r] of Object.entries(CODES)) {
+    if (r.lat == null) continue;
+    const n = traffic[code] || 0;
+    const since = r.wellStart ? new Date(r.wellStart).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+    L.marker([r.lat, r.lon], {
+      icon: L.divIcon({ className: '', iconSize: [12, 12], html: `<div style="width:10px;height:10px;margin:1px;transform:rotate(45deg);background:${n ? '#cfd8e6' : '#5b6a82'};border:1.5px solid #0a1322"></div>` }),
+    }).bindPopup(`<b>${esc(r.name)}</b><br><span class="muted">${esc(code)} · ${r.rig ? 'flyttbar rigg' : 'installasjon'}</span>` +
+      (r.well ? `<br>Brønn ${esc(r.well)}${r.field ? ' (' + esc(r.field) + ')' : ''}, start ${since}${r.wellDone ? ' – ferdig ' + new Date(r.wellDone).toLocaleDateString('nb-NO') : ''}<br><span class="muted">Posisjon fra Sodirs brønndata</span>` : '') +
+      `<br>${n} avganger i valgt periode`).addTo(instLayer);
   }
   for (const [code, b] of Object.entries(BASEINFO)) {
     L.marker([b.lat, b.lon], {
@@ -862,10 +876,10 @@ function renderTables() {
   renderTable('tblOp', group((f) => f.op), (k) => `<span class="op-dot" style="display:inline-block;margin-right:8px;background:${OP_COLOR[k]}"></span>${esc(OPERATORS[k])}`);
   renderTable('tblBase', group((f) => f.b), (k) => esc(BASEINFO[k]?.name || k));
   const instGroups = group((f) => [...new Set(f.r.filter((c) => /^\d/.test(c)))]);
-  renderTable('tblInst', instGroups, (k) => INST[k.slice(1)] ? esc(INST[k.slice(1)].name) : `<span class="muted">Ukjent (${esc(k)})</span>`);
+  renderTable('tblInst', instGroups, (k) => instOf(k) ? esc(instOf(k).name) + (CODES[k]?.rig ? ' <span class="muted">· rigg</span>' : '') : `<span class="muted">Ukjent (${esc(k)})</span>`);
   // trafikk per installasjon til kartet
   const traffic = {};
-  for (const [k, l] of instGroups) { const c = k.slice(1); traffic[c] = (traffic[c] || 0) + l.length; }
+  for (const [k, l] of instGroups) { const c = CODES[k] ? k : 'EN' + k.slice(1); traffic[c] = (traffic[c] || 0) + l.length; }
   drawPlaces(traffic);
 }
 
@@ -885,7 +899,7 @@ async function boot() {
   initMap();
   try {
     const inst = await (await fetch('data/heli/installasjoner.json')).json();
-    INST = inst.installations; BASEINFO = inst.bases;
+    INST = inst.installations; BASEINFO = inst.bases; CODES = inst.codes || {};
   } catch (e) { console.warn(e); }
   for (const [c, b] of Object.entries(BASEINFO)) $('#baseSel').insertAdjacentHTML('beforeend', `<option value="${c}">${esc(b.name)}</option>`);
   await loadArchive();
