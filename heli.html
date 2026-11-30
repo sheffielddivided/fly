@@ -285,8 +285,9 @@
         <button data-p="90">90 d</button>
         <button data-p="0">Alt</button>
       </div>
-      <select id="opSel" aria-label="Operatør">
-        <option value="">Alle operatører</option>
+      <select id="fieldSel" aria-label="Feltoperatør"><option value="">Alle feltoperatører</option></select>
+      <select id="opSel" aria-label="Helikopteroperatør">
+        <option value="">Alle helikopteroperatører</option>
         <option value="HKS">CHC Helikopter Service</option>
         <option value="NOR">Bristow Norway</option>
         <option value="LTR">Lufttransport</option>
@@ -317,19 +318,19 @@
 
   <div class="grid-3">
     <div class="panel">
-      <div class="panel-h"><h2>Per operatør</h2></div>
-      <div class="tbl-wrap" id="tblOp"></div>
+      <div class="panel-h"><h2>Per feltoperatør</h2><span class="sub">Selskapet som driver installasjonen/brønnen</span></div>
+      <div class="tbl-wrap" id="tblField"></div>
     </div>
     <div class="panel">
-      <div class="panel-h"><h2>Per base</h2></div>
-      <div class="tbl-wrap" id="tblBase"></div>
+      <div class="panel-h"><h2>Per helikopteroperatør</h2></div>
+      <div class="tbl-wrap" id="tblOp"></div>
     </div>
   </div>
 
   <div class="grid-3">
     <div class="panel">
-      <div class="panel-h"><h2>Per installasjon</h2><span class="sub">Klikk kolonne for å sortere</span></div>
-      <div class="tbl-wrap scroll-tbl" id="tblInst"></div>
+      <div class="panel-h"><h2>Per base</h2></div>
+      <div class="tbl-wrap" id="tblBase"></div>
     </div>
     <div class="panel">
       <div class="panel-h"><h2>Per time på døgnet</h2><span class="sub">Regularitet og punktlighet etter planlagt avgangstid</span></div>
@@ -341,11 +342,17 @@
     </div>
   </div>
 
+  <div class="panel" style="margin-top:16px">
+    <div class="panel-h"><h2>Per installasjon</h2><span class="sub">Klikk kolonne for å sortere</span></div>
+    <div class="tbl-wrap scroll-tbl" id="tblInst"></div>
+  </div>
+
   <div class="about">
     <div class="panel">
       <h3>Om målingene</h3>
       <p><b>Regularitet</b> = gjennomførte ÷ (gjennomførte + innstilte) avganger fra base. Avganger der Avinor aldri meldte endelig status, telles som <i>ukjent</i> og holdes utenfor brøken, men vises separat.</p>
       <p><b>Punktlighet</b> = andel gjennomførte avganger som gikk senest 15 min etter opprinnelig planlagt tid (samme terskel som brukes for rutefly).</p>
+      <p><b>Feltoperatør</b> = selskapet som driver installasjonen, eller som borer brønnen riggen står på (fra Sodir). Den låses når flyvningen arkiveres, så historikken stemmer selv om en rigg bytter oppdrag. En flyvning som besøker flere operatørers installasjoner, telles hos hver av dem.</p>
     </div>
     <div class="panel">
       <h3>Datakilder</h3>
@@ -663,7 +670,13 @@ function renderBoard() {
 // ======================================================================
 // Regularitet
 // ======================================================================
-let period = 7, opFilter = '', baseFilter = '';
+let period = 7, opFilter = '', baseFilter = '', fieldFilter = '';
+// Feltoperatør(er) for en flyvning: låst i arkivet (fo), ellers fra dagens kodeliste.
+const UNKNOWN_OP = 'Ukjent';
+const fieldOpsOf = (f) => {
+  const o = f.fo || [...new Set(f.r.map((c) => CODES[c]?.op).filter(Boolean))];
+  return o.length ? o : [UNKNOWN_OP];
+};
 
 function periodFlights(dir = 'D') {
   const now = Date.now();
@@ -675,6 +688,7 @@ function periodFlights(dir = 'D') {
     if (f.d !== dir) return false;
     if (opFilter && f.op !== opFilter) return false;
     if (baseFilter && f.b !== baseFilter) return false;
+    if (fieldFilter && !fieldOpsOf(f).includes(fieldFilter)) return false;
     const t = Date.parse(f.st0 || f.st);
     return t >= from && t < to;
   });
@@ -874,8 +888,11 @@ function renderTables() {
   const group = (fn) => { const m = new Map(); for (const f of dep) for (const k of [].concat(fn(f))) { if (!m.has(k)) m.set(k, []); m.get(k).push(f); } return m; };
   renderTable('tblOp', group((f) => f.op), (k) => `<span class="op-dot" style="display:inline-block;margin-right:8px;background:${OP_COLOR[k]}"></span>${esc(OPERATORS[k])}`);
   renderTable('tblBase', group((f) => f.b), (k) => esc(BASEINFO[k]?.name || k));
+  renderTable('tblField', group(fieldOpsOf), (k) => k === UNKNOWN_OP ? '<span class="muted">Ukjent (flotell/fartøy)</span>' : esc(k));
   const instGroups = group((f) => [...new Set(f.r.filter((c) => CODES[c] || /^\d/.test(c)))]);
-  renderTable('tblInst', instGroups, (k) => instOf(k) ? esc(instOf(k).name) + (CODES[k].type ? ` <span class="muted">· ${CODES[k].type}</span>` : '') : `<span class="muted">Ukjent (${esc(k)})</span>`);
+  renderTable('tblInst', instGroups, (k) => instOf(k)
+    ? esc(instOf(k).name) + ` <span class="muted">· ${esc([CODES[k].op, CODES[k].type].filter(Boolean).join(' · ') || 'ukjent operatør')}</span>`
+    : `<span class="muted">Ukjent (${esc(k)})</span>`);
   // trafikk per installasjon til kartet
   const traffic = {};
   for (const [k, l] of instGroups) traffic[k] = (traffic[k] || 0) + l.length;
@@ -904,6 +921,11 @@ async function boot() {
   await loadArchive();
   await loadLive();
   stamp();
+  // Feltoperatører sortert etter antall flyvninger.
+  const fc = {};
+  for (const f of Object.values(flights)) if (f.d === 'D') for (const o of fieldOpsOf(f)) fc[o] = (fc[o] || 0) + 1;
+  for (const o of Object.keys(fc).filter((o) => o !== UNKNOWN_OP).sort((a, b) => fc[b] - fc[a]))
+    $('#fieldSel').insertAdjacentHTML('beforeend', `<option value="${esc(o)}">${esc(o)}</option>`);
   renderBoard(); renderStats(); drawHelis();
 
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
@@ -916,6 +938,7 @@ async function boot() {
   }));
   $('#opSel').addEventListener('change', (e) => { opFilter = e.target.value; renderStats(); });
   $('#baseSel').addEventListener('change', (e) => { baseFilter = e.target.value; renderStats(); });
+  $('#fieldSel').addEventListener('change', (e) => { fieldFilter = e.target.value; renderStats(); });
   $('#board').addEventListener('click', (e) => {
     const row = e.target.closest('.row'); if (!row) return;
     heliLayer.eachLayer((m) => { if (m.getTooltip()?.getContent() === row.dataset.fl) { map.panTo(m.getLatLng()); m.openPopup(); } });

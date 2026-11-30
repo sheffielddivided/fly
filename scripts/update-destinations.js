@@ -17,6 +17,12 @@
 //  4. OurAirports via ICAO-koden (ikke for koder der OurAirports er feil).
 //  Ellers: ingen posisjon (typisk flotell og fartøy) – vises bare med navn.
 //
+// Feltoperatør (Equinor, Aker BP …) velges slik:
+//  a. data/heli/operator-overstyring.txt (manuelt, f.eks. for flotell).
+//  b. Innretningens operatør i Sodir.
+//  c. Rigger: operatøren som borer riggens siste brønn.
+//  d. Feltet med samme navn som (starten av) destinasjonsnavnet.
+//
 // Kjøres daglig av .github/workflows/update-heli-data.yml.
 // Krever Node 18+. Ingen npm-avhengigheter.
 
@@ -26,6 +32,7 @@ const path = require('path');
 const DIR = path.join('data', 'heli');
 const OUT = path.join(DIR, 'installasjoner.json');
 const TABLE = path.join(DIR, 'avinor-destinasjoner.txt');
+const OP_OVERRIDE = path.join(DIR, 'operator-overstyring.txt');
 const MAX_WELL_AGE_DAYS = 730; // 2 år – brønndato vises på kartet
 
 const BASES = {
@@ -83,18 +90,38 @@ const toDate = (s) => { const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(s || ''); r
 const dms = (d, m, s, c) => (+d + m / 60 + s / 3600) * (c === 'S' || c === 'W' ? -1 : 1);
 const r4 = (x) => Math.round(x * 1e4) / 1e4;
 
+// Kortnavn for selskaper: «Equinor Energy AS» → «Equinor».
+const OP_NAMES = [[/^Equinor/i, 'Equinor'], [/^Aker BP/i, 'Aker BP'], [/^Vår Energi/i, 'Vår Energi'],
+  [/^ConocoPhillips/i, 'ConocoPhillips'], [/^OKEA/i, 'OKEA'], [/^Harbour Energy/i, 'Harbour Energy'],
+  [/^Wintershall/i, 'Harbour Energy'], [/^Repsol/i, 'Repsol'], [/Norske Shell|^Shell/i, 'Shell'],
+  [/^DNO/i, 'DNO'], [/^OMV/i, 'OMV'], [/^TotalEnergies/i, 'TotalEnergies'], [/^Gassco/i, 'Gassco'],
+  [/^Lundin/i, 'Aker BP'], [/^Neptune/i, 'Vår Energi']];
+const shortOp = (s) => {
+  s = String(s || '').trim();
+  if (!s) return null;
+  for (const [re, n] of OP_NAMES) if (re.test(s)) return n;
+  return s.replace(/\s*\(old\)$/i, '').replace(/^A\/S\s+/, '').replace(/\s+(ASA|AS|AB|Limited|Ltd\.?)$/i, '').replace(/\s+\((Norge|Norway)\)|\s+(Norge|Norway|Skandinavia)$/i, '').trim();
+};
+
 async function main() {
   const table = fs.readFileSync(TABLE, 'utf8').split('\n')
     .filter((l) => l.trim() && !l.startsWith('#'))
     .map((l) => { const [code, name, icao, note] = l.split('|'); return { code, name, icao, note: note || '' }; });
 
-  const [fac, mov, expl, dev, oa] = await Promise.all([
+  const [fac, mov, expl, dev, oa, fields] = await Promise.all([
     getCsv(SODIR('facility_fixed')),
     getCsv(SODIR('facility_moveable')),
     getCsv(SODIR('wellbore_exploration_all')),
     getCsv(SODIR('wellbore_development_all')),
     getCsv(OURAIRPORTS),
+    getCsv(SODIR('field')),
   ]);
+  const fieldOp = new Map(fields.map((f) => [f.fldName.toUpperCase(), shortOp(f.cmpLongName)]));
+  // Operatør per innretningsnavn, alle faser (også innretninger uten posisjon).
+  const facOp = new Map();
+  for (const f of fac) if (f.fclCurrentOperatorName && (!facOp.has(f.fclName.toUpperCase()) || f.fclPhase === 'IN SERVICE')) facOp.set(f.fclName.toUpperCase(), shortOp(f.fclCurrentOperatorName));
+  const overrides = new Map((fs.existsSync(OP_OVERRIDE) ? fs.readFileSync(OP_OVERRIDE, 'utf8') : '').split('\n')
+    .filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.split('|').map((x) => x.trim())).filter((x) => x[0] && x[1]).map((x) => [x[0], x[1]]));
 
   const facilities = new Map();
   for (const f of fac) {
@@ -135,6 +162,7 @@ async function main() {
           well: w.wlbWellboreName, field: w.wlbField || null,
           wellStart: toDate(w.wlbEntryDate), wellDone: toDate(w.wlbCompletionDate),
         };
+        rec.op = shortOp(w.wlbDrillingOperator); rec.opSrc = 'brønn';
         rec.rig = true; // midlertidig, erstattes av type
       }
     }
@@ -145,12 +173,29 @@ async function main() {
       pos = { lat: r4(+a.latitude_deg), lon: r4(+a.longitude_deg), src: 'ourairports' };
     }
 
+    // Feltoperatør
+    if (overrides.has(d.code)) { rec.op = overrides.get(d.code); rec.opSrc = 'manuell'; }
+    if (!rec.op) {
+      const w = words(d.name);
+      const names = [fixedName, ...[...facOp.keys()].filter((k) => w.every((t) => words(k).includes(t)))].filter(Boolean);
+      const ops = [...new Set(names.map((n) => facOp.get(n)).filter(Boolean))];
+      if (ops.length === 1) { rec.op = ops[0]; rec.opSrc = 'innretning'; }
+    }
+    if (!rec.op && !/^X/.test(d.icao)) {
+      const w = words(d.name);
+      for (let n = w.length; n > 0 && !rec.op; n--) {
+        const f = fieldOp.get(w.slice(0, n).join(' '));
+        if (f) { rec.op = f; rec.opSrc = 'felt'; }
+      }
+    }
+
     // Flyttbare enheter (Bristow-koder X…): type fra Sodir, ellers «fartøy».
     if (/^X/.test(d.icao)) rec.type = rec.rig ? 'rigg' : (moveable.get(squash(d.name)) || 'fartøy');
     delete rec.rig;
     Object.assign(rec, pos || {});
     codes[d.code] = rec;
     tally[pos ? pos.src : 'ingen'] = (tally[pos ? pos.src : 'ingen'] || 0) + 1;
+    tally['operatør:' + (rec.opSrc || 'ingen')] = (tally['operatør:' + (rec.opSrc || 'ingen')] || 0) + 1;
   }
 
   const out = {

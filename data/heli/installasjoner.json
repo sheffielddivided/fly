@@ -36,6 +36,8 @@
   "8UN": {
    "name": "Aasta Hansteen",
    "icao": "ENUN",
+   "op": "Equinor",
+   "opSrc": "felt",
    "lat": 67.067,
    "lon": 7.0975,
    "src": "sodir",
@@ -54,6 +56,8 @@
   "1WA": {
    "name": "Alvheim",
    "icao": "ENWA",
+   "op": "Aker BP",
+   "opSrc": "innretning",
    "lat": 59.5675,
    "lon": 1.9985,
    "src": "sodir",
@@ -67,6 +71,8 @@
   "5AO": {
    "name": "Askeladden",
    "icao": "XAKL",
+   "op": "Equinor",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 61.1241,
    "lon": 2.2444,
@@ -79,6 +85,8 @@
   "4AO": {
    "name": "Askepott",
    "icao": "XAPT",
+   "op": "Equinor",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 60.5062,
    "lon": 2.0148,
@@ -101,6 +109,8 @@
   "1AF": {
    "name": "Balder FPU",
    "icao": "ENBE",
+   "op": "Vår Energi",
+   "opSrc": "innretning",
    "lat": 59.1916,
    "lon": 2.3874,
    "src": "sodir",
@@ -119,6 +129,8 @@
   "1QD": {
    "name": "Brage",
    "icao": "ENQD",
+   "op": "OKEA",
+   "opSrc": "felt",
    "lat": 60.5426,
    "lon": 3.0468,
    "src": "sodir",
@@ -132,6 +144,8 @@
   "2CI": {
    "name": "Cosl Innovator",
    "icao": "XCOI",
+   "op": "Equinor",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 61.02,
    "lon": 2.1485,
@@ -144,6 +158,8 @@
   "2CP": {
    "name": "Cosl Pioneer",
    "icao": "XCOP",
+   "op": "Vår Energi",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 61.3403,
    "lon": 3.9588,
@@ -156,6 +172,8 @@
   "8PR": {
    "name": "Cosl Promoter",
    "icao": "XCPR",
+   "op": "Equinor",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 61.0394,
    "lon": 3.5756,
@@ -168,6 +186,8 @@
   "4PC": {
    "name": "Cosl Prospector",
    "icao": "XCPC",
+   "op": "Vår Energi",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 61.4401,
    "lon": 4.2271,
@@ -205,6 +225,8 @@
   "3BE": {
    "name": "Deepsea Aberdeen",
    "icao": "XDBE",
+   "op": "Equinor",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 59.2312,
    "lon": 2.5564,
@@ -217,6 +239,8 @@
   "4SA": {
    "name": "Deepsea Atlantic",
    "icao": "XDSA",
+   "op": "Equinor",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 61.5283,
    "lon": 2.3187,
@@ -229,6 +253,8 @@
   "1SB": {
    "name": "Deepsea Bergen",
    "icao": "XDSB",
+   "op": "Equinor",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 58.799,
    "lon": 2.6645,
@@ -241,6 +267,8 @@
   "1SN": {
    "name": "Deepsea Nordkapp",
    "icao": "XDSN",
+   "op": "Aker BP",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 59.8956,
    "lon": 2.414,
@@ -253,6 +281,8 @@
   "1SS": {
    "name": "Deepsea Stavanger",
    "icao": "XSTV",
+   "op": "Aker BP",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 60.1118,
    "lon": 2.5933,
@@ -265,6 +295,8 @@
   "9SY": {
    "name": "Deepsea Yantai",
    "icao": "XDSY",
+   "op": "Wellesley Petroleum",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 61.2588,
    "lon": 3.0148,
@@ -277,6 +309,8 @@
   "1DR": {
    "name": "Draugen",
    "icao": "ENDR",
+   "op": "OKEA",
+   "opSrc": "felt",
    "lat": 64.3532,
    "lon": 7.7826,
    "src": "sodir",
@@ -285,6 +319,8 @@
   "2DP": {
    "name": "Draupner",
    "icao": "ENDP",
+   "op": "Gassco",
+   "opSrc": "innretning",
    "lat": 58.1889,
    "lon": 2.4728,
    "src": "sodir",
@@ -318,6 +354,8 @@
   "2GI": {
    "name": "Edvard Grieg",
    "icao": "ENWE",
+   "op": "Aker BP",
+   "opSrc": "innretning",
    "lat": 58.8427,
    "lon": 2.2483,
    "src": "sodir",
@@ -326,6 +364,8 @@
   "1KK": {
    "name": "Ekofisk K",
    "icao": "ENXK",
+   "op": "ConocoPhillips",
+   "opSrc": "innretning",
    "lat": 56.5658,
    "lon": 3.2061,
    "src": "sodir",
@@ -334,6 +374,8 @@
   "2LE": {
    "name": "Ekofisk L",
    "icao": "ENLE",
+   "op": "ConocoPhillips",
+   "opSrc": "innretning",
    "lat": 56.5333,
    "lon": 3.2167,
    "src": "ourairports"
@@ -341,6 +383,8 @@
   "1XL": {
    "name": "Eldfisk A",
    "icao": "ENXL",
+   "op": "ConocoPhillips",
+   "opSrc": "innretning",
    "lat": 56.3769,
    "lon": 3.2658,
    "src": "sodir",
@@ -349,6 +393,8 @@
   "1XB": {
    "name": "Eldfisk B",
    "icao": "ENXB",
+   "op": "ConocoPhillips",
+   "opSrc": "innretning",
    "lat": 56.4186,
    "lon": 3.2169,
    "src": "ourairports"
@@ -356,6 +402,8 @@
   "1WS": {
    "name": "Eldfisk S",
    "icao": "ENWS",
+   "op": "ConocoPhillips",
+   "opSrc": "innretning",
    "lat": 56.3736,
    "lon": 3.2628,
    "src": "ourairports"
@@ -363,6 +411,8 @@
   "1XM": {
    "name": "Embla",
    "icao": "ENXM",
+   "op": "ConocoPhillips",
+   "opSrc": "innretning",
    "lat": 56.3332,
    "lon": 3.2483,
    "src": "sodir",
@@ -406,6 +456,8 @@
   "1WK": {
    "name": "Gina Krog",
    "icao": "ENWK",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 58.5722,
    "lon": 1.6968,
    "src": "sodir",
@@ -414,6 +466,8 @@
   "1QJ": {
    "name": "Gjøa",
    "icao": "ENQJ",
+   "op": "Vår Energi",
+   "opSrc": "innretning",
    "lat": 61.3324,
    "lon": 3.8968,
    "src": "sodir",
@@ -422,6 +476,8 @@
   "1UG": {
    "name": "Goliat FPSO",
    "icao": "ENUG",
+   "op": "Vår Energi",
+   "opSrc": "innretning",
    "lat": 71.311,
    "lon": 22.2525,
    "src": "sodir",
@@ -430,6 +486,8 @@
   "1XW": {
    "name": "Grane",
    "icao": "ENXW",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 59.1652,
    "lon": 2.4874,
    "src": "sodir",
@@ -443,6 +501,8 @@
   "1WG": {
    "name": "Gudrun",
    "icao": "ENWG",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 58.8452,
    "lon": 1.7437,
    "src": "sodir",
@@ -451,6 +511,8 @@
   "1FA": {
    "name": "Gullfaks-A",
    "icao": "ENGA",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 61.1761,
    "lon": 2.1891,
    "src": "sodir",
@@ -459,6 +521,8 @@
   "1QG": {
    "name": "Gullfaks-B",
    "icao": "ENQG",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 61.2029,
    "lon": 2.2013,
    "src": "sodir",
@@ -467,6 +531,8 @@
   "1GC": {
    "name": "Gullfaks-C",
    "icao": "ENGC",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 61.2149,
    "lon": 2.2739,
    "src": "sodir",
@@ -494,6 +560,8 @@
   "9HE": {
    "name": "Heidrun B",
    "icao": "ENUR",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 65.3433,
    "lon": 7.3672,
    "src": "ourairports"
@@ -501,6 +569,8 @@
   "1HE": {
    "name": "Heidrun Tlp",
    "icao": "ENHE",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 65.3258,
    "lon": 7.3175,
    "src": "sodir",
@@ -519,6 +589,8 @@
   "1WH": {
    "name": "Hod B",
    "icao": "ENWH",
+   "op": "Aker BP",
+   "opSrc": "innretning",
    "lat": 56.1808,
    "lon": 3.4653,
    "src": "sodir",
@@ -559,6 +631,8 @@
   "1HU": {
    "name": "Hugin A",
    "icao": "ENHU",
+   "op": "Aker BP",
+   "opSrc": "innretning",
    "lat": 59.8714,
    "lon": 2.567,
    "src": "sodir",
@@ -567,6 +641,8 @@
   "1XH": {
    "name": "Hugin B",
    "icao": "ENXH",
+   "op": "Aker BP",
+   "opSrc": "innretning",
    "lat": 59.7294,
    "lon": 2.5596,
    "src": "sodir",
@@ -600,6 +676,8 @@
   "2IA": {
    "name": "Ivar Aasen",
    "icao": "ENWI",
+   "op": "Aker BP",
+   "opSrc": "innretning",
    "lat": 58.9223,
    "lon": 2.1981,
    "src": "sodir",
@@ -608,6 +686,8 @@
   "1JC": {
    "name": "Johan Castberg",
    "icao": "ENUJ",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 72.484,
    "lon": 20.2371,
    "src": "sodir",
@@ -616,6 +696,8 @@
   "1JS": {
    "name": "Johan Sverdrup",
    "icao": "ENJS",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 58.8359,
    "lon": 2.5473,
    "src": "sodir",
@@ -624,6 +706,8 @@
   "1XN": {
    "name": "Jotun FPSO",
    "icao": "ENXN",
+   "op": "Vår Energi",
+   "opSrc": "innretning",
    "lat": 59.2464,
    "lon": 2.4019,
    "src": "sodir",
@@ -632,6 +716,8 @@
   "1UK": {
    "name": "Kristin",
    "icao": "ENUK",
+   "op": "Equinor",
+   "opSrc": "felt",
    "lat": 64.994,
    "lon": 6.5513,
    "src": "sodir",
@@ -640,6 +726,8 @@
   "1QK": {
    "name": "Kvitebjørn",
    "icao": "ENQK",
+   "op": "Equinor",
+   "opSrc": "felt",
    "lat": 61.0803,
    "lon": 2.4997,
    "src": "sodir",
@@ -663,6 +751,8 @@
   "2IG": {
    "name": "Noble Integrator",
    "icao": "XMIG",
+   "op": "Aker BP",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 59.8715,
    "lon": 2.5676,
@@ -680,6 +770,8 @@
   "2ID": {
    "name": "Noble Intrepid",
    "icao": "XMID",
+   "op": "DNO",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 56.6833,
    "lon": 3.8007,
@@ -692,6 +784,8 @@
   "2IV": {
    "name": "Noble Invincible",
    "icao": "XMKI",
+   "op": "Aker BP",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 58.9223,
    "lon": 2.1981,
@@ -709,6 +803,8 @@
   "1QM": {
    "name": "Martin Linge A",
    "icao": "ENQM",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 60.5062,
    "lon": 2.0148,
    "src": "sodir",
@@ -717,6 +813,8 @@
   "2ML": {
    "name": "Martin Linge B",
    "icao": "ENQL",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 60.4978,
    "lon": 2.0736,
    "src": "sodir",
@@ -740,6 +838,8 @@
   "1NJ": {
    "name": "Njord A",
    "icao": "ENUD",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 64.271,
    "lon": 7.2015,
    "src": "sodir",
@@ -748,6 +848,8 @@
   "1NI": {
    "name": "Njord B",
    "icao": "ENUE",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 64.2721,
    "lon": 7.2531,
    "src": "sodir",
@@ -781,6 +883,8 @@
   "1NE": {
    "name": "Norne",
    "icao": "ENNE",
+   "op": "Equinor",
+   "opSrc": "felt",
    "lat": 66.0273,
    "lon": 8.0884,
    "src": "sodir",
@@ -809,6 +913,8 @@
   "1QO": {
    "name": "Oseberg Sør",
    "icao": "ENQO",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 60.3902,
    "lon": 2.797,
    "src": "sodir",
@@ -822,6 +928,8 @@
   "8QE": {
    "name": "Oseberg Øst",
    "icao": "ENQE",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 60.7005,
    "lon": 2.9352,
    "src": "sodir",
@@ -830,6 +938,8 @@
   "3OA": {
    "name": "Oseberg-A",
    "icao": "ENOA",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 60.4919,
    "lon": 2.8273,
    "src": "sodir",
@@ -838,6 +948,8 @@
   "2OC": {
    "name": "Oseberg-C",
    "icao": "ENOC",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 60.6083,
    "lon": 2.7756,
    "src": "sodir",
@@ -850,7 +962,9 @@
   },
   "1XP": {
    "name": "Petrojarl Varg",
-   "icao": "ENXP"
+   "icao": "ENXP",
+   "op": "Repsol",
+   "opSrc": "innretning"
   },
   "6SI": {
    "name": "Pioneering Spirit",
@@ -872,6 +986,8 @@
   "1XO": {
    "name": "Ringhorne",
    "icao": "ENXO",
+   "op": "Vår Energi",
+   "opSrc": "innretning",
    "lat": 59.2661,
    "lon": 2.4499,
    "src": "sodir",
@@ -910,6 +1026,8 @@
   "1CD": {
    "name": "Scarabeo 8",
    "icao": "XSCD",
+   "op": "Aker BP",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 59.8129,
    "lon": 2.6201,
@@ -972,6 +1090,8 @@
   "9DB": {
    "name": "Shelf Drilling Barsk",
    "icao": "XSDB",
+   "op": "Equinor",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 58.8452,
    "lon": 1.7439,
@@ -1004,6 +1124,8 @@
   "3SK": {
    "name": "Skarv",
    "icao": "ENUS",
+   "op": "Aker BP",
+   "opSrc": "innretning",
    "lat": 65.6978,
    "lon": 7.6511,
    "src": "sodir",
@@ -1012,6 +1134,8 @@
   "1SL": {
    "name": "Sleipner A",
    "icao": "ENSL",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 58.3673,
    "lon": 1.9086,
    "src": "sodir",
@@ -1020,6 +1144,8 @@
   "1XZ": {
    "name": "Sleipner B",
    "icao": "ENXZ",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 58.4179,
    "lon": 1.7179,
    "src": "sodir",
@@ -1033,6 +1159,8 @@
   "3SE": {
    "name": "Snorre A",
    "icao": "ENSE",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 61.4493,
    "lon": 2.1443,
    "src": "sodir",
@@ -1041,6 +1169,8 @@
   "1QR": {
    "name": "Snorre B",
    "icao": "ENQR",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 61.5254,
    "lon": 2.2115,
    "src": "sodir",
@@ -1054,6 +1184,8 @@
   "8SF": {
    "name": "Statfjord A",
    "icao": "ENSF",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 61.2557,
    "lon": 1.8539,
    "src": "sodir",
@@ -1062,6 +1194,8 @@
   "1FB": {
    "name": "Statfjord B",
    "icao": "ENFB",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 61.2069,
    "lon": 1.8306,
    "src": "sodir",
@@ -1070,6 +1204,8 @@
   "1QS": {
    "name": "Statfjord C",
    "icao": "ENQS",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 61.2966,
    "lon": 1.9025,
    "src": "sodir",
@@ -1093,6 +1229,8 @@
   "6XR": {
    "name": "Tambar",
    "icao": "ENXR",
+   "op": "Aker BP",
+   "opSrc": "innretning",
    "lat": 56.9828,
    "lon": 2.9588,
    "src": "sodir",
@@ -1121,6 +1259,8 @@
   "8NA": {
    "name": "Transocean Enabler",
    "icao": "XENA",
+   "op": "Equinor",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 72.3905,
    "lon": 20.1295,
@@ -1133,6 +1273,8 @@
   "1OE": {
    "name": "Transocean Encourage",
    "icao": "XENC",
+   "op": "Equinor",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 65.3695,
    "lon": 7.3571,
@@ -1155,6 +1297,8 @@
   "4NO": {
    "name": "Transocean Norge",
    "icao": "XTNO",
+   "op": "Equinor",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 67.0273,
    "lon": 5.3062,
@@ -1167,6 +1311,8 @@
   "6SP": {
    "name": "Transocean Spitsbergen",
    "icao": "XASP",
+   "op": "Equinor",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 65.02,
    "lon": 7.3813,
@@ -1179,6 +1325,8 @@
   "1QA": {
    "name": "Troll A",
    "icao": "ENQA",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 60.6456,
    "lon": 3.7265,
    "src": "sodir",
@@ -1187,6 +1335,8 @@
   "1QB": {
    "name": "Troll B",
    "icao": "ENQB",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 60.7744,
    "lon": 3.5032,
    "src": "sodir",
@@ -1195,6 +1345,8 @@
   "1QC": {
    "name": "Troll C",
    "icao": "ENQC",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 60.8863,
    "lon": 3.6114,
    "src": "sodir",
@@ -1203,6 +1355,8 @@
   "4LA": {
    "name": "Ula",
    "icao": "ENLA",
+   "op": "Aker BP",
+   "opSrc": "innretning",
    "lat": 57.1111,
    "lon": 2.846,
    "src": "sodir",
@@ -1220,6 +1374,8 @@
   "1QW": {
    "name": "Valemon",
    "icao": "ENQW",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 61.0407,
    "lon": 2.339,
    "src": "sodir",
@@ -1228,6 +1384,8 @@
   "1XI": {
    "name": "Valhall Flank North",
    "icao": "ENXI",
+   "op": "Aker BP",
+   "opSrc": "innretning",
    "lat": 56.3244,
    "lon": 3.3526,
    "src": "sodir",
@@ -1236,6 +1394,8 @@
   "1XJ": {
    "name": "Valhall Flank South",
    "icao": "ENXJ",
+   "op": "Aker BP",
+   "opSrc": "innretning",
    "lat": 56.2277,
    "lon": 3.4374,
    "src": "sodir",
@@ -1244,6 +1404,8 @@
   "9WF": {
    "name": "Valhall Flank West",
    "icao": "ENWF",
+   "op": "Aker BP",
+   "opSrc": "innretning",
    "lat": 56.2513,
    "lon": 3.3491,
    "src": "sodir",
@@ -1252,6 +1414,8 @@
   "1WV": {
    "name": "Valhall PH",
    "icao": "ENWV",
+   "op": "Aker BP",
+   "opSrc": "innretning",
    "lat": 56.2755,
    "lon": 3.3956,
    "src": "sodir",
@@ -1259,15 +1423,21 @@
   },
   "1VH": {
    "name": "Valhall QP",
-   "icao": "ENVH"
+   "icao": "ENVH",
+   "op": "Aker BP",
+   "opSrc": "felt"
   },
   "1QF": {
    "name": "Veslefrikk A",
-   "icao": "ENQF"
+   "icao": "ENQF",
+   "op": "Equinor",
+   "opSrc": "innretning"
   },
   "1VF": {
    "name": "Veslefrikk B",
-   "icao": "ENVF"
+   "icao": "ENVF",
+   "op": "Equinor",
+   "opSrc": "innretning"
   },
   "1NN": {
    "name": "Viking Neptun",
@@ -1287,6 +1457,8 @@
   "1QV": {
    "name": "Visund",
    "icao": "ENQV",
+   "op": "Equinor",
+   "opSrc": "felt",
    "lat": 61.3702,
    "lon": 2.4589,
    "src": "sodir",
@@ -1300,6 +1472,8 @@
   "2EL": {
    "name": "West Elara",
    "icao": "XWEL",
+   "op": "ConocoPhillips",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 56.4284,
    "lon": 3.2135,
@@ -1317,6 +1491,8 @@
   "4LN": {
    "name": "Linus",
    "icao": "XWLN",
+   "op": "ConocoPhillips",
+   "opSrc": "brønn",
    "type": "rigg",
    "lat": 56.4247,
    "lon": 3.2129,
@@ -1339,6 +1515,8 @@
   "1NW": {
    "name": "Yme Inspirer",
    "icao": "ENWY",
+   "op": "Repsol",
+   "opSrc": "felt",
    "lat": 57.4888,
    "lon": 4.3212,
    "src": "ourairports"
@@ -1346,6 +1524,8 @@
   "4UA": {
    "name": "Åsgard A",
    "icao": "ENUA",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 65.0644,
    "lon": 6.7274,
    "src": "sodir",
@@ -1354,6 +1534,8 @@
   "1UB": {
    "name": "Åsgard B",
    "icao": "ENUB",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 65.1104,
    "lon": 6.7912,
    "src": "sodir",
@@ -1362,6 +1544,8 @@
   "1UC": {
    "name": "Åsgard C",
    "icao": "ENUC",
+   "op": "Equinor",
+   "opSrc": "innretning",
    "lat": 65.1314,
    "lon": 6.8658,
    "src": "sodir",

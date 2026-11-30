@@ -1,0 +1,4 @@
+# Manuell feltoperatør for destinasjoner Sodir ikke dekker (typisk flotell og fartøy).
+# Format: Avinor-kode|Operatør|kommentar (valgfri). Overstyrer automatikken.
+# Eksempel:
+# 3HV|Equinor|Haven ligger ved Johan Sverdrup
