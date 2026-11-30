@@ -357,7 +357,7 @@
     <div class="panel">
       <h3>Datakilder</h3>
       <p>Flydata fra <a href="https://partner.avinor.no/tjenester/flydata/" target="_blank" rel="noopener">Avinor</a> (XmlFeed med <code>serviceType=E</code>, som inkluderer helikopter). Avinor viser bare ca. ett døgn bakover, så historikken bygges opp av en GitHub Action som arkiverer feeden hver halvtime.</p>
-      <p>Installasjoner og feltoperatører fra <a href="https://factpages.sodir.no" target="_blank" rel="noopener">Sodir</a> og <a href="https://ourairports.com" target="_blank" rel="noopener">OurAirports</a>. Rigger, flotell og fartøy plasseres daglig med AIS fra <a href="https://kystdatahuset.kystverket.no" target="_blank" rel="noopener">Kystverket</a>, med riggkontrakter fra ncs-production som reserve. Live-posisjoner fra <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> (ODbL) når ADS-B-proxy er satt opp – ellers estimeres posisjonen ut fra rutetidene.</p>
+      <p>Installasjoner og feltoperatører fra <a href="https://factpages.sodir.no" target="_blank" rel="noopener">Sodir</a> og <a href="https://ourairports.com" target="_blank" rel="noopener">OurAirports</a>. Rigger, flotell og fartøy plasseres daglig med AIS (sanntid, ellers siste spor) fra <a href="https://kystdatahuset.kystverket.no" target="_blank" rel="noopener">Kystverket</a>, med riggkontrakter fra ncs-production som reserve. Live-posisjoner fra <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> (ODbL) når ADS-B-proxy er satt opp – ellers estimeres posisjonen ut fra rutetidene.</p>
     </div>
     <div class="panel">
       <h3>Begrensninger</h3>
@@ -501,9 +501,9 @@ function initMap() {
 
 function drawPlaces(traffic) {
   instLayer.clearLayers();
-  const SRC = { sodir: 'Sodir (innretning)', 'sodir-brønn': 'Sodirs brønndata', ourairports: 'OurAirports', ais: 'AIS (Kystverket)' };
+  const SRC = { sodir: 'Sodir (innretning)', 'sodir-brønn': 'Sodirs brønndata', ourairports: 'OurAirports', ais: 'AIS sanntid (Kystverket)', 'ais-spor': 'siste AIS-spor (Kystverket) – enheten har ligget i ro siden' };
   const OPSRC = { innretning: 'innretningens operatør', felt: 'feltets operatør', 'ais-innretning': 'operatør der enheten ligger (AIS)',
-    'ais-brønn': 'operatør for brønnen enheten ligger ved (AIS)', 'pågående brønn': 'pågående brønn (Sodir)', kontrakt: 'riggkontrakt',
+    'ais-brønn': 'operatør for brønnen enheten ligger ved (AIS)', 'ais-destinasjon': 'feltet enheten er på vei til (AIS-destinasjon)', 'pågående brønn': 'pågående brønn (Sodir)', kontrakt: 'riggkontrakt',
     'siste brønn': 'siste brønn (Sodir) – usikker', manuell: 'satt manuelt' };
   const fmtD = (iso) => new Date(iso).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', year: 'numeric' });
   for (const [code, r] of Object.entries(CODES)) {
@@ -515,7 +515,7 @@ function drawPlaces(traffic) {
       `<b>${esc(r.name)}</b>`,
       `<span class="muted">${esc(code)} · ${esc(r.icao)} · ${r.type || 'installasjon'}</span>`,
       r.op ? `Operatør: <b>${esc(r.op)}</b> <span class="muted">(${esc(OPSRC[r.opSrc] || r.opSrc)})</span>` : 'Operatør: ukjent',
-      r.at ? `Ligger ved ${esc(r.at)}${r.aisTime ? ` <span class="muted">· AIS ${fmtTime(r.aisTime)} ${new Date(r.aisTime).toLocaleDateString('nb-NO')}</span>` : ''}` : '',
+      r.at ? `${/^på vei/.test(r.at) ? esc(r.at[0].toUpperCase() + r.at.slice(1)) : 'Ligger ved ' + esc(r.at)}${r.aisTime ? ` <span class="muted">· ${r.src === 'ais-spor' ? 'siste spor' : 'AIS'} ${new Date(r.aisTime).toLocaleDateString('nb-NO')}</span>` : ''}` : '',
       r.well ? `Siste brønn ${esc(r.well)}${r.field ? ' (' + esc(r.field) + ')' : ''}, start ${fmtD(r.wellStart)}${r.wellDone ? ', ferdig ' + fmtD(r.wellDone) : ''}` : '',
       r.contract ? `<span class="muted">Kontrakt: ${esc(r.contract)}</span>` : '',
       `${n} avganger i valgt periode`,

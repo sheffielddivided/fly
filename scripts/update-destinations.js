@@ -16,11 +16,16 @@
 //  ellers OurAirports; operatør fra innretningen, ellers feltet med samme navn.
 //
 // Flyttbare enheter (Bristow-koder X..), i prioritert rekkefølge:
-//  1. AIS-posisjon i dag. Ligger enheten innen NEAR_KM fra en innretning eller
-//     en nylig brønn, er operatøren til den innretningen/brønnen operatør.
-//  2. Pågående brønn hos Sodir (startet, ikke avsluttet) → brønnens operatør.
-//  3. Aktiv fast kontrakt i ncs-production → kunden.
-//  4. Siste brønn hos Sodir (maks MAX_WELL_AGE_DAYS gammel) → dens operatør.
+//  1. AIS-posisjon: sanntid, ellers slutten av siste spor (spor registreres
+//     bare mens skipet beveger seg, så det er der enheten ligger nå). Ligger
+//     enheten innen NEAR_KM fra en innretning eller nylig brønn, er operatøren
+//     til den innretningen/brønnen operatør.
+//  2. AIS-destinasjon (f.eks. «MARULK») som matcher et felt/en innretning.
+//  3. Pågående brønn hos Sodir (startet, ikke avsluttet) → brønnens operatør.
+//  4. Aktiv fast kontrakt i ncs-production → kunden.
+//  5. Siste brønn hos Sodir (maks MAX_WELL_AGE_DAYS gammel) → dens operatør.
+//  MMSI finnes via ncs-production/data/rig_ais.json, AIS-navn (kuttet ved 20
+//  tegn) eller Kystverkets fritekstsøk, og huskes i installasjoner.json.
 //
 // data/heli/operator-overstyring.txt går foran alt (manuell operatør).
 //
@@ -67,6 +72,10 @@ const SODIR = (t) => `https://factpages.sodir.no/public?/Factpages/external/tabl
 const OURAIRPORTS = 'https://davidmegginson.github.io/ourairports-data/airports.csv';
 const AIS_REALTIME = 'https://kystdatahuset.kystverket.no/ws/api/ais/realtime/geojson';
 const RIG_CONTRACTS = 'https://raw.githubusercontent.com/sheffielddivided/ncs-production/main/data/rig_contracts.json';
+const RIG_AIS = 'https://raw.githubusercontent.com/sheffielddivided/ncs-production/main/data/rig_ais.json';
+const KDH = 'https://kystdatahuset.kystverket.no/ws/api';
+const TRACK_DAYS = 240;        // hvor langt tilbake vi leter etter siste spor
+const USED_DAYS = 90;          // slå bare opp MMSI for enheter med flyvninger siste N dager
 
 function parseCsv(text) {
   const rows = [];
@@ -86,11 +95,15 @@ function parseCsv(text) {
   return rows.filter((r) => r.length === head.length).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i]])));
 }
 
-async function get(url, { retries = 3, timeout = 180e3 } = {}) {
+async function get(url, { retries = 3, timeout = 180e3, body } = {}) {
   let last;
   for (let i = 0; i < retries; i++) {
     try {
-      const res = await fetch(url, { headers: { 'User-Agent': 'heli-regularitet/1.0' }, signal: AbortSignal.timeout(timeout) });
+      const res = await fetch(url, {
+        method: body ? 'POST' : 'GET', body: body ? JSON.stringify(body) : undefined,
+        headers: { 'User-Agent': 'heli-regularitet/1.0', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+        signal: AbortSignal.timeout(timeout),
+      });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.text();
     } catch (e) { last = e; await new Promise((r) => setTimeout(r, 5000 * (i + 1))); }
@@ -133,7 +146,7 @@ async function main() {
     .filter((l) => l.trim() && !l.startsWith('#'))
     .map((l) => { const [code, name, icao, note] = l.split('|'); return { code, name, icao, note: note || '' }; });
 
-  const [fac, mov, expl, dev, oa, fields, ais, contracts] = await Promise.all([
+  const [fac, mov, expl, dev, oa, fields, ais, contracts, rigAis] = await Promise.all([
     getCsv(SODIR('facility_fixed')),
     getCsv(SODIR('facility_moveable')),
     getCsv(SODIR('wellbore_exploration_all')),
@@ -142,7 +155,9 @@ async function main() {
     getCsv(SODIR('field')),
     optional('AIS (Kystdatahuset)', async () => JSON.parse(await get(AIS_REALTIME, { retries: 4 })).features),
     optional('riggkontrakter (ncs-production)', async () => JSON.parse(await get(RIG_CONTRACTS)).contracts),
+    optional('rig_ais (ncs-production)', async () => JSON.parse(await get(RIG_AIS)).rigs),
   ]);
+  const prevCodes = fs.existsSync(OUT) ? (JSON.parse(fs.readFileSync(OUT, 'utf8')).codes || {}) : {};
 
   // ── Sodir: felt, innretninger, brønner ──────────────────────────────────
   const fieldOp = new Map(fields.map((f) => [f.fldName.toUpperCase(), shortOp(f.cmpLongName)]));
@@ -181,22 +196,83 @@ async function main() {
     return best && bd <= NEAR_KM ? { ...best, km: Math.round(bd * 10) / 10 } : null;
   };
 
-  // ── AIS: siste melding per skipsnavn, innenfor sokkelområdet ─────────────
-  const aisByName = new Map();
+  // ── AIS ──────────────────────────────────────────────────────────────
+  const inArea = (lon, lat) => lon >= AREA[0] && lat >= AREA[1] && lon <= AREA[2] && lat <= AREA[3];
   const aisCutoff = Date.now() - AIS_MAX_AGE_H * 3600e3;
+  const utc = (s) => Date.parse(s + (/Z|[+-]\d\d:?\d\d$/.test(s) ? '' : 'Z'));
+  const rtByMmsi = new Map(), rtByName = [];
   for (const f of ais || []) {
     const p = f.properties || {};
     const c = (f.geometry || {}).coordinates;
-    if (!p.ship_name || !c) continue;
+    if (!p.mmsi || !c) continue;
     const [lon, lat] = Array.isArray(c[0]) ? c[c.length - 1] : c;
-    if (lon < AREA[0] || lat < AREA[1] || lon > AREA[2] || lat > AREA[3]) continue;
-    const t = Date.parse(p.date_time_utc + (/Z|[+-]\d\d:?\d\d$/.test(p.date_time_utc) ? '' : 'Z'));
-    if (!(t >= aisCutoff)) continue;
-    const key = squash(p.ship_name);
-    const rec = { lat: r4(lat), lon: r4(lon), t: new Date(t).toISOString().slice(0, 16) + 'Z', dest: (p.destination || '').trim(), sog: p.speed, mmsi: p.mmsi };
-    // Flere skip med samme navn: velg det som ligger ved en innretning.
-    const prev = aisByName.get(key);
-    if (!prev || (!nearest(prev, allFac) && nearest(rec, allFac))) aisByName.set(key, rec);
+    const t = utc(p.date_time_utc);
+    if (!inArea(lon, lat) || !(t >= aisCutoff)) continue;
+    const rec = { mmsi: p.mmsi, lat: r4(lat), lon: r4(lon), t: new Date(t).toISOString().slice(0, 16) + 'Z', dest: (p.destination || '').trim(), sog: p.speed, src: 'ais' };
+    rtByMmsi.set(p.mmsi, rec);
+    if (p.ship_name) rtByName.push([squash(p.ship_name), rec]);
+  }
+  // AIS-navn er maks 20 tegn: «SHELF DRILLING BARS» = Shelf Drilling Barsk.
+  const rtNameMatch = (name) => {
+    const key = squash(name);
+    const hits = rtByName.filter(([n]) => n === key || (n.length >= 15 && key.startsWith(n))).map(([, r]) => r);
+    return hits.find((r) => nearest(r, allFac)) || hits[0] || null;
+  };
+  const rigAisByName = new Map(Object.entries(rigAis || {}).map(([k, v]) => [squash(k), v.mmsi || []]));
+
+  // Destinasjonsfelt i AIS («MARULK», «GULLFAKS-K») → operatør via felt/innretning.
+  const destOp = (dest) => {
+    const w = words(dest);
+    for (let n = Math.min(w.length, 3); n > 0; n--) {
+      const k = w.slice(0, n).join(' ');
+      if (fieldOp.has(k)) return { op: fieldOp.get(k), name: k };
+      const f = allFac.find((x) => x.name === k);
+      if (f && f.op) return { op: f.op, name: k };
+    }
+    return null;
+  };
+
+  // Enheter med flyvninger nylig: bare disse slås opp i fritekstsøk/spor.
+  const usedCodes = new Set();
+  const since = new Date(Date.now() - USED_DAYS * 864e5).toISOString();
+  for (const f of fs.readdirSync(DIR).filter((x) => /^\d{4}-\d{2}\.json$/.test(x))) {
+    for (const r of Object.values(JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')).flights)) if (r.st >= since) r.r.forEach((c) => usedCodes.add(c));
+  }
+
+  // Finn MMSI for en enhet. Et MMSI som sender i sanntid vinner alltid (rigger
+  // kan bytte MMSI ved omflagging); ellers ncs-production, tidligere søk, fritekstsøk.
+  async function mmsiFor(code, name) {
+    const fromRig = (rigAisByName.get(squash(name)) || rigAisByName.get(squash(SODIR_ALIAS[name.toUpperCase()])) || []).map((m) => ({ mmsi: m, how: 'ncs-production' }));
+    const prev = prevCodes[code] && prevCodes[code].mmsi ? [{ mmsi: prevCodes[code].mmsi, how: prevCodes[code].mmsiSrc || 'tidligere' }] : [];
+    const live = [...fromRig, ...prev].find((c) => rtByMmsi.has(c.mmsi));
+    if (live) return live;
+    const rt = rtNameMatch(name);
+    if (rt) return { mmsi: rt.mmsi, how: 'ais-navn' };
+    if (fromRig.length) return fromRig[0];
+    if (prev.length) return prev[0];
+    if (!usedCodes.has(code)) return null;
+    const res = await optional(`fritekstsøk ${name}`, async () => JSON.parse(await get(`${KDH}/ship/data/ais/free-text?q=${encodeURIComponent(name)}&y1=${new Date().getFullYear() - 1}&y2=${new Date().getFullYear()}`)).data);
+    // Velg et stort skip (IMO-nummer, klasse A) med eksakt navn – unngå småbåter med samme navn.
+    const hit = (res || []).filter((x) => squash(x.ship_name) === squash(name) && x.imo > 0 && x.ais_class === 'A')
+      .sort((a, b) => (b.length || 0) - (a.length || 0))[0];
+    return hit ? { mmsi: hit.mmsi, how: 'kystverket-søk' } : null;
+  }
+
+  // Siste spor for MMSI-er uten fersk sanntidsposisjon.
+  async function lastTracks(mmsis) {
+    if (!mmsis.length) return new Map();
+    const body = { mmsiIds: mmsis, startTime: new Date(Date.now() - TRACK_DAYS * 864e5).toISOString().slice(0, 10) + 'T00:00:00Z', endTime: new Date(Date.now() + 864e5).toISOString().slice(0, 10) + 'T00:00:00Z' };
+    const data = await optional('AIS-spor (Kystdatahuset)', async () => JSON.parse(await get(`${KDH}/tracks/for-ships/by-mmsi`, { body, retries: 3 })).data);
+    const out = new Map();
+    for (const seg of data || []) {
+      const c = seg.geometry && seg.geometry.coordinates;
+      if (!c || !c.length) continue;
+      const [lon, lat] = c[c.length - 1];
+      if (!inArea(lon, lat)) continue;
+      const prev = out.get(seg.mmsi);
+      if (!prev || seg.endtime > prev.endtime) out.set(seg.mmsi, { endtime: seg.endtime, mmsi: seg.mmsi, lat: r4(lat), lon: r4(lon), t: seg.endtime.slice(0, 16) + 'Z', src: 'ais-spor' });
+    }
+    return out;
   }
 
   // ── Riggkontrakter: aktiv fast kontrakt i dag ────────────────────────────
@@ -210,6 +286,17 @@ async function main() {
   const overrides = new Map((fs.existsSync(OP_OVERRIDE) ? fs.readFileSync(OP_OVERRIDE, 'utf8') : '').split('\n')
     .filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.split('|').map((x) => x.trim())).filter((x) => x[0] && x[1]).map((x) => [x[0], x[1]]));
   const ourairports = new Map(oa.filter((a) => a.iso_country === 'NO').map((a) => [a.ident, a]));
+
+  // ── AIS-posisjon per flyttbar enhet ──────────────────────────────────────
+  const mmsiInfo = new Map(), aisPos = new Map();
+  for (const d of table.filter((x) => /^X/.test(x.icao))) {
+    const m = await mmsiFor(d.code, d.name);
+    if (m) mmsiInfo.set(d.code, m);
+  }
+  for (const [code, m] of mmsiInfo) if (rtByMmsi.has(m.mmsi)) aisPos.set(code, rtByMmsi.get(m.mmsi));
+  const missing = [...mmsiInfo].filter(([code]) => !aisPos.has(code) && usedCodes.has(code));
+  const tracks = await lastTracks([...new Set(missing.map(([, m]) => m.mmsi))]);
+  for (const [code, m] of missing) if (tracks.has(m.mmsi)) aisPos.set(code, tracks.get(m.mmsi));
 
   // ── Destinasjonene ───────────────────────────────────────────────────────
   const codes = {};
@@ -244,16 +331,18 @@ async function main() {
       const latest = rigWells.find((w) => w.start >= wellCutoff);
       rec.type = latest ? 'rigg' : (moveable.get(key) || moveable.get(squash(SODIR_ALIAS[d.name.toUpperCase()])) || 'fartøy');
 
-      const a = aisByName.get(key);
+      const a = aisPos.get(d.code);
       if (a) {
-        Object.assign(rec, { lat: a.lat, lon: a.lon, src: 'ais', aisTime: a.t, aisDest: a.dest || undefined });
+        Object.assign(rec, { lat: a.lat, lon: a.lon, src: a.src, aisTime: a.t, aisDest: a.dest || undefined });
         const nf = nearest(a, allFac);
         const nw = nearest(a, recentWells);
         // Nærmeste av innretning og brønn bestemmer stedet.
         const at = nf && (!nw || nf.km <= nw.km) ? { kind: 'innretning', name: nf.name, op: nf.op, km: nf.km }
           : nw ? { kind: 'brønn', name: nw.name, op: nw.op, km: nw.km } : null;
         if (at) { rec.at = `${at.name}`; if (at.op) { rec.op = at.op; rec.opSrc = `ais-${at.kind}`; } }
+        if (!rec.op && a.dest) { const dd = destOp(a.dest); if (dd) { rec.op = dd.op; rec.opSrc = 'ais-destinasjon'; rec.at = `på vei til ${dd.name}`; } }
       }
+      if (mmsiInfo.has(d.code)) { rec.mmsi = mmsiInfo.get(d.code).mmsi; rec.mmsiSrc = mmsiInfo.get(d.code).how; }
       if (!rec.op && ongoing) { rec.op = ongoing.op; rec.opSrc = 'pågående brønn'; }
       const contract = contractByRig.get(key);
       if (!rec.op && contract) { rec.op = contract.op; rec.opSrc = 'kontrakt'; }
@@ -278,8 +367,8 @@ async function main() {
   // Behold forrige AIS-posisjon og -operatør hvis AIS var nede denne gangen.
   if (!ais && fs.existsSync(OUT)) {
     const prev = JSON.parse(fs.readFileSync(OUT, 'utf8')).codes || {};
-    for (const [k, v] of Object.entries(prev)) if (v.src === 'ais' && codes[k] && codes[k].opSrc !== 'manuell') {
-      codes[k] = { ...codes[k], ...Object.fromEntries(['lat', 'lon', 'src', 'aisTime', 'aisDest', 'at', 'op', 'opSrc'].filter((x) => x in v).map((x) => [x, v[x]])) };
+    for (const [k, v] of Object.entries(prev)) if (/^ais/.test(v.src || '') && codes[k] && codes[k].opSrc !== 'manuell') {
+      codes[k] = { ...codes[k], ...Object.fromEntries(['lat', 'lon', 'src', 'aisTime', 'aisDest', 'at', 'op', 'opSrc', 'mmsi', 'mmsiSrc'].filter((x) => x in v).map((x) => [x, v[x]])) };
     }
   }
   const prevText = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
