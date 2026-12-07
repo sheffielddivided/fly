@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RE10 – status og statistikk</title>
+<meta name="description" content="Vys regiontog RE10 Drammen–Oslo S–Lillehammer: live kart, tavle, punktlighet og forsinkelser basert på Enturs åpne sanntidsdata.">
+<meta name="theme-color" content="#0a1120">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230a1120'/%3E%3Cg stroke='%2356c2e6' stroke-width='7' stroke-linecap='round' stroke-linejoin='round' fill='none'%3E%3Crect x='28' y='16' width='44' height='54' rx='10'/%3E%3Cpath d='M28 44h44M40 82l-8 8M60 82l8 8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    color-scheme: dark;
+    --bg: #070d18;
+    --panel: #0e1626;
+    --panel-2: #131d31;
+    --line: rgba(148, 178, 220, 0.12);
+    --line-strong: rgba(148, 178, 220, 0.24);
+    --text: #e6edf7;
+    --text-2: #9aabc4;
+    --text-3: #64748f;
+    --accent: #56c2e6;
+    /* Status (fast palett, alltid sammen med tekst) */
+    --good: #0aac23;
+    --warn: #fbb315;
+    --serious: #f18a59;
+    --crit: #dc3c3d;
+    --unknown: #5b6a82;
+    /* Retning (kategorisk, faste plasser – validert mot #0e1626) */
+    --dir-N: #338ced;
+    --dir-S: #e76624;
+    --radius: 14px;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  html, body { background: var(--bg); }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: var(--text); font-size: 14px; line-height: 1.45; min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 0 16px 48px; }
+
+  /* ---------- Header ---------- */
+  header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 20px 0 16px; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+  .brand svg { width: 38px; height: 38px; flex: none; }
+  .brand h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .brand h1 .code { display: inline-block; background: #e5332a; color: #fff; border-radius: 6px; padding: 0 7px; margin-right: 6px; font-size: 17px; }
+  .brand p { color: var(--text-2); font-size: 12.5px; }
+  .live-pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+    background: var(--panel); border: 1px solid var(--line); font-size: 12.5px; color: var(--text-2);
+  }
+  .live-pill b { color: var(--text); font-weight: 600; font-family: var(--mono); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); animation: pulse 2s infinite; }
+  .dot.off { background: var(--unknown); animation: none; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(10,172,35,.55);} 70% { box-shadow: 0 0 0 8px rgba(10,172,35,0);} 100% { box-shadow: 0 0 0 0 rgba(10,172,35,0);} }
+
+  .seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+  .seg button { border: 0; background: transparent; color: var(--text-2); font: 500 12.5px inherit; font-family: inherit; padding: 6px 11px; border-radius: 7px; cursor: pointer; }
+  .seg button.active { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
+
+  /* ---------- Layout ---------- */
+  .grid-top { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; }
+  @media (max-width: 1000px) { .grid-top { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .panel-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 14px 16px 10px; }
+  .panel-h h2 { font-size: 14px; font-weight: 600; }
+  .panel-h .sub { font-size: 12px; color: var(--text-3); text-align: right; }
+
+  /* ---------- Map ---------- */
+  .map-panel { display: flex; flex-direction: column; }
+  #map { flex: 1; min-height: 600px; background: #0a1322; }
+  @media (max-width: 700px) { #map { min-height: 440px; } }
+  .leaflet-container { font-family: inherit; }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel-2); color: var(--text); border: 1px solid var(--line-strong); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  .leaflet-popup-content { margin: 12px 14px; font-size: 13px; line-height: 1.5; }
+  .leaflet-container a.leaflet-popup-close-button { color: var(--text-2); }
+  .leaflet-control-attribution { background: rgba(7,13,24,.75) !important; color: var(--text-3) !important; }
+  .leaflet-control-attribution a { color: var(--text-2) !important; }
+  .leaflet-bar a { background: var(--panel-2); color: var(--text); border-color: var(--line); }
+  .leaflet-tooltip.train-label { background: rgba(7,13,24,.85); color: var(--text); border: 1px solid var(--line-strong); border-radius: 6px; padding: 1px 6px; font: 500 11px var(--mono); box-shadow: none; }
+  .leaflet-tooltip.train-label::before { display: none; }
+  .leaflet-tooltip.st-label { background: transparent; border: 0; box-shadow: none; color: var(--text-2); font-size: 11px; padding: 0 4px; text-shadow: 0 0 3px #000, 0 0 6px #000; }
+  .leaflet-tooltip.st-label::before { display: none; }
+  .map-legend { display: flex; gap: 14px; flex-wrap: wrap; padding: 10px 16px 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--text-2); }
+  .map-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .sw.ring { background: transparent; border: 2px dashed currentColor; }
+
+  /* ---------- Board ---------- */
+  .board { max-height: 652px; overflow-y: auto; }
+  .board-tabs { display: flex; gap: 4px; padding: 0 16px 10px; }
+  .tab { flex: 1; padding: 7px 0; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--text-2); font: 500 12.5px inherit; font-family: inherit; cursor: pointer; }
+  .tab.active { background: var(--panel-2); color: var(--text); border-color: var(--line-strong); }
+  .row { display: grid; grid-template-columns: 50px 1fr auto; gap: 10px; align-items: center; padding: 9px 16px; border-top: 1px solid var(--line); cursor: pointer; }
+  .row:hover, .row.open { background: var(--panel-2); }
+  .row.past { opacity: .62; }
+  .row.past:hover, .row.past.open { opacity: 1; }
+  .row .time { font: 500 13px var(--mono); }
+  .row .time s { display: block; color: var(--text-3); font-size: 11px; }
+  .row .tn { font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  .row .route { color: var(--text-2); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dir-dot { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+  .badge { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; border: 1px solid transparent; }
+  .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .b-good { color: #5fd474; background: rgba(10,172,35,.12); border-color: rgba(10,172,35,.3); }
+  .b-warn { color: var(--warn); background: rgba(251,179,21,.1); border-color: rgba(251,179,21,.3); }
+  .b-serious { color: var(--serious); background: rgba(241,138,89,.12); border-color: rgba(241,138,89,.35); }
+  .b-crit { color: #f07071; background: rgba(220,60,61,.12); border-color: rgba(220,60,61,.35); }
+  .b-run { color: var(--accent); background: rgba(86,194,230,.1); border-color: rgba(86,194,230,.3); }
+  .b-plan { color: var(--text-2); background: transparent; border-color: var(--line-strong); }
+  .b-plan::before { background: transparent; border: 1px solid currentColor; }
+  .b-bus { color: #c9b6ff; background: rgba(152,135,239,.12); border-color: rgba(152,135,239,.35); }
+  .detail { padding: 4px 16px 12px; background: var(--panel-2); border-top: 1px solid var(--line); font-size: 12px; }
+  .detail table { font-size: 12px; }
+  .detail td, .detail th { padding: 4px 6px; }
+  .detail td:first-child, .detail th:first-child { padding-left: 0; min-width: 0; }
+  .detail .meta { color: var(--text-2); padding: 6px 0 4px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .detail tr.cx td { color: #f07071; text-decoration: line-through; }
+  .detail tr.done td { color: var(--text-2); }
+  .empty { padding: 30px 16px; text-align: center; color: var(--text-3); }
+
+  /* ---------- Sections ---------- */
+  .section-title { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 36px 0 14px; }
+  .section-title h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  .section-title p { color: var(--text-2); font-size: 13px; max-width: 680px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .kpi .lbl { color: var(--text-2); font-size: 12.5px; }
+  .kpi .val { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .kpi .val small { font-size: 16px; font-weight: 600; color: var(--text-2); margin-left: 2px; }
+  .kpi .note { color: var(--text-3); font-size: 12px; margin-top: 2px; }
+  .kpi.hero { background: linear-gradient(135deg, #0f2238 0%, #0e1626 70%); border-color: rgba(86,194,230,.25); }
+
+  .grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+  @media (max-width: 1000px) { .grid-2 { grid-template-columns: 1fr; } }
+  .chart { position: relative; padding: 4px 16px 10px; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; padding: 0 16px 14px; font-size: 12px; color: var(--text-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .axis text { fill: var(--text-3); font-size: 11px; font-family: inherit; }
+  .grid-line { stroke: var(--line); stroke-width: 1; }
+  .tip { position: absolute; pointer-events: none; z-index: 5; min-width: 180px; background: var(--panel-2); border: 1px solid var(--line-strong); border-radius: 10px; padding: 10px 12px; font-size: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.5); opacity: 0; transition: opacity .12s; }
+  .tip.show { opacity: 1; }
+  .tip h4 { font-size: 12.5px; margin-bottom: 6px; }
+  .tip .tr { display: flex; justify-content: space-between; gap: 14px; color: var(--text-2); }
+  .tip .tr b { color: var(--text); font-variant-numeric: tabular-nums; font-weight: 600; }
+  .tip .tr i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; margin-right: 6px; }
+
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 8px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; padding-left: 16px; }
+  th:last-child, td:last-child { padding-right: 16px; }
+  th { color: var(--text-3); font-weight: 500; font-size: 12px; border-bottom: 1px solid var(--line); }
+  td { border-top: 1px solid var(--line); }
+  .muted { color: var(--text-3); }
+  details.tbl summary { cursor: pointer; padding: 10px 16px; color: var(--text-2); font-size: 12.5px; border-top: 1px solid var(--line); }
+
+  .sits { display: grid; gap: 10px; padding: 0 16px 16px; }
+  .sit { border: 1px solid rgba(251,179,21,.25); background: rgba(251,179,21,.06); border-radius: 10px; padding: 10px 12px; }
+  .sit h3 { font-size: 13px; font-weight: 600; color: #f3d68a; }
+  .sit p { color: var(--text-2); font-size: 12.5px; margin-top: 3px; }
+  .sit .aff { color: var(--text-3); font-size: 12px; margin-top: 4px; }
+
+  .about { margin-top: 36px; color: var(--text-2); font-size: 13px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .about .panel { padding: 16px; }
+  .about h3 { color: var(--text); font-size: 14px; margin-bottom: 6px; }
+  .about p + p { margin-top: 8px; }
+  .notice { margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: rgba(251,179,21,.08); border: 1px solid rgba(251,179,21,.25); color: #f3d68a; font-size: 12.5px; display: none; }
+  .notice.err { background: rgba(220,60,61,.08); border-color: rgba(220,60,61,.3); color: #f3a0a0; }
+  footer { margin-top: 28px; color: var(--text-3); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0e1626" stroke="rgba(86,194,230,.35)"/><g stroke="#56c2e6" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="28" y="16" width="44" height="54" rx="10"/><path d="M28 44h44M40 82l-8 8M60 82l8 8"/><circle cx="39" cy="58" r="1.5"/><circle cx="61" cy="58" r="1.5"/></g></svg>
+      <div>
+        <h1><span class="code">RE10</span>Drammen – Oslo S – Lillehammer</h1>
+        <p>Vys regiontog – live status og punktlighet fra Enturs åpne sanntidsdata</p>
+      </div>
+    </div>
+    <div class="seg" id="daySeg" aria-label="Velg driftsdøgn">
+      <button data-d="-1">I går</button>
+      <button data-d="0" class="active">I dag</button>
+      <button data-d="1">I morgen</button>
+    </div>
+    <div class="live-pill" title="Tog i rute nå med sanntidsposisjon">
+      <span class="dot off" id="liveDot"></span><span><b id="runCount">–</b> tog i rute nå</span>
+    </div>
+    <div class="live-pill"><span>Oppdatert <b id="updated">–</b></span></div>
+  </header>
+
+  <div class="notice" id="notice"></div>
+
+  <div class="grid-top" style="margin-top:12px">
+    <div class="panel map-panel">
+      <div class="panel-h"><h2>Kart</h2><span class="sub" id="mapSub">Henter data …</span></div>
+      <div id="map" role="img" aria-label="Kart over RE10-strekningen Drammen–Lillehammer med stasjoner og tog i rute"></div>
+      <div class="map-legend">
+        <span><span class="sw" style="background:var(--good)"></span>Under 4 min forsinket</span>
+        <span><span class="sw" style="background:var(--warn)"></span>4–14 min</span>
+        <span><span class="sw" style="background:var(--serious)"></span>15 min eller mer</span>
+        <span><span class="sw ring" style="color:var(--text-2)"></span>Estimert posisjon (ingen GPS)</span>
+        <span><span class="sw" style="background:#cfd8e6;width:7px;height:7px"></span>Stasjon</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><h2>Tavle</h2><span class="sub" id="boardSub"></span></div>
+      <div class="board-tabs">
+        <button class="tab active" data-tab="">Alle</button>
+        <button class="tab" data-tab="N">Mot Lillehammer</button>
+        <button class="tab" data-tab="S">Mot Drammen</button>
+      </div>
+      <div class="board" id="board"><div class="empty">Henter togdata …</div></div>
+    </div>
+  </div>
+
+  <div class="section-title">
+    <div>
+      <h2>Statistikk <span id="statDay" style="color:var(--text-2);font-weight:600"></span></h2>
+      <p>Punktlighet og regularitet for driftsdøgnet, beregnet fra planlagte, forventede og faktiske tider per stopp. Definisjonene står under «Om tallene» nederst.</p>
+    </div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-h"><h2>Forsinkelse ved endestasjon</h2><span class="sub">per tog, etter planlagt avgang</span></div>
+      <div class="chart" id="chartEnd"></div>
+      <div class="legend">
+        <span><i style="background:var(--dir-N)"></i>Mot Lillehammer</span>
+        <span><i style="background:var(--dir-S)"></i>Mot Drammen</span>
+        <span><b style="color:var(--crit);font-size:13px">✕</b>Innstilt</span>
+        <span><i style="background:none;border-top:2px dashed var(--text-2);height:0;width:14px;border-radius:0"></i>Punktlighetsgrense (3:59)</span>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h2>Forsinkelse langs linja</h2><span class="sub">snitt per stasjon, passerte tog</span></div>
+      <div class="chart" id="chartLine"></div>
+      <div class="legend">
+        <span><i style="background:var(--dir-N)"></i>Mot Lillehammer</span>
+        <span><i style="background:var(--dir-S)"></i>Mot Drammen</span>
+      </div>
+      <details class="tbl"><summary>Vis som tabell</summary><div class="tbl-wrap" id="stTable"></div></details>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <div class="panel-h"><h2>Avviksmeldinger</h2><span class="sub" id="sitSub"></span></div>
+    <div class="sits" id="sits"><div class="empty">–</div></div>
+  </div>
+
+  <div class="about">
+    <div class="panel">
+      <h3>Om tallene</h3>
+      <p><b>Punktlighet</b> = andel tog som kom fram til planlagt endestasjon mindre enn 4 minutter forsinket (innen 3:59, slik Bane NOR måler regiontog). Delinnstilte tog som ikke nådde endestasjonen telles ikke her, men under regularitet.</p>
+      <p><b>Regularitet</b> = andel tog med passert planlagt avgang som ikke var helt eller delvis innstilt.</p>
+      <p><b>Forsinkelse</b> = faktisk (ellers forventet) tid minus planlagt tid. Avgangstid brukes ved alle stopp unntatt endestasjonen, der ankomsttid brukes. Buss for tog holdes utenfor punktlighet og regularitet.</p>
+    </div>
+    <div class="panel">
+      <h3>Datakilder</h3>
+      <p>Rutetider, sanntid og avviksmeldinger: <a href="https://developer.entur.org/pages-journeyplanner-journeyplanner" target="_blank" rel="noopener">Entur Journey Planner v3</a> (linje <code>VYG:Line:RE10</code>). Togposisjoner: <a href="https://developer.entur.org/pages-real-time-vehicle-positions" target="_blank" rel="noopener">Entur Vehicle Positions</a>. Begge er åpne, uten nøkkel, under NLOD-lisens.</p>
+      <p>Tavla og nøkkeltallene oppdateres hvert minutt, togposisjonene hvert 15. sekund.</p>
+    </div>
+    <div class="panel">
+      <h3>Begrensninger</h3>
+      <p>Entur har bare sanntid for dagens driftsdøgn. «I går» og «I morgen» viser derfor bare ruteplanen, uten forsinkelser. For statistikk over tid må dataene arkiveres løpende (som for helikoptersiden).</p>
+      <p>Ekstratog som legges inn i sanntid, er ikke med. Tog uten GPS-posisjon plasseres med rett linje mellom stasjonene ut fra forventede tider.</p>
+    </div>
+  </div>
+
+  <footer>Data: Entur AS (NLOD). Kart: Esri, © OpenStreetMap-bidragsytere. Ikke offisiell – se <a href="https://www.vy.no/" target="_blank" rel="noopener">vy.no</a> for reiseinformasjon.</footer>
+</div>
+
+<div class="tip" id="tip"></div>
+
+<script>
+'use strict';
+const LINE = 'VYG:Line:RE10';
+const JP_URL = 'https://api.entur.io/journey-planner/v3/graphql';
+const VEH_URL = 'https://api.entur.io/realtime/v2/vehicles/graphql';
+const CLIENT = 'fly-tog';
+const PUNCT_S = 240;           // under 4 min (innen 3:59)
+const TZ = 'Europe/Oslo';
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function gql(url, query, variables) {
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'ET-Client-Name': CLIENT },
+    body: JSON.stringify({ query, variables }),
+  });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const j = await r.json();
+  if (j.errors && !j.data) throw new Error(j.errors[0].message);
+  return j.data;
+}
+
+/* ---------- Tid ---------- */
+const ymd = (d) => new Intl.DateTimeFormat('sv-SE', { timeZone: TZ }).format(d);
+const osloHour = (d) => +new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' }).format(d);
+function operatingDay(offset = 0) {
+  const now = new Date();
+  // Før kl. 03 hører nattogene fortsatt til forrige driftsdøgn.
+  const base = osloHour(now) < 3 ? new Date(now - 864e5) : now;
+  return ymd(new Date(Date.parse(ymd(base) + 'T12:00:00Z') + offset * 864e5));
+}
+const hm = (ms) => ms == null ? '–' : new Date(ms).toLocaleTimeString('nb-NO', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
+const hms = (ms) => new Date(ms).toLocaleTimeString('nb-NO', { timeZone: TZ, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const T = (s) => s ? Date.parse(s) : null;
+function fmtDelay(s, { short = false } = {}) {
+  if (s == null) return '–';
+  const m = Math.round(s / 60);
+  if (Math.abs(s) < 60 || m === 0) return short ? '±0' : 'i rute';
+  return (m > 0 ? '+' : '−') + Math.abs(m) + (short ? '' : ' min');
+}
+const fmtMin = (s) => s == null ? '–' : (s / 60).toLocaleString('nb-NO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const pct = (x) => x == null ? '–' : (x * 100).toLocaleString('nb-NO', { maximumFractionDigits: 1, minimumFractionDigits: x >= 0.995 || x === 0 ? 0 : 1 });
+const delayLevel = (s) => s == null ? 'plan' : s < PUNCT_S ? 'good' : s < 900 ? 'warn' : 'serious';
+const LEVEL_COLOR = { good: 'var(--good)', warn: 'var(--warn)', serious: 'var(--serious)', plan: 'var(--unknown)' };
+const LEVEL_HEX = { good: '#0aac23', warn: '#fbb315', serious: '#f18a59', plan: '#5b6a82' };
+const shortName = (n) => String(n || '').replace(/ stasjon$/i, '').replace(/ jernbanestasjon$/i, '');
+const OCC = { empty: 'Tomt', manySeatsAvailable: 'Mange ledige seter', fewSeatsAvailable: 'Få ledige seter', standingRoomOnly: 'Kun ståplass', standingAvailable: 'Kun ståplass', full: 'Fullt', notAcceptingPassengers: 'Tar ikke med passasjerer' };
+const noText = (arr) => { if (!arr || !arr.length) return ''; return (arr.find((x) => x.language === 'no' || x.language === 'nob') || arr[0]).value; };
+
+/* ---------- Spørringer ---------- */
+const Q_TRIPS = `query($d: Date!) {
+  serviceJourneys(lines: ["${LINE}"], activeDates: [$d]) {
+    id privateCode transportMode transportSubmode
+    journeyPattern { name }
+    estimatedCalls(date: $d) {
+      quay { id name latitude longitude stopPlace { id name latitude longitude } }
+      aimedArrivalTime expectedArrivalTime actualArrivalTime
+      aimedDepartureTime expectedDepartureTime actualDepartureTime
+      realtime cancellation predictionInaccurate occupancyStatus
+      situations { situationNumber summary { value language } description { value language } advice { value language } validityPeriod { startTime endTime } }
+    }
+  }
+}`;
+const Q_GEOM = `query($id: String!) { serviceJourney(id: $id) { pointsOnLink { points } } }`;
+const Q_VEH = `{ vehicles(lineRef: "${LINE}") { vehicleId lastUpdated location { latitude longitude } delay bearing occupancyStatus serviceJourney { id } destinationName } }`;
+
+/* ---------- Modell ---------- */
+function buildTrip(sj, now) {
+  const calls = sj.estimatedCalls.map((c, i, a) => {
+    const sp = c.quay.stopPlace || {};
+    const last = i === a.length - 1, first = i === 0;
+    const aimArr = T(c.aimedArrivalTime), expArr = T(c.expectedArrivalTime), actArr = T(c.actualArrivalTime);
+    const aimDep = T(c.aimedDepartureTime), expDep = T(c.expectedDepartureTime), actDep = T(c.actualDepartureTime);
+    // Tiden som måles: avgang, unntatt ved endestasjonen.
+    const aim = last ? aimArr : aimDep, exp = last ? expArr : expDep, act = last ? actArr : actDep;
+    const rt = !!c.realtime || act != null;
+    const done = act != null || (rt && exp != null && exp < now - 60e3);
+    const delay = c.cancellation || !rt || aim == null ? null : ((act ?? exp) - aim) / 1000;
+    return {
+      name: shortName(sp.name || c.quay.name), sid: sp.id || c.quay.id,
+      lat: sp.latitude ?? c.quay.latitude, lon: sp.longitude ?? c.quay.longitude,
+      aimArr, expArr, actArr, aimDep, expDep, actDep, aim, exp, act,
+      canc: !!c.cancellation, rt, done, delay, first, last,
+      occ: c.occupancyStatus, sits: c.situations || [],
+    };
+  });
+  const f = calls[0], l = calls[calls.length - 1];
+  const bus = sj.transportMode === 'bus';
+  const nCanc = calls.filter((c) => c.canc).length;
+  const cancelled = nCanc === calls.length;
+  const partial = nCanc > 0 && !cancelled;
+  const dir = l.lat > f.lat ? 'N' : 'S';
+  const start = f.aimDep, end = l.aimArr;
+  const live = calls.filter((c) => !c.canc);
+  const lastLive = live[live.length - 1];
+  const arrived = !cancelled && lastLive && lastLive.done;
+  const started = !cancelled && live.length && (live[0].done || (live[0].rt && (live[0].exp ?? live[0].aim) < now));
+  const running = started && !arrived;
+  const endDelay = !cancelled && !l.canc && l.done ? l.delay : null;
+  const doneCalls = live.filter((c) => c.done && c.delay != null);
+  const nextCall = live.find((c) => !c.done);
+  // Nåværende forsinkelse: neste stopp sin forventede, ellers siste passerte.
+  const curDelay = running ? (nextCall?.delay ?? doneCalls[doneCalls.length - 1]?.delay ?? null) : arrived ? (lastLive.delay) : (live[0]?.delay ?? null);
+  return {
+    id: sj.id, no: sj.privateCode, bus, sub: sj.transportSubmode, pattern: sj.journeyPattern?.name,
+    calls, from: f.name, to: l.name, dir, start, end, cancelled, partial, nCanc,
+    arrived, running, started: !!started, endDelay, curDelay, rt: calls.some((c) => c.rt),
+    occ: (nextCall || f).occ,
+  };
+}
+
+function tripStatus(t) {
+  if (t.cancelled) return ['crit', 'Innstilt'];
+  if (t.bus && !t.rt) return ['bus', 'Buss for tog'];
+  const lvl = delayLevel(t.curDelay);
+  const d = t.curDelay != null && t.curDelay >= 60 ? ' ' + fmtDelay(t.curDelay, { short: true }) : '';
+  if (t.partial && (t.arrived || !t.running)) return ['crit', 'Delvis innstilt'];
+  if (t.arrived) return [t.endDelay != null && t.endDelay >= PUNCT_S ? lvl : 'good', 'Fremme' + d];
+  if (t.running) return [lvl === 'good' ? 'run' : lvl, (lvl === 'good' ? 'I rute' : 'Forsinket') + d];
+  if (t.bus) return ['bus', 'Buss for tog'];
+  if (t.curDelay != null && t.curDelay >= 60) return [lvl, 'Ventet' + d];
+  return ['plan', 'Planlagt'];
+}
+
+/* ---------- Tilstand ---------- */
+const S = { offset: 0, day: operatingDay(0), trips: [], stations: [], vehicles: [], geomFor: null, tab: '', open: new Set(), loading: false };
+
+/* ---------- Kart ---------- */
+let map, routeLayer, stationLayer, trainLayer;
+function initMap() {
+  map = L.map('map', { zoomControl: true }).setView([60.4, 10.6], 8);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 16, attribution: 'Kart: Esri, HERE, Garmin, © OpenStreetMap-bidragsytere',
+  }).addTo(map);
+  routeLayer = L.layerGroup().addTo(map);
+  stationLayer = L.layerGroup().addTo(map);
+  trainLayer = L.layerGroup().addTo(map);
+}
+function decodePolyline(s) {
+  let i = 0, lat = 0, lng = 0; const out = [];
+  while (i < s.length) {
+    for (const k of [0, 1]) {
+      let b, sh = 0, r = 0;
+      do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32);
+      const v = (r & 1) ? ~(r >> 1) : (r >> 1);
+      if (k === 0) lat += v; else lng += v;
+    }
+    out.push([lat / 1e5, lng / 1e5]);
+  }
+  return out;
+}
+async function drawRoute() {
+  const rail = S.trips.filter((t) => !t.bus);
+  if (!rail.length) return;
+  const longest = rail.reduce((a, b) => (b.calls.length > a.calls.length ? b : a));
+  if (S.geomFor === longest.calls.length) return;
+  try {
+    const d = await gql(JP_URL, Q_GEOM, { id: longest.id });
+    const pts = d.serviceJourney?.pointsOnLink?.points;
+    const ll = pts ? decodePolyline(pts) : longest.calls.map((c) => [c.lat, c.lon]);
+    routeLayer.clearLayers();
+    L.polyline(ll, { color: '#000', weight: 7, opacity: 0.5 }).addTo(routeLayer);
+    L.polyline(ll, { color: '#e5332a', weight: 3.5, opacity: 0.9 }).addTo(routeLayer);
+    if (S.geomFor == null) map.fitBounds(L.latLngBounds(ll).pad(0.05));
+    S.geomFor = longest.calls.length;
+  } catch (e) { console.warn('Geometri', e); }
+}
+function drawStations() {
+  stationLayer.clearLayers();
+  for (const s of S.stations) {
+    L.circleMarker([s.lat, s.lon], { radius: 4, color: '#0a1120', weight: 2, fillColor: '#cfd8e6', fillOpacity: 1 })
+      .bindTooltip(s.name, { permanent: true, direction: 'right', className: 'st-label', offset: [4, 0] })
+      .on('click', () => focusStation(s.name))
+      .addTo(stationLayer);
+  }
+}
+function focusStation(name) {
+  const rows = S.trips.filter((t) => !t.cancelled).map((t) => ({ t, c: t.calls.find((c) => c.name === name && !c.done && !c.canc) })).filter((x) => x.c).sort((a, b) => (a.c.exp ?? a.c.aim) - (b.c.exp ?? b.c.aim)).slice(0, 6);
+  const html = `<b>${esc(name)}</b><br>` + (rows.length ? rows.map(({ t, c }) =>
+    `<span style="font-family:var(--mono)">${hm(c.aim)}</span> ${t.no} mot ${esc(t.to)} <span style="color:${LEVEL_COLOR[delayLevel(c.delay)]}">${c.delay != null && c.delay >= 60 ? fmtDelay(c.delay) : ''}</span>`).join('<br>') : '<span style="color:var(--text-3)">Ingen flere avganger</span>');
+  const s = S.stations.find((x) => x.name === name);
+  if (s) L.popup().setLatLng([s.lat, s.lon]).setContent(html).openOn(map);
+}
+
+function estimatePosition(t, now) {
+  const cs = t.calls.filter((c) => !c.canc && c.lat != null);
+  for (let i = 0; i < cs.length; i++) {
+    const c = cs[i];
+    const arr = c.actArr ?? c.expArr ?? c.aimArr, dep = c.actDep ?? c.expDep ?? c.aimDep;
+    if (arr != null && dep != null && now >= arr && now < dep) return [c.lat, c.lon];
+    const n = cs[i + 1];
+    if (!n) break;
+    const nArr = n.actArr ?? n.expArr ?? n.aimArr;
+    if (dep != null && nArr != null && now >= dep && now < nArr) {
+      const f = (now - dep) / (nArr - dep);
+      return [c.lat + (n.lat - c.lat) * f, c.lon + (n.lon - c.lon) * f];
+    }
+  }
+  return null;
+}
+
+function drawTrains() {
+  trainLayer.clearLayers();
+  if (S.offset !== 0) { $('#mapSub').textContent = 'Posisjoner vises bare for i dag'; $('#runCount').textContent = '–'; $('#liveDot').classList.add('off'); return; }
+  const now = Date.now();
+  const byId = new Map(S.vehicles.map((v) => [v.serviceJourney?.id, v]));
+  const byNo = new Map(S.vehicles.map((v) => [String(v.vehicleId).split('-')[0], v]));
+  let gps = 0, est = 0;
+  for (const t of S.trips.filter((x) => x.running && !x.bus)) {
+    const v = byId.get(t.id) || byNo.get(t.no);
+    let pos, estimated = false, delay = t.curDelay;
+    if (v && v.location) { pos = [v.location.latitude, v.location.longitude]; if (v.delay != null) delay = v.delay; gps++; }
+    else { pos = estimatePosition(t, now); estimated = true; if (pos) est++; }
+    if (!pos) continue;
+    const lvl = delayLevel(delay);
+    const m = L.circleMarker(pos, {
+      radius: 8, weight: 2, color: estimated ? LEVEL_HEX[lvl] : '#0a1120', dashArray: estimated ? '3 3' : null,
+      fillColor: LEVEL_HEX[lvl], fillOpacity: estimated ? 0.25 : 1,
+    }).addTo(trainLayer);
+    const lbl = `${t.no} ${t.dir === 'N' ? '↑' : '↓'} ${fmtDelay(delay, { short: true })}`;
+    m.bindTooltip(lbl, { permanent: true, direction: 'top', offset: [0, -8], className: 'train-label' });
+    const next = t.calls.find((c) => !c.done && !c.canc);
+    m.bindPopup(`<b>RE10 · tog ${esc(t.no)}</b><br>${esc(t.from)} → ${esc(t.to)}<br>
+      Forsinkelse: <b>${fmtDelay(delay)}</b><br>
+      ${next ? `Neste stopp: ${esc(next.name)} ${hm(next.exp ?? next.aim)}<br>` : ''}
+      ${v?.occupancyStatus && OCC[v.occupancyStatus] ? `Belegg: ${OCC[v.occupancyStatus]}<br>` : ''}
+      <span style="color:var(--text-3)">${estimated ? 'Estimert posisjon (ingen GPS)' : 'GPS ' + hms(Date.parse(v.lastUpdated))}</span>`);
+    m.on('click', () => openTrip(t.id, false));
+  }
+  const running = S.trips.filter((x) => x.running && !x.bus).length;
+  $('#runCount').textContent = running;
+  $('#liveDot').classList.toggle('off', running === 0);
+  $('#mapSub').textContent = running ? `${gps} med GPS · ${est} estimert` : 'Ingen tog i rute akkurat nå';
+}
+
+/* ---------- Tavle ---------- */
+function renderBoard() {
+  const list = S.trips.filter((t) => !S.tab || t.dir === S.tab);
+  const rail = S.trips.filter((t) => !t.bus).length, bus = S.trips.length - rail;
+  $('#boardSub').textContent = `${rail} tog${bus ? ` · ${bus} busser for tog` : ''}`;
+  if (!list.length) { $('#board').innerHTML = `<div class="empty">Ingen avganger ${S.offset === 0 ? 'i dag' : 'dette døgnet'}.</div>`; return; }
+  const now = Date.now();
+  let html = '';
+  for (const t of list) {
+    const [cls, txt] = tripStatus(t);
+    const f = t.calls[0];
+    const delayedStart = f.delay != null && f.delay >= 60;
+    const past = (t.arrived || (t.cancelled && t.end < now) || (t.bus && t.end < now));
+    html += `<div class="row${past ? ' past' : ''}${S.open.has(t.id) ? ' open' : ''}" data-id="${esc(t.id)}">
+      <div class="time">${delayedStart ? `${hm(f.act ?? f.exp)}<s>${hm(f.aim)}</s>` : hm(t.start)}</div>
+      <div style="min-width:0">
+        <div class="tn"><span class="dir-dot" style="background:var(--dir-${t.dir})"></span>${t.bus ? 'Buss' : 'Tog'} ${esc(t.no)}</div>
+        <div class="route">${esc(t.from)} → ${esc(t.to)} · ank. ${hm(t.end)}</div>
+      </div>
+      <span class="badge b-${cls}">${esc(txt)}</span>
+    </div>`;
+    if (S.open.has(t.id)) html += tripDetail(t);
+  }
+  $('#board').innerHTML = html;
+}
+function tripDetail(t) {
+  const rows = t.calls.map((c) => {
+    const aim = c.last ? c.aimArr : c.aimDep;
+    const real = c.act ?? (c.rt ? c.exp : null);
+    return `<tr class="${c.canc ? 'cx' : c.done ? 'done' : ''}">
+      <td>${esc(c.name)}</td><td>${hm(aim)}</td>
+      <td>${c.canc ? 'innstilt' : real != null ? hm(real) + (c.act != null ? '' : '<span class="muted">*</span>') : '–'}</td>
+      <td style="color:${c.delay != null ? LEVEL_COLOR[delayLevel(c.delay)] : 'inherit'}">${c.canc ? '' : fmtDelay(c.delay, { short: true })}</td></tr>`;
+  }).join('');
+  const occ = OCC[t.occ];
+  return `<div class="detail">
+    <div class="meta"><span>${esc(t.pattern || '')}</span>${t.bus ? '<span>Buss for tog</span>' : ''}${occ ? `<span>Belegg: ${occ}</span>` : ''}${t.nCanc && !t.cancelled ? `<span style="color:#f07071">${t.nCanc} stopp innstilt</span>` : ''}</div>
+    <table><thead><tr><th>Stopp</th><th>Plan</th><th>Faktisk</th><th>Avvik</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="muted" style="margin-top:6px">* forventet tid. Avgang, ved endestasjon ankomst.</div>
+  </div>`;
+}
+function openTrip(id, toggle = true) {
+  if (toggle && S.open.has(id)) S.open.delete(id); else S.open.add(id);
+  const t = S.trips.find((x) => x.id === id);
+  if (t && S.tab && t.dir !== S.tab) { S.tab = ''; document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === '')); }
+  renderBoard();
+  if (!toggle) document.querySelector(`.row[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+/* ---------- Statistikk ---------- */
+function computeStats() {
+  const now = Date.now();
+  const rail = S.trips.filter((t) => !t.bus);
+  const dueRail = rail.filter((t) => t.start <= now);
+  const full = dueRail.filter((t) => t.cancelled).length;
+  const partial = dueRail.filter((t) => t.partial).length;
+  const arrived = rail.filter((t) => t.endDelay != null);
+  const punctual = arrived.filter((t) => t.endDelay < PUNCT_S).length;
+  const avgEnd = arrived.length ? arrived.reduce((a, t) => a + Math.max(0, t.endDelay), 0) / arrived.length : null;
+  const worst = arrived.reduce((a, t) => (!a || t.endDelay > a.endDelay ? t : a), null);
+  const bus = S.trips.filter((t) => t.bus).length;
+  const running = rail.filter((t) => t.running).length;
+  return { rail: rail.length, due: dueRail.length, full, partial, arrived: arrived.length, punctual, avgEnd, worst, bus, running,
+    punct: arrived.length ? punctual / arrived.length : null, reg: dueRail.length ? (dueRail.length - full - partial) / dueRail.length : null };
+}
+function renderKpis() {
+  const s = computeStats();
+  const rt = S.trips.some((t) => t.rt);
+  $('#statDay').textContent = S.offset === 0 ? 'i dag' : new Date(S.day + 'T12:00:00').toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long' });
+  if (!rt) {
+    $('#kpis').innerHTML = `
+      <div class="kpi hero"><div class="lbl">Planlagte tog</div><div class="val">${s.rail}</div><div class="note">${S.offset === 0 ? 'ingen sanntid mottatt ennå' : 'ingen sanntid for dette døgnet'}</div></div>
+      <div class="kpi"><div class="lbl">Buss for tog</div><div class="val">${s.bus}</div><div class="note">${s.bus ? 'avganger med erstatningsbuss' : 'ingen'}</div></div>
+      <div class="kpi"><div class="lbl">Innstilt i plan</div><div class="val">${S.trips.filter((t) => t.cancelled).length}</div><div class="note">kjent i ruteplanen</div></div>`;
+    return;
+  }
+  $('#kpis').innerHTML = `
+    <div class="kpi hero"><div class="lbl">Punktlighet</div><div class="val">${pct(s.punct)}<small>%</small></div><div class="note">${s.punctual} av ${s.arrived} tog fremme innen 3:59</div></div>
+    <div class="kpi"><div class="lbl">Regularitet</div><div class="val">${pct(s.reg)}<small>%</small></div><div class="note">${s.full} innstilt · ${s.partial} delvis, av ${s.due} avganger</div></div>
+    <div class="kpi"><div class="lbl">Snittforsinkelse, endestasjon</div><div class="val">${fmtMin(s.avgEnd)}<small>min</small></div><div class="note">${s.worst ? `verst: tog ${esc(s.worst.no)}, ${fmtDelay(s.worst.endDelay)}` : 'ingen tog fremme ennå'}</div></div>
+    <div class="kpi"><div class="lbl">Tog i rute nå</div><div class="val">${s.running}</div><div class="note">${s.arrived} fremme · ${s.rail} planlagt i dag</div></div>
+    <div class="kpi"><div class="lbl">Buss for tog</div><div class="val">${s.bus}</div><div class="note">${s.bus ? 'avganger med erstatningsbuss' : 'ingen i dag'}</div></div>`;
+}
+
+/* --- felles hjelpere for SVG --- */
+const tip = $('#tip');
+function showTip(e, html, host) {
+  tip.innerHTML = html; tip.classList.add('show');
+  const r = tip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14;
+  tip.style.left = x + scrollX + 'px'; tip.style.top = y + scrollY + 'px';
+}
+const hideTip = () => tip.classList.remove('show');
+function niceTicks(lo, hi, n = 5) {
+  const span = hi - lo || 1, step0 = span / n, mag = 10 ** Math.floor(Math.log10(step0));
+  const step = [1, 2, 5, 10].map((m) => m * mag).find((s) => s >= step0);
+  const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(6));
+  return { ticks: out, lo: Math.min(lo, Math.floor(lo / step) * step), hi: Math.max(hi, Math.ceil(hi / step) * step) };
+}
+// Søyle med avrundet dataende (4px) og flat ende mot nulllinja.
+function barPath(x, w, y0, y1, r = 4) {
+  const up = y1 < y0, h = Math.abs(y1 - y0); r = Math.min(r, w / 2, h);
+  if (h < 0.5) return '';
+  return up
+    ? `M${x},${y0}V${y1 + r}Q${x},${y1} ${x + r},${y1}H${x + w - r}Q${x + w},${y1} ${x + w},${y1 + r}V${y0}Z`
+    : `M${x},${y0}V${y1 - r}Q${x},${y1} ${x + r},${y1}H${x + w - r}Q${x + w},${y1} ${x + w},${y1 - r}V${y0}Z`;
+}
+
+function renderEndChart() {
+  const host = $('#chartEnd');
+  const rail = S.trips.filter((t) => !t.bus);
+  const pts = rail.filter((t) => t.endDelay != null || t.cancelled || t.running);
+  if (!rail.some((t) => t.rt) || !pts.length) { host.innerHTML = `<div class="empty">${S.offset === 0 ? 'Ingen tog har kommet fram ennå.' : 'Ingen sanntid for dette døgnet.'}</div>`; return; }
+  const W = host.clientWidth - 32, H = 240, m = { t: 12, r: 44, b: 26, l: 36 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const t0 = Math.min(...rail.map((t) => t.start)), t1 = Math.max(...rail.map((t) => t.start));
+  const x0 = t0 - ((t0 / 36e5) % 1) * 36e5, x1 = t1 + 36e5;
+  const X = (ms) => m.l + ((ms - x0) / (x1 - x0)) * iw;
+  const vals = pts.map((t) => (t.endDelay ?? t.curDelay ?? 0) / 60);
+  const { ticks, lo, hi } = niceTicks(Math.min(0, ...vals), Math.max(6, ...vals) * 1.08, 4);
+  const Y = (v) => m.t + ih - ((v - lo) / (hi - lo)) * ih;
+  const bw = Math.max(3, Math.min(10, (iw / ((x1 - x0) / 36e5)) / 3));
+  let g = `<g class="axis">`;
+  for (const v of ticks) g += `<line class="grid-line" x1="${m.l}" x2="${m.l + iw}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  g += `<text x="${m.l - 8}" y="${m.t - 2}" text-anchor="end" style="font-size:10px">min</text>`;
+  for (let ms = Math.ceil(x0 / 36e5 / 2) * 2 * 36e5; ms <= x1; ms += 2 * 36e5) g += `<text x="${X(ms)}" y="${H - 6}" text-anchor="middle">${hm(ms)}</text>`;
+  g += `</g>`;
+  g += `<line x1="${m.l}" x2="${m.l + iw}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line-strong)"/>`;
+  g += `<line x1="${m.l}" x2="${m.l + iw}" y1="${Y(4)}" y2="${Y(4)}" stroke="var(--text-2)" stroke-dasharray="4 4" stroke-width="1"/><text x="${m.l + iw + 4}" y="${Y(4) + 4}" fill="var(--text-2)" font-size="11">3:59</text>`;
+  const now = Date.now();
+  if (S.offset === 0 && now > x0 && now < x1) g += `<line x1="${X(now)}" x2="${X(now)}" y1="${m.t}" y2="${m.t + ih}" stroke="var(--accent)" stroke-opacity=".5"/><text x="${X(now) + 4}" y="${m.t + 9}" fill="var(--accent)" font-size="10">nå</text>`;
+  let marks = '', hits = '';
+  pts.forEach((t, i) => {
+    const cx = X(t.start);
+    if (t.cancelled) {
+      const y = Y(0), s = 4;
+      marks += `<path d="M${cx - s},${y - s}L${cx + s},${y + s}M${cx - s},${y + s}L${cx + s},${y - s}" stroke="var(--crit)" stroke-width="2" stroke-linecap="round"/>`;
+    } else {
+      const v = (t.endDelay ?? t.curDelay ?? 0) / 60;
+      const p = barPath(cx - bw / 2, bw, Y(0), Y(v));
+      const col = `var(--dir-${t.dir})`;
+      marks += p ? `<path d="${p}" fill="${col}" ${t.running ? `fill-opacity=".35" stroke="${col}" stroke-dasharray="2 2"` : ''}/>` : `<rect x="${cx - bw / 2}" y="${Y(0) - 1}" width="${bw}" height="2" fill="${col}"/>`;
+    }
+    hits += `<rect data-i="${i}" x="${cx - Math.max(bw, 8) / 2}" y="${m.t}" width="${Math.max(bw, 8)}" height="${ih}" fill="transparent"/>`;
+  });
+  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Forsinkelse ved endestasjon per tog i dag">${g}${marks}${hits}</svg>`;
+  host.querySelectorAll('rect[data-i]').forEach((r) => {
+    const t = pts[+r.dataset.i];
+    r.addEventListener('mousemove', (e) => showTip(e, `<h4>Tog ${esc(t.no)} · ${esc(t.from)} → ${esc(t.to)}</h4>
+      <div class="tr"><span>Planlagt avgang</span><b>${hm(t.start)}</b></div>
+      <div class="tr"><span>Planlagt ankomst</span><b>${hm(t.end)}</b></div>
+      ${t.cancelled ? '<div class="tr"><span>Status</span><b style="color:#f07071">Innstilt</b></div>'
+        : t.running ? `<div class="tr"><span>Underveis, nå</span><b>${fmtDelay(t.curDelay)}</b></div>`
+        : `<div class="tr"><span>Ved endestasjon</span><b>${fmtDelay(t.endDelay)}</b></div><div class="tr"><span>Punktlig</span><b>${t.endDelay < PUNCT_S ? 'Ja' : 'Nei'}</b></div>`}`));
+    r.addEventListener('mouseleave', hideTip);
+    r.addEventListener('click', () => openTrip(t.id, false));
+    r.style.cursor = 'pointer';
+  });
+}
+
+function stationStats() {
+  const stats = new Map(S.stations.map((s) => [s.name, { N: [], S: [] }]));
+  for (const t of S.trips) {
+    if (t.bus || t.cancelled) continue;
+    for (const c of t.calls) if (c.done && c.delay != null && !c.canc && stats.has(c.name)) stats.get(c.name)[t.dir].push(c.delay);
+  }
+  return S.stations.map((s) => {
+    const st = stats.get(s.name);
+    const mean = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+    const all = st.N.concat(st.S);
+    return { name: s.name, N: mean(st.N), nN: st.N.length, S: mean(st.S), nS: st.S.length, punct: all.length ? all.filter((d) => d < PUNCT_S).length / all.length : null };
+  });
+}
+function renderLineChart() {
+  const host = $('#chartLine');
+  const rows = stationStats();
+  if (!rows.some((r) => r.nN || r.nS)) { host.innerHTML = `<div class="empty">${S.offset === 0 ? 'Ingen passeringer registrert ennå.' : 'Ingen sanntid for dette døgnet.'}</div>`; $('#stTable').innerHTML = ''; return; }
+  const W = host.clientWidth - 32, H = 260, m = { t: 14, r: 16, b: 78, l: 36 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const n = rows.length, X = (i) => m.l + (n === 1 ? iw / 2 : (i / (n - 1)) * iw);
+  const vals = rows.flatMap((r) => [r.N, r.S]).filter((v) => v != null).map((v) => v / 60);
+  const { ticks, lo, hi } = niceTicks(Math.min(0, ...vals), Math.max(4, ...vals) * 1.1, 4);
+  const Y = (v) => m.t + ih - ((v - lo) / (hi - lo)) * ih;
+  let g = `<g class="axis">`;
+  for (const v of ticks) g += `<line class="grid-line" x1="${m.l}" x2="${m.l + iw}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  g += `<text x="${m.l - 8}" y="${m.t - 4}" text-anchor="end" style="font-size:10px">min</text>`;
+  rows.forEach((r, i) => { g += `<text transform="translate(${X(i) + 3},${m.t + ih + 12}) rotate(-45)" text-anchor="end">${esc(r.name)}</text>`; });
+  g += `</g><line x1="${m.l}" x2="${m.l + iw}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line-strong)"/>`;
+  let lines = '', dots = '', labels = '';
+  for (const d of ['N', 'S']) {
+    let path = '', pen = false, lastPt = null, firstPt = null;
+    rows.forEach((r, i) => {
+      if (r[d] == null) { pen = false; return; }
+      const x = X(i), y = Y(r[d] / 60);
+      path += (pen ? 'L' : 'M') + x + ',' + y; pen = true;
+      dots += `<circle cx="${x}" cy="${y}" r="4" fill="var(--dir-${d})" stroke="var(--panel)" stroke-width="2"/>`;
+      if (!firstPt) firstPt = [x, y]; lastPt = [x, y];
+    });
+    lines += `<path d="${path}" fill="none" stroke="var(--dir-${d})" stroke-width="2" stroke-linejoin="round"/>`;
+    // Direkte etikett ved endestasjonen for retningen.
+    const end = d === 'N' ? lastPt : firstPt;
+    if (end) labels += `<text x="${end[0] + (d === 'N' ? -6 : 6)}" y="${end[1] + (d === 'N' ? 18 : -9)}" text-anchor="${d === 'N' ? 'end' : 'start'}" fill="var(--text-2)" font-size="11">${d === 'N' ? 'Mot Lillehammer' : 'Mot Drammen'}</text>`;
+  }
+  const colW = iw / Math.max(1, n - 1);
+  let hits = '';
+  rows.forEach((r, i) => { hits += `<rect data-i="${i}" x="${X(i) - colW / 2}" y="${m.t}" width="${colW}" height="${ih}" fill="transparent"/>`; });
+  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Gjennomsnittlig forsinkelse per stasjon i hver retning">${g}<line id="xhair" y1="${m.t}" y2="${m.t + ih}" stroke="var(--line-strong)" visibility="hidden"/>${lines}${dots}${labels}${hits}</svg>`;
+  const xh = host.querySelector('#xhair');
+  host.querySelectorAll('rect[data-i]').forEach((el) => {
+    const i = +el.dataset.i, r = rows[i];
+    el.addEventListener('mousemove', (e) => {
+      xh.setAttribute('x1', X(i)); xh.setAttribute('x2', X(i)); xh.setAttribute('visibility', 'visible');
+      showTip(e, `<h4>${esc(r.name)}</h4>
+        <div class="tr"><span><i style="background:var(--dir-N)"></i>Mot Lillehammer</span><b>${r.N != null ? fmtMin(r.N) + ' min' : '–'} <span class="muted">(${r.nN})</span></b></div>
+        <div class="tr"><span><i style="background:var(--dir-S)"></i>Mot Drammen</span><b>${r.S != null ? fmtMin(r.S) + ' min' : '–'} <span class="muted">(${r.nS})</span></b></div>
+        <div class="tr"><span>Andel under 4 min</span><b>${pct(r.punct)} %</b></div>`);
+    });
+    el.addEventListener('mouseleave', () => { hideTip(); xh.setAttribute('visibility', 'hidden'); });
+  });
+  $('#stTable').innerHTML = `<table><thead><tr><th>Stasjon</th><th>Mot Lillehammer</th><th>n</th><th>Mot Drammen</th><th>n</th><th>Under 4 min</th></tr></thead><tbody>${
+    rows.map((r) => `<tr><td>${esc(r.name)}</td><td>${r.N != null ? fmtMin(r.N) + ' min' : '–'}</td><td class="muted">${r.nN}</td><td>${r.S != null ? fmtMin(r.S) + ' min' : '–'}</td><td class="muted">${r.nS}</td><td>${r.punct != null ? pct(r.punct) + ' %' : '–'}</td></tr>`).join('')}</tbody></table>`;
+}
+
+function renderSituations() {
+  const now = Date.now();
+  const map_ = new Map();
+  for (const t of S.trips) for (const c of t.calls) for (const s of c.sits) {
+    const end = T(s.validityPeriod?.endTime);
+    if (S.offset === 0 && end && end < now) continue;
+    const key = s.situationNumber || noText(s.summary);
+    if (!map_.has(key)) map_.set(key, { s, trains: new Set(), stops: new Set() });
+    map_.get(key).trains.add(t.no); map_.get(key).stops.add(c.name);
+  }
+  const list = [...map_.values()];
+  $('#sitSub').textContent = list.length ? `${list.length} aktive` : '';
+  $('#sits').innerHTML = list.length ? list.map(({ s, trains, stops }) => {
+    const desc = noText(s.description), adv = noText(s.advice);
+    return `<div class="sit"><h3>${esc(noText(s.summary) || 'Avvik')}</h3>
+      ${desc && desc !== noText(s.summary) ? `<p>${esc(desc)}</p>` : ''}${adv ? `<p>${esc(adv)}</p>` : ''}
+      <div class="aff">Gjelder tog ${[...trains].sort().map(esc).join(', ')}${stops.size <= 4 ? ' · ' + [...stops].map(esc).join(', ') : ''}</div></div>`;
+  }).join('') : `<div class="empty">Ingen avviksmeldinger for RE10 ${S.offset === 0 ? 'nå' : 'dette døgnet'}.</div>`;
+}
+
+/* ---------- Lasting ---------- */
+function deriveStations() {
+  const rail = S.trips.filter((t) => !t.bus);
+  if (!rail.length) return;
+  const longest = rail.reduce((a, b) => (b.calls.length > a.calls.length ? b : a));
+  let order = longest.calls.slice();
+  if (longest.dir === 'S') order.reverse();
+  const seen = new Set(order.map((c) => c.name));
+  // Stasjoner som bare finnes i kortere turer (sjeldent): legg dem inn etter breddegrad.
+  for (const t of rail) for (const c of t.calls) if (!seen.has(c.name)) { seen.add(c.name); order.push(c); }
+  S.stations = order.map((c) => ({ name: c.name, lat: c.lat, lon: c.lon }));
+}
+
+function showNotice(msg, err = false) {
+  const n = $('#notice');
+  n.style.display = msg ? 'block' : 'none'; n.textContent = msg || ''; n.classList.toggle('err', err);
+}
+
+async function loadTrips() {
+  if (S.loading) return; S.loading = true;
+  try {
+    const d = await gql(JP_URL, Q_TRIPS, { d: S.day });
+    const now = Date.now();
+    S.trips = (d.serviceJourneys || []).filter((sj) => sj.estimatedCalls?.length).map((sj) => buildTrip(sj, now)).sort((a, b) => a.start - b.start);
+    const prevN = S.stations.length;
+    deriveStations();
+    if (S.stations.length !== prevN) drawStations();
+    await drawRoute();
+    const rt = S.trips.some((t) => t.rt);
+    showNotice(S.offset !== 0 ? `Viser ruteplanen for ${new Date(S.day + 'T12:00:00').toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long' })}. Entur har bare sanntid for dagens driftsdøgn.`
+      : !rt && S.trips.length ? 'Ingen sanntidsdata mottatt for RE10 ennå i dag – viser planlagte tider.' : '');
+    renderAll();
+    $('#updated').textContent = hm(now);
+  } catch (e) {
+    console.error(e);
+    showNotice('Klarte ikke å hente data fra Entur: ' + e.message + '. Prøver igjen om ett minutt.', true);
+  } finally { S.loading = false; }
+}
+async function loadVehicles() {
+  if (S.offset !== 0) { S.vehicles = []; drawTrains(); return; }
+  try {
+    const d = await gql(VEH_URL, Q_VEH);
+    const now = Date.now();
+    S.vehicles = (d.vehicles || []).filter((v) => now - Date.parse(v.lastUpdated) < 10 * 60e3);
+    // Oppdater «underveis»-status med ny tid før tegning.
+    drawTrains();
+    $('#updated').textContent = hms(now).slice(0, 5);
+  } catch (e) { console.warn('Posisjoner', e); }
+}
+function renderAll() { renderBoard(); drawTrains(); renderKpis(); renderEndChart(); renderLineChart(); renderSituations(); }
+
+/* ---------- Hendelser ---------- */
+$('#board').addEventListener('click', (e) => { const r = e.target.closest('.row'); if (r) openTrip(r.dataset.id); });
+document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
+  S.tab = b.dataset.tab; document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x === b)); renderBoard();
+}));
+document.querySelectorAll('#daySeg button').forEach((b) => b.addEventListener('click', () => {
+  S.offset = +b.dataset.d; S.day = operatingDay(S.offset); S.open.clear(); S.vehicles = [];
+  document.querySelectorAll('#daySeg button').forEach((x) => x.classList.toggle('active', x === b));
+  $('#board').innerHTML = '<div class="empty">Henter togdata …</div>';
+  loadTrips().then(loadVehicles);
+}));
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { renderEndChart(); renderLineChart(); }, 150); });
+
+initMap();
+loadTrips().then(loadVehicles);
+setInterval(() => {
+  // Bytt automatisk til nytt driftsdøgn kl. 03.
+  if (S.offset === 0 && operatingDay(0) !== S.day) { S.day = operatingDay(0); S.open.clear(); }
+  loadTrips();
+}, 60e3);
+setInterval(loadVehicles, 15e3);
+</script>
+</body>
+</html>
