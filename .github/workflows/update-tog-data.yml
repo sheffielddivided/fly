@@ -1,0 +1,46 @@
+name: Update tog data
+
+# Arkiverer sanntid for regiontoget RE10 fra Entur til data/tog/.
+# Entur har bare sanntid for dagens driftsdøgn, så dette må kjøre jevnlig for
+# at tog.html skal kunne vise punktlighet over tid. Faktiske tider ligger i
+# Entur resten av driftsdøgnet, så en bortfalt kjøring gjør ingenting.
+# Minuttene er bevisst ikke :00/:30 – GitHub dropper ofte kjøringer på hel time.
+
+on:
+  schedule:
+    - cron: '8,38 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-tog-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fetch data
+        run: node scripts/fetch-tog-data.js
+
+      - name: Commit if changed
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/tog/
+          # index.json endrer bare tidsstempel – commit kun når togdata endres.
+          if git diff --staged --quiet -- 'data/tog/20*.json'; then
+            echo "Ingen endringer i togdataene."
+          else
+            git commit -m "Update tog data"
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
