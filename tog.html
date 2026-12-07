@@ -165,6 +165,13 @@
   th { color: var(--text-3); font-weight: 500; font-size: 12px; border-bottom: 1px solid var(--line); }
   td { border-top: 1px solid var(--line); }
   .muted { color: var(--text-3); }
+  #trainTable th { cursor: pointer; user-select: none; position: sticky; top: 0; background: var(--panel); }
+  #trainTable th.sorted { color: var(--text); }
+  #trainTable tr:hover td { background: var(--panel-2); }
+  .meter { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
+  .meter .bar { width: 44px; height: 6px; border-radius: 3px; background: rgba(148,178,220,.12); overflow: hidden; }
+  .meter .bar span { display: block; height: 100%; border-radius: 3px; }
+  code { font-family: var(--mono); font-size: 12px; color: var(--text); }
   details.tbl summary { cursor: pointer; padding: 10px 16px; color: var(--text-2); font-size: 12.5px; border-top: 1px solid var(--line); }
 
   .sits { display: grid; gap: 10px; padding: 0 16px 16px; }
@@ -266,6 +273,42 @@
     <div class="sits" id="sits"><div class="empty">–</div></div>
   </div>
 
+  <div class="section-title">
+    <div>
+      <h2>Over tid</h2>
+      <p>Fra arkivet som en GitHub Action bygger opp hver halvtime (<code>data/tog/</code>). Bare avsluttede driftsdøgn med sanntid er med – dagens tall står over.</p>
+    </div>
+    <div class="seg" id="periodSeg">
+      <button data-p="7" class="active">7 d</button>
+      <button data-p="30">30 d</button>
+      <button data-p="90">90 d</button>
+      <button data-p="0">Alt</button>
+    </div>
+  </div>
+
+  <div class="kpis" id="hKpis"><div class="kpi"><div class="lbl">Arkiv</div><div class="val">–</div><div class="note">Henter …</div></div></div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-h"><h2>Punktlighet per dag</h2><span class="sub">andel tog fremme innen 3:59</span></div>
+      <div class="chart" id="chartDaily"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><h2>Forsinkelse langs linja</h2><span class="sub">snitt per stasjon i perioden</span></div>
+      <div class="chart" id="chartLineH"></div>
+      <div class="legend">
+        <span><i style="background:var(--dir-N)"></i>Mot Lillehammer</span>
+        <span><i style="background:var(--dir-S)"></i>Mot Drammen</span>
+      </div>
+      <details class="tbl"><summary>Vis som tabell</summary><div class="tbl-wrap" id="stTableH"></div></details>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px">
+    <div class="panel-h"><h2>Per tognummer</h2><span class="sub">klikk på en kolonne for å sortere</span></div>
+    <div class="tbl-wrap" style="max-height:520px;overflow-y:auto" id="trainTable"></div>
+  </div>
+
   <div class="about">
     <div class="panel">
       <h3>Om tallene</h3>
@@ -280,7 +323,7 @@
     </div>
     <div class="panel">
       <h3>Begrensninger</h3>
-      <p>Entur har bare sanntid for dagens driftsdøgn. «I går» og «I morgen» viser derfor bare ruteplanen, uten forsinkelser. For statistikk over tid må dataene arkiveres løpende (som for helikoptersiden).</p>
+      <p>Entur har bare sanntid for dagens driftsdøgn. «I går» og «I morgen» viser derfor bare ruteplanen, uten forsinkelser. Statistikken over tid kommer derfor fra et eget arkiv som bygges opp hver halvtime, og starter den dagen arkiveringen ble slått på.</p>
       <p>Ekstratog som legges inn i sanntid, er ikke med. Tog uten GPS-posisjon plasseres med rett linje mellom stasjonene ut fra forventede tider.</p>
     </div>
   </div>
@@ -689,23 +732,29 @@ function renderEndChart() {
   });
 }
 
-function stationStats() {
-  const stats = new Map(S.stations.map((s) => [s.name, { N: [], S: [] }]));
-  for (const t of S.trips) {
-    if (t.bus || t.cancelled) continue;
-    for (const c of t.calls) if (c.done && c.delay != null && !c.canc && stats.has(c.name)) stats.get(c.name)[t.dir].push(c.delay);
-  }
-  return S.stations.map((s) => {
+// samples: [{ name, dir: 'N'|'S', delay }] → snitt per stasjon i hver retning.
+function stationStats(stations, samples) {
+  const stats = new Map(stations.map((s) => [s.name, { N: [], S: [] }]));
+  for (const x of samples) if (x.delay != null && stats.has(x.name) && x.dir) stats.get(x.name)[x.dir].push(x.delay);
+  return stations.map((s) => {
     const st = stats.get(s.name);
     const mean = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
     const all = st.N.concat(st.S);
     return { name: s.name, N: mean(st.N), nN: st.N.length, S: mean(st.S), nS: st.S.length, punct: all.length ? all.filter((d) => d < PUNCT_S).length / all.length : null };
   });
 }
-function renderLineChart() {
-  const host = $('#chartLine');
-  const rows = stationStats();
-  if (!rows.some((r) => r.nN || r.nS)) { host.innerHTML = `<div class="empty">${S.offset === 0 ? 'Ingen passeringer registrert ennå.' : 'Ingen sanntid for dette døgnet.'}</div>`; $('#stTable').innerHTML = ''; return; }
+function todaySamples() {
+  const out = [];
+  for (const t of S.trips) {
+    if (t.bus || t.cancelled) continue;
+    for (const c of t.calls) if (c.done && !c.canc) out.push({ name: c.name, dir: t.dir, delay: c.delay });
+  }
+  return out;
+}
+function renderLineChart(hostSel = '#chartLine', tableSel = '#stTable', rows = stationStats(S.stations, todaySamples()), emptyMsg = S.offset === 0 ? 'Ingen passeringer registrert ennå.' : 'Ingen sanntid for dette døgnet.') {
+  const host = $(hostSel);
+  if (!host.clientWidth) return;
+  if (!rows.some((r) => r.nN || r.nS)) { host.innerHTML = `<div class="empty">${emptyMsg}</div>`; $(tableSel).innerHTML = ''; return; }
   const W = host.clientWidth - 32, H = 260, m = { t: 14, r: 16, b: 78, l: 36 };
   const iw = W - m.l - m.r, ih = H - m.t - m.b;
   const n = rows.length, X = (i) => m.l + (n === 1 ? iw / 2 : (i / (n - 1)) * iw);
@@ -735,8 +784,8 @@ function renderLineChart() {
   const colW = iw / Math.max(1, n - 1);
   let hits = '';
   rows.forEach((r, i) => { hits += `<rect data-i="${i}" x="${X(i) - colW / 2}" y="${m.t}" width="${colW}" height="${ih}" fill="transparent"/>`; });
-  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Gjennomsnittlig forsinkelse per stasjon i hver retning">${g}<line id="xhair" y1="${m.t}" y2="${m.t + ih}" stroke="var(--line-strong)" visibility="hidden"/>${lines}${dots}${labels}${hits}</svg>`;
-  const xh = host.querySelector('#xhair');
+  host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Gjennomsnittlig forsinkelse per stasjon i hver retning">${g}<line class="xhair" y1="${m.t}" y2="${m.t + ih}" stroke="var(--line-strong)" visibility="hidden"/>${lines}${dots}${labels}${hits}</svg>`;
+  const xh = host.querySelector('.xhair');
   host.querySelectorAll('rect[data-i]').forEach((el) => {
     const i = +el.dataset.i, r = rows[i];
     el.addEventListener('mousemove', (e) => {
@@ -748,7 +797,7 @@ function renderLineChart() {
     });
     el.addEventListener('mouseleave', () => { hideTip(); xh.setAttribute('visibility', 'hidden'); });
   });
-  $('#stTable').innerHTML = `<table><thead><tr><th>Stasjon</th><th>Mot Lillehammer</th><th>n</th><th>Mot Drammen</th><th>n</th><th>Under 4 min</th></tr></thead><tbody>${
+  $(tableSel).innerHTML = `<table><thead><tr><th>Stasjon</th><th>Mot Lillehammer</th><th>n</th><th>Mot Drammen</th><th>n</th><th>Under 4 min</th></tr></thead><tbody>${
     rows.map((r) => `<tr><td>${esc(r.name)}</td><td>${r.N != null ? fmtMin(r.N) + ' min' : '–'}</td><td class="muted">${r.nN}</td><td>${r.S != null ? fmtMin(r.S) + ' min' : '–'}</td><td class="muted">${r.nS}</td><td>${r.punct != null ? pct(r.punct) + ' %' : '–'}</td></tr>`).join('')}</tbody></table>`;
 }
 
@@ -821,6 +870,153 @@ async function loadVehicles() {
     $('#updated').textContent = hms(now).slice(0, 5);
   } catch (e) { console.warn('Posisjoner', e); }
 }
+/* ---------- Historikk (arkiv) ---------- */
+// Kanonisk rekkefølge sør→nord, brukt for retning og stasjonsrekkefølge i arkivet.
+const LINE_ORDER = ['Drammen', 'Asker', 'Sandvika', 'Lysaker', 'Skøyen', 'Nationaltheatret', 'Oslo S', 'Lillestrøm', 'Oslo lufthavn',
+  'Eidsvoll', 'Tangen', 'Stange', 'Hamar', 'Brumunddal', 'Moelv', 'Lillehammer', 'Hunderfossen', 'Ringebu', 'Vinstra', 'Kvam', 'Otta', 'Dovre', 'Dombås'];
+const ORD = new Map(LINE_ORDER.map((n, i) => [n, i]));
+const H = { trips: null, period: 7, sort: { key: 'start', asc: true }, error: null };
+
+function archTrip(key, r) {
+  const p = r.p, last = p[p.length - 1];
+  const known = p.map((s) => ORD.get(s[0])).filter((i) => i != null);
+  const dir = known.length >= 2 ? (known[known.length - 1] > known[0] ? 'N' : 'S') : null;
+  const nx = p.filter((s) => s[3] === 'x').length;
+  const cancelled = nx === p.length, partial = nx > 0 && !cancelled;
+  return {
+    key, day: r.d, no: r.n, bus: r.m === 'b', p, dir, cancelled, partial,
+    start: p[0][1], from: p[0][0], to: last[0],
+    endDelay: !cancelled && last[3] !== 'x' ? last[2] : null,
+    rt: p.some((s) => s[2] != null),
+  };
+}
+async function loadArchive() {
+  try {
+    const idx = await (await fetch('data/tog/index.json', { cache: 'no-cache' })).json();
+    const res = await Promise.all(idx.months.map((m) => fetch(`data/tog/${m}.json`, { cache: 'no-cache' }).then((r) => r.ok ? r.json() : { trips: {} }).catch(() => ({ trips: {} }))));
+    H.trips = res.flatMap((d) => Object.entries(d.trips || {}).map(([k, v]) => archTrip(k, v)));
+  } catch (e) { console.warn('Arkiv', e); H.trips = []; H.error = e; }
+  renderHistory();
+}
+function dayStats(trips) {
+  const rail = trips.filter((t) => !t.bus);
+  const arrived = rail.filter((t) => t.endDelay != null);
+  const punctual = arrived.filter((t) => t.endDelay < PUNCT_S).length;
+  const full = rail.filter((t) => t.cancelled).length, partial = rail.filter((t) => t.partial).length;
+  return {
+    rail: rail.length, arrived: arrived.length, punctual, full, partial, bus: trips.length - rail.length,
+    punct: arrived.length ? punctual / arrived.length : null,
+    reg: rail.length ? (rail.length - full - partial) / rail.length : null,
+    avg: arrived.length ? arrived.reduce((a, t) => a + Math.max(0, t.endDelay), 0) / arrived.length : null,
+  };
+}
+function historyScope() {
+  const today = operatingDay(0);
+  const from = H.period ? operatingDay(-H.period) : '0000';
+  // Bare avsluttede driftsdøgn med sanntid.
+  const byDay = new Map();
+  for (const t of H.trips) {
+    if (t.day >= today || t.day < from) continue;
+    if (!byDay.has(t.day)) byDay.set(t.day, []);
+    byDay.get(t.day).push(t);
+  }
+  const days = [...byDay.keys()].sort().filter((d) => byDay.get(d).some((t) => t.rt));
+  return { days, byDay, trips: days.flatMap((d) => byDay.get(d)) };
+}
+const dayLabel = (d, opt = { weekday: 'short', day: 'numeric', month: 'short' }) => new Date(d + 'T12:00:00').toLocaleDateString('nb-NO', opt);
+
+function renderHistory() {
+  if (!H.trips) return;
+  const { days, byDay, trips } = historyScope();
+  if (!days.length) {
+    const msg = H.error ? 'Fant ikke arkivet (data/tog/). Siden må serveres fra repoet, f.eks. GitHub Pages.' : 'Arkivet har ingen avsluttede driftsdøgn i perioden ennå. Første døgn dukker opp i morgen.';
+    $('#hKpis').innerHTML = `<div class="kpi" style="grid-column:1/-1"><div class="lbl">Arkiv</div><div class="note" style="font-size:13px;margin-top:6px">${msg}</div></div>`;
+    for (const id of ['#chartDaily', '#chartLineH', '#trainTable']) $(id).innerHTML = '<div class="empty">Ingen data ennå.</div>';
+    $('#stTableH').innerHTML = '';
+    return;
+  }
+  const s = dayStats(trips);
+  $('#hKpis').innerHTML = `
+    <div class="kpi hero"><div class="lbl">Punktlighet</div><div class="val">${pct(s.punct)}<small>%</small></div><div class="note">${s.punctual} av ${s.arrived} tog innen 3:59</div></div>
+    <div class="kpi"><div class="lbl">Regularitet</div><div class="val">${pct(s.reg)}<small>%</small></div><div class="note">${s.full} innstilt · ${s.partial} delvis, av ${s.rail} tog</div></div>
+    <div class="kpi"><div class="lbl">Snittforsinkelse, endestasjon</div><div class="val">${fmtMin(s.avg)}<small>min</small></div><div class="note">tidlig ankomst regnet som 0</div></div>
+    <div class="kpi"><div class="lbl">Driftsdøgn</div><div class="val">${days.length}</div><div class="note">${dayLabel(days[0], { day: 'numeric', month: 'short' })} – ${dayLabel(days[days.length - 1], { day: 'numeric', month: 'short' })}</div></div>
+    <div class="kpi"><div class="lbl">Buss for tog</div><div class="val">${s.bus}</div><div class="note">avganger med erstatningsbuss</div></div>`;
+  renderDailyChart(days.map((d) => ({ day: d, ...dayStats(byDay.get(d)) })));
+  const stations = LINE_ORDER.filter((n) => trips.some((t) => !t.bus && t.p.some((x) => x[0] === n))).map((name) => ({ name }));
+  const samples = [];
+  for (const t of trips) if (!t.bus && !t.cancelled && t.dir) for (const x of t.p) if (x[3] !== 'x') samples.push({ name: x[0], dir: t.dir, delay: x[2] });
+  renderLineChart('#chartLineH', '#stTableH', stationStats(stations, samples), 'Ingen passeringer i perioden.');
+  renderTrainTable(trips);
+}
+
+function renderDailyChart(rows) {
+  const host = $('#chartDaily');
+  if (!host.clientWidth) return;
+  const W = host.clientWidth - 32, Hh = 240, m = { t: 12, r: 12, b: 26, l: 40 };
+  const iw = W - m.l - m.r, ih = Hh - m.t - m.b;
+  const n = rows.length, slot = iw / n, bw = Math.max(2, Math.min(28, slot - 2));
+  const Y = (v) => m.t + ih - v * ih;
+  let g = '<g class="axis">';
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) g += `<line class="grid-line" x1="${m.l}" x2="${m.l + iw}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${v * 100} %</text>`;
+  const every = Math.ceil(n / Math.max(1, Math.floor(iw / 56)));
+  rows.forEach((r, i) => { if ((n - 1 - i) % every === 0) g += `<text x="${m.l + slot * i + slot / 2}" y="${Hh - 6}" text-anchor="middle">${dayLabel(r.day, { day: 'numeric', month: 'numeric' })}</text>`; });
+  g += '</g>';
+  let marks = '', hits = '';
+  rows.forEach((r, i) => {
+    const x = m.l + slot * i + (slot - bw) / 2;
+    if (r.punct != null) marks += `<path d="${barPath(x, bw, Y(0), Y(r.punct))}" fill="var(--accent)"/>`;
+    hits += `<rect data-i="${i}" x="${m.l + slot * i}" y="${m.t}" width="${slot}" height="${ih}" fill="transparent"/>`;
+  });
+  host.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" height="${Hh}" role="img" aria-label="Punktlighet per driftsdøgn">${g}<line x1="${m.l}" x2="${m.l + iw}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line-strong)"/>${marks}${hits}</svg>`;
+  host.querySelectorAll('rect[data-i]').forEach((el) => {
+    const r = rows[+el.dataset.i];
+    el.addEventListener('mousemove', (e) => showTip(e, `<h4>${dayLabel(r.day, { weekday: 'long', day: 'numeric', month: 'long' })}</h4>
+      <div class="tr"><span>Punktlighet</span><b>${pct(r.punct)} %</b></div>
+      <div class="tr"><span>Fremme innen 3:59</span><b>${r.punctual} av ${r.arrived}</b></div>
+      <div class="tr"><span>Regularitet</span><b>${pct(r.reg)} %</b></div>
+      <div class="tr"><span>Innstilt / delvis</span><b>${r.full} / ${r.partial}</b></div>
+      <div class="tr"><span>Snitt endestasjon</span><b>${fmtMin(r.avg)} min</b></div>
+      ${r.bus ? `<div class="tr"><span>Buss for tog</span><b>${r.bus}</b></div>` : ''}`));
+    el.addEventListener('mouseleave', hideTip);
+  });
+}
+
+function renderTrainTable(trips) {
+  const groups = new Map();
+  for (const t of trips) {
+    if (t.bus) continue;
+    if (!groups.has(t.no)) groups.set(t.no, []);
+    groups.get(t.no).push(t);
+  }
+  const mode = (arr) => { const c = new Map(); for (const v of arr) c.set(v, (c.get(v) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1])[0][0]; };
+  const rows = [...groups].map(([no, ts]) => {
+    const s = dayStats(ts);
+    return { no, start: mode(ts.map((t) => t.start)), route: mode(ts.map((t) => `${t.from} → ${t.to}`)), dir: mode(ts.map((t) => t.dir || 'N')),
+      n: ts.length, punct: s.punct, avg: s.avg, canc: s.full + s.partial, arrived: s.arrived };
+  });
+  const { key, asc } = H.sort;
+  rows.sort((a, b) => {
+    const va = a[key], vb = b[key];
+    if (va == null && vb == null) return 0; if (va == null) return 1; if (vb == null) return -1;
+    return (typeof va === 'string' ? va.localeCompare(vb, 'nb') : va - vb) * (asc ? 1 : -1);
+  });
+  const cols = [['no', 'Tog'], ['start', 'Avgang'], ['route', 'Strekning'], ['n', 'Dager'], ['punct', 'Punktlig'], ['avg', 'Snitt endest.'], ['canc', 'Innstilt']];
+  const meter = (v) => {
+    if (v == null) return '<span class="muted">–</span>';
+    const col = v >= 0.9 ? 'var(--good)' : v >= 0.75 ? 'var(--warn)' : 'var(--serious)';
+    return `<span class="meter">${pct(v)} %<span class="bar"><span style="width:${v * 100}%;background:${col}"></span></span></span>`;
+  };
+  $('#trainTable').innerHTML = `<table><thead><tr>${cols.map(([k, l]) => `<th data-k="${k}" class="${k === key ? 'sorted' : ''}" style="${k === 'route' ? 'text-align:left' : ''}">${l}${k === key ? (asc ? ' ↑' : ' ↓') : ''}</th>`).join('')}</tr></thead><tbody>${
+    rows.map((r) => `<tr><td><span class="dir-dot" style="display:inline-block;margin-right:6px;background:var(--dir-${r.dir})"></span>${esc(r.no)}</td><td>${esc(r.start)}</td><td style="text-align:left">${esc(r.route)}</td><td>${r.n}</td>
+      <td>${meter(r.punct)}</td><td>${r.avg != null ? fmtMin(r.avg) + ' min' : '–'}</td><td>${r.canc || '<span class="muted">0</span>'}</td></tr>`).join('')}</tbody></table>`;
+  $('#trainTable').querySelectorAll('th').forEach((th) => th.addEventListener('click', () => {
+    const k = th.dataset.k;
+    H.sort = { key: k, asc: H.sort.key === k ? !H.sort.asc : ['no', 'start', 'route', 'punct'].includes(k) };
+    renderTrainTable(trips);
+  }));
+}
+
 function renderAll() { renderBoard(); drawTrains(); renderKpis(); renderEndChart(); renderLineChart(); renderSituations(); }
 
 /* ---------- Hendelser ---------- */
@@ -834,10 +1030,14 @@ document.querySelectorAll('#daySeg button').forEach((b) => b.addEventListener('c
   $('#board').innerHTML = '<div class="empty">Henter togdata …</div>';
   loadTrips().then(loadVehicles);
 }));
-let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { renderEndChart(); renderLineChart(); }, 150); });
+document.querySelectorAll('#periodSeg button').forEach((b) => b.addEventListener('click', () => {
+  H.period = +b.dataset.p; document.querySelectorAll('#periodSeg button').forEach((x) => x.classList.toggle('active', x === b)); renderHistory();
+}));
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { renderEndChart(); renderLineChart(); renderHistory(); }, 150); });
 
 initMap();
 loadTrips().then(loadVehicles);
+loadArchive();
 setInterval(() => {
   // Bytt automatisk til nytt driftsdøgn kl. 03.
   if (S.offset === 0 && operatingDay(0) !== S.day) { S.day = operatingDay(0); S.open.clear(); }
