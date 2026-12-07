@@ -11,7 +11,9 @@
 // sekunder, flagg]. Planlagt tid er «HH:MM» regnet fra driftsdøgnets midnatt,
 // så tog etter midnatt får f.eks. «24:41». Forsinkelsen er avgang, unntatt ved
 // endestasjonen der den er ankomst. Flagg: «x» = stoppet innstilt,
-// «e» = bare forventet tid (Entur meldte aldri faktisk tid). En faktisk tid
+// «e» = bare forventet tid (Entur meldte aldri faktisk tid). Mellomstasjoner
+// med faktisk ankomsttid får et femte felt: ankomstavvik i sekunder (brukes
+// når siden filtrerer på en strekning som slutter der). En faktisk tid
 // overskrives aldri av en senere kjøring som mangler den.
 //
 // Krever Node 18+ (global fetch). Ingen npm-avhengigheter.
@@ -77,10 +79,14 @@ function buildTrip(sj, day, now) {
     const act = last ? c.actualArrivalTime : c.actualDepartureTime;
     const name = shortName(c.quay.stopPlace?.name || c.quay.name);
     if (c.cancellation) return [name, clock(aim, day), null, 'x'];
-    if (act) return [name, clock(aim, day), Math.round((Date.parse(act) - Date.parse(aim)) / 1000), ''];
+    let stop;
+    if (act) stop = [name, clock(aim, day), Math.round((Date.parse(act) - Date.parse(aim)) / 1000), ''];
     // Passert uten faktisk tid: bruk forventet tid, merket «e».
-    if (c.realtime && exp && Date.parse(exp) < now - 60e3) return [name, clock(aim, day), Math.round((Date.parse(exp) - Date.parse(aim)) / 1000), 'e'];
-    return [name, clock(aim, day), null, ''];
+    else if (c.realtime && exp && Date.parse(exp) < now - 60e3) stop = [name, clock(aim, day), Math.round((Date.parse(exp) - Date.parse(aim)) / 1000), 'e'];
+    else stop = [name, clock(aim, day), null, ''];
+    // Ankomstavvik på mellomstasjoner.
+    if (i > 0 && !last && c.actualArrivalTime && c.aimedArrivalTime) stop.push(Math.round((Date.parse(c.actualArrivalTime) - Date.parse(c.aimedArrivalTime)) / 1000));
+    return stop;
   });
   return { d: day, n: sj.privateCode, m: sj.transportMode === 'bus' ? 'b' : 'r', p: stops };
 }
@@ -93,9 +99,13 @@ function merge(prev, next) {
   next.p = next.p.map((s) => {
     const o = byKey.get(s[0] + '@' + s[1]);
     if (!o || s[3] === 'x') return s;
-    if (s[2] == null && o[2] != null) return o;
-    if (s[3] === 'e' && o[2] != null && o[3] === '') return o;
-    return s;
+    let r = s.slice(0, 4);
+    // Entur slipper sanntiden et par timer etter ankomst: behold kjent innstilling og kjente tider.
+    if (s[2] == null && o[3] === 'x') return o;
+    if (s[2] == null && o[2] != null) r = o.slice(0, 4);
+    else if (s[3] === 'e' && o[2] != null && o[3] === '') r = o.slice(0, 4);
+    const arr = s[4] ?? o[4];
+    return arr != null ? [...r, arr] : r;
   });
   return next;
 }
