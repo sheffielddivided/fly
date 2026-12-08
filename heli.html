@@ -690,12 +690,25 @@ const fieldOpsOf = (f) => {
   return o.length ? o : [UNKNOWN_OP];
 };
 
+// Midnatt norsk tid for en dato (YYYY-MM-DD), som tidsstempel – uavhengig av
+// tidssonen i nettleseren og riktig over sommertid/vintertid.
+function osloMidnight(ymd) {
+  const [y, m, d] = ymd.split('-').map(Number);
+  const utc = Date.UTC(y, m - 1, d);
+  const local = new Date(utc).toLocaleString('sv-SE', { timeZone: 'Europe/Oslo' }); // "YYYY-MM-DD HH:MM:SS"
+  const offset = Date.parse(local.replace(' ', 'T') + 'Z') - utc;
+  return utc - offset;
+}
+const addDays = (ymd, n) => new Date(Date.UTC(...ymd.split('-').map((x, i) => +x - (i === 1 ? 1 : 0))) + n * 864e5).toISOString().slice(0, 10);
+
+// Periodene følger kalenderdøgn i norsk tid: «7 d» = i dag og de 6 foregående
+// dagene, fra midnatt. (Et rullerende 7×24 t-vindu ville kuttet den første dagen.)
 function periodFlights(dir = 'D') {
   const now = Date.now();
-  const todayStart = new Date(osloDate(now) + 'T00:00:00').getTime(); // lokal tid ≈ Oslo
+  const today = osloDate(now);
   let from = 0, to = now;
-  if (period === 1) { from = todayStart - 86400e3; to = todayStart; }
-  else if (period > 0) from = now - period * 86400e3;
+  if (period === 1) { from = osloMidnight(addDays(today, -1)); to = osloMidnight(today); }
+  else if (period > 0) from = osloMidnight(addDays(today, -(period - 1)));
   return Object.values(flights).filter((f) => {
     if (f.d !== dir) return false;
     if (opFilter && f.op !== opFilter) return false;
