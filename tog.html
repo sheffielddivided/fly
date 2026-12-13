@@ -235,6 +235,7 @@
     <span class="fl-note" id="filterNote">Velg to stasjoner for å se bare tog og tall for din reise.</span>
   </div>
 
+  <div class="notice" id="segNotice"></div>
   <div class="notice" id="notice"></div>
 
   <div class="grid-top" style="margin-top:12px">
@@ -405,7 +406,8 @@ const pct = (x) => x == null ? '–' : (x * 100).toLocaleString('nb-NO', { maxim
 const delayLevel = (s) => s == null ? 'plan' : s < PUNCT_S ? 'good' : s < 900 ? 'warn' : 'serious';
 const LEVEL_COLOR = { good: 'var(--good)', warn: 'var(--warn)', serious: 'var(--serious)', plan: 'var(--unknown)' };
 const LEVEL_HEX = { good: '#0aac23', warn: '#fbb315', serious: '#f18a59', plan: '#5b6a82' };
-const shortName = (n) => String(n || '').replace(/ stasjon$/i, '').replace(/ jernbanestasjon$/i, '');
+// «Hamar stasjon», «Hamar skysstasjon» (buss for tog) → «Hamar».
+const shortName = (n) => String(n || '').replace(/ (jernbane|skys)?stasjon$/i, '');
 const OCC = { empty: 'Tomt', manySeatsAvailable: 'Mange ledige seter', fewSeatsAvailable: 'Få ledige seter', standingRoomOnly: 'Kun ståplass', standingAvailable: 'Kun ståplass', full: 'Fullt', notAcceptingPassengers: 'Tar ikke med passasjerer' };
 const noText = (arr) => { if (!arr || !arr.length) return ''; return (arr.find((x) => x.language === 'no' || x.language === 'nob') || arr[0]).value; };
 
@@ -543,6 +545,33 @@ function projectTrip(t, now) {
 function updateView() {
   const now = Date.now();
   S.view = S.trips.map((t) => projectTrip(t, now)).filter(Boolean).sort((a, b) => a.start - b.start);
+  updateSegNotice();
+}
+// Buss for tog på (deler av) valgt strekning: si det, og når første tog kjører hele strekningen.
+function updateSegNotice() {
+  const el = $('#segNotice');
+  const show = (msg) => { el.style.display = msg ? 'block' : 'none'; el.textContent = msg || ''; };
+  if (!filterOn() || !ORD.has(F.fra) || !ORD.has(F.til)) return show('');
+  const lo = Math.min(ORD.get(F.fra), ORD.get(F.til)), hi = Math.max(ORD.get(F.fra), ORD.get(F.til));
+  const buses = S.trips.filter((t) => t.bus && !t.cancelled);
+  const hit = new Set();
+  let first = null, last = null;
+  for (const t of buses) {
+    const idx = t.raws.map((r) => ORD.get(r.name)).filter((i) => i != null);
+    if (idx.length < 2) continue;
+    const a = Math.max(lo, Math.min(...idx)), b = Math.min(hi, Math.max(...idx));
+    if (a >= b) continue; // bussen dekker ingen del av strekningen
+    for (let i = a; i <= b; i++) hit.add(i);
+    first = Math.min(first ?? t.start, t.start); last = Math.max(last ?? t.end, t.end);
+  }
+  if (!hit.size) return show('');
+  const names = [...hit].sort((x, y) => x - y);
+  const part = `${LINE_ORDER[names[0]]}–${LINE_ORDER[names[names.length - 1]]}`;
+  const rail = S.view.filter((t) => !t.bus && !t.cancelled);
+  const dag = S.offset === 0 ? 'I dag' : S.offset < 0 ? 'I går' : 'I morgen';
+  show(`${dag} går det buss for tog på ${part} (ca. ${hm(first)}–${hm(last)}). Tavla viser bare tog som kjører hele strekningen din`
+    + (rail.length ? ` – første ${dag === 'I dag' ? 'i dag ' : ''}går ${hm(rail[0].start)} fra ${rail[0].from}.` : ', og ingen gjør det dette døgnet.')
+    + ' Reise med bytte til buss finner du hos vy.no eller Entur.');
 }
 
 function tripStatus(t) {

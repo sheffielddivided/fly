@@ -60,7 +60,8 @@ async function gql(variables, attempt = 0) {
 
 const ymd = (d) => new Intl.DateTimeFormat('sv-SE', { timeZone: TZ }).format(d);
 const osloHour = (d) => +new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', hourCycle: 'h23' }).format(d);
-const shortName = (n) => String(n || '').replace(/ stasjon$/i, '').replace(/ jernbanestasjon$/i, '');
+// «Hamar stasjon», «Hamar skysstasjon» (buss for tog) → «Hamar».
+const shortName = (n) => String(n || '').replace(/ (jernbane|skys)?stasjon$/i, '');
 
 // «2026-12-08T00:41:00+01:00» på driftsdøgn 2026-12-07 → «24:41».
 function clock(iso, day) {
