@@ -1,16 +1,22 @@
 <!DOCTYPE html>
-<html lang="nb">
+<html lang="nb" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <link rel="canonical" href="https://hokus.kbak.no/">
 <script>
 // Siden har flyttet til hokus.kbak.no. Gamle GitHub Pages-lenker sendes videre, med parametere.
 if (/\.github\.io$/.test(location.hostname)) location.replace('https://hokus.kbak.no/' + location.search + location.hash);
+// Tema settes før siden tegnes (lagret valg, ellers systemets innstilling).
+(function () {
+  var t; try { t = localStorage.getItem('heli.theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+})();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Helikoptertrafikk på norsk sokkel</title>
-<meta name="description" content="Helikoptertrafikken til og fra norsk sokkel – live kart og regularitet basert på Avinors åpne flydata.">
-<meta name="theme-color" content="#0a1120">
+<meta name="description" content="Regularitet og punktlighet for helikoptertrafikken til og fra norsk sokkel, per helikopteroperatør og feltoperatør – basert på Avinors åpne flydata.">
+<meta name="theme-color" content="#060b15">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230a1120'/%3E%3Cg stroke='%2356c2e6' stroke-width='7' stroke-linecap='round' fill='none'%3E%3Cpath d='M18 30h64M50 30v12'/%3E%3Cpath d='M30 56c0-8 8-14 20-14s20 6 20 14-8 12-20 12-20-4-20-12zM70 58h14'/%3E%3Cpath d='M40 68l-4 10h28l-4-10'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
@@ -19,295 +25,342 @@ if (/\.github\.io$/.test(location.hostname)) location.replace('https://hokus.kba
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  :root {
+  /* ---------- Tema ---------- */
+  :root, :root[data-theme="dark"] {
     color-scheme: dark;
-    --bg: #070d18;
-    --panel: #0e1626;
-    --panel-2: #131d31;
-    --line: rgba(148, 178, 220, 0.12);
-    --line-strong: rgba(148, 178, 220, 0.24);
-    --text: #e6edf7;
-    --text-2: #9aabc4;
-    --text-3: #64748f;
+    --bg: #060b15; --panel: #0d1524; --panel-2: #121c2f;
+    --line: rgba(148,178,220,.10); --line-strong: rgba(148,178,220,.22);
+    --text: #e8eef8; --text-2: #9aabc4; --text-3: #6b7b94;
     --accent: #56c2e6;
-    /* Status (fast palett, alltid sammen med tekst/ikon) */
-    --good: #0aac23;
-    --warn: #fbb315;
-    --crit: #dc3c3d;
-    --unknown: #5b6a82;
-    /* Operatører (kategorisk, faste plasser) */
-    --op-HKS: #338ced;
-    --op-NOR: #e76624;
-    --op-LTR: #00a888;
-    --radius: 14px;
-    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    /* Status (fast palett, alltid sammen med tekst) */
+    --good: #0aac23; --warn: #fbb315; --crit: #dc3c3d; --unknown: #4a5870;
+    --good-text: #5fd474; --warn-text: #fbc547; --crit-text: #f07a7a;
+    /* Operatører (kategorisk, faste plasser) og serier */
+    --op-HKS: #338ced; --op-NOR: #e76624; --op-LTR: #00a888;
+    --series: #338ced; --series-2: #9dc8f7; --dot: #84b9f3;
+    --band: rgba(86,194,230,.07); --track: rgba(148,178,220,.12);
+    --hero-bg: linear-gradient(160deg, #10203a 0%, #0d1524 62%); --hero-line: rgba(51,140,237,.30);
+    --mk-fill: #cfd8e6; --mk-edge: #0a1322; --rotor: #e6edf7; --map-bg: #0a1322;
+    --shadow: 0 10px 30px rgba(0,0,0,.45); --card-shadow: none;
+    --bar-bg: rgba(6,11,21,.82);
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f3f5f9; --panel: #ffffff; --panel-2: #f2f5fa;
+    --line: rgba(25,45,80,.09); --line-strong: rgba(25,45,80,.18);
+    --text: #13203a; --text-2: #4a5a73; --text-3: #7a889e;
+    --accent: #0f7fb0;
+    --good: #0aac23; --warn: #fbb315; --crit: #dc3c3d; --unknown: #b3bdcc;
+    --good-text: #067a19; --warn-text: #8f6200; --crit-text: #c42b2c;
+    --op-HKS: #257de0; --op-NOR: #f47230; --op-LTR: #00b894;
+    --series: #257de0; --series-2: #84b9f3; --dot: #6aabf1;
+    --band: rgba(37,125,224,.07); --track: rgba(25,45,80,.08);
+    --hero-bg: linear-gradient(160deg, #e8f1fc 0%, #ffffff 65%); --hero-line: rgba(37,125,224,.25);
+    --mk-fill: #3b4a63; --mk-edge: #ffffff; --rotor: #13203a; --map-bg: #e6e9ed;
+    --shadow: 0 10px 30px rgba(20,30,50,.14); --card-shadow: 0 1px 2px rgba(20,30,50,.05);
+    --bar-bg: rgba(243,245,249,.86);
   }
 
   html, body { background: var(--bg); }
   body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    color: var(--text);
-    font-size: 14px;
-    line-height: 1.45;
-    min-height: 100vh;
-    -webkit-font-smoothing: antialiased;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif; color: var(--text);
+    font-size: 14px; line-height: 1.5; min-height: 100vh; -webkit-font-smoothing: antialiased;
   }
   a { color: var(--accent); }
+  .num, td, .val { font-variant-numeric: tabular-nums; }
+  .muted { color: var(--text-3); }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
 
-  .wrap { max-width: 1320px; margin: 0 auto; padding: 0 16px 48px; }
-
-  /* ---------- Header ---------- */
-  header {
-    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-    padding: 20px 0 16px;
+  /* ---------- Topp ---------- */
+  header { display: flex; align-items: center; gap: 12px; padding: 22px 0 18px; }
+  .brand { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; }
+  .brand svg { width: 42px; height: 42px; flex: none; }
+  .brand .logo-bg { fill: var(--panel); stroke: var(--hero-line); }
+  .brand h1 { font-size: 22px; font-weight: 700; letter-spacing: -.015em; line-height: 1.2; }
+  .brand p { color: var(--text-2); font-size: 13px; margin-top: 2px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px;
+    background: var(--panel); border: 1px solid var(--line); box-shadow: var(--card-shadow);
+    font-size: 12.5px; color: var(--text-2); text-decoration: none; white-space: nowrap;
   }
-  .brand { display: flex; align-items: center; gap: 12px; margin-right: auto; }
-  .brand svg { width: 38px; height: 38px; flex: none; }
-  .brand h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
-  .brand p { color: var(--text-2); font-size: 12.5px; }
-  .live-pill {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 6px 12px; border-radius: 999px;
-    background: var(--panel); border: 1px solid var(--line);
-    font-size: 12.5px; color: var(--text-2);
-  }
-  .live-pill b { color: var(--text); font-weight: 600; font-family: var(--mono); }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 0 rgba(10,172,35,.6); animation: pulse 2s infinite; }
+  a.pill:hover { border-color: var(--line-strong); }
+  .pill b { color: var(--text); font-family: var(--mono, 'JetBrains Mono', monospace); font-weight: 500; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); animation: pulse 2s infinite; }
   .dot.off { background: var(--unknown); animation: none; }
-  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(10,172,35,.55);} 70% { box-shadow: 0 0 0 8px rgba(10,172,35,0);} 100% { box-shadow: 0 0 0 0 rgba(10,172,35,0);} }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(10,172,35,.5);} 70% { box-shadow: 0 0 0 7px rgba(10,172,35,0);} 100% { box-shadow: 0 0 0 0 rgba(10,172,35,0);} }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 999px; display: inline-grid; place-items: center; cursor: pointer;
+    background: var(--panel); border: 1px solid var(--line); color: var(--text-2); box-shadow: var(--card-shadow);
+  }
+  .icon-btn:hover { color: var(--text); border-color: var(--line-strong); }
+  .icon-btn svg { width: 17px; height: 17px; }
+  :root[data-theme="light"] .i-sun, :root[data-theme="dark"] .i-moon { display: none; }
 
-  /* ---------- Layout ---------- */
-  .grid-top { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; }
-  @media (max-width: 1000px) { .grid-top { grid-template-columns: 1fr; } }
+  /* ---------- Filterlinje ---------- */
+  .filterbar { position: sticky; top: 0; z-index: 1000; background: var(--bar-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .filterbar .wrap { display: flex; gap: 10px; align-items: center; padding-top: 10px; padding-bottom: 10px; flex-wrap: wrap; }
+  .seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px; box-shadow: var(--card-shadow); }
+  .seg button { border: 0; background: none; color: var(--text-2); font: 500 13px inherit; font-family: inherit; padding: 6px 12px; border-radius: 7px; cursor: pointer; }
+  .seg button:hover { color: var(--text); }
+  .seg button.active { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); font-weight: 600; }
+  select {
+    appearance: none; -webkit-appearance: none; font: 500 13px inherit; font-family: inherit; color: var(--text);
+    background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238a9ab2' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 11px center;
+    border: 1px solid var(--line); border-radius: 10px; padding: 8px 32px 8px 12px; cursor: pointer; box-shadow: var(--card-shadow); max-width: 100%;
+  }
+  select.set { border-color: var(--series); box-shadow: inset 0 0 0 1px var(--series); }
+  .reset { background: none; border: 0; color: var(--accent); font: 500 13px inherit; font-family: inherit; cursor: pointer; padding: 6px 4px; display: none; }
+  .reset.show { display: inline; }
+  .fb-note { margin-left: auto; color: var(--text-3); font-size: 12.5px; }
 
-  .panel {
-    background: var(--panel); border: 1px solid var(--line);
-    border-radius: var(--radius); overflow: hidden;
-  }
-  .panel-h {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
-    padding: 14px 16px 10px;
-  }
-  .panel-h h2 { font-size: 14px; font-weight: 600; }
-  .panel-h .sub { font-size: 12px; color: var(--text-3); }
+  /* ---------- Nøkkeltall ---------- */
+  .kpis { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 14px; margin: 22px 0 0; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; box-shadow: var(--card-shadow); min-width: 0; }
+  .kpi .lbl { font-size: 12.5px; color: var(--text-2); font-weight: 500; }
+  .kpi .val { font-size: 30px; font-weight: 700; letter-spacing: -.02em; margin-top: 4px; line-height: 1.15; }
+  .kpi .val small { font-size: 16px; color: var(--text-2); font-weight: 600; margin-left: 2px; }
+  .kpi .note { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+  .kpi.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: end; background: var(--hero-bg); border-color: var(--hero-line); }
+  .kpi.hero .val { font-size: 44px; line-height: 1.05; }
+  .kpi.hero svg { width: 150px; height: 44px; display: block; }
+  .delta { display: inline-flex; align-items: center; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; margin-left: 8px; vertical-align: middle; letter-spacing: 0; }
+  .delta.up { color: var(--good-text); background: rgba(10,172,35,.13); }
+  .delta.down { color: var(--crit-text); background: rgba(220,60,61,.13); }
+  .delta.flat { color: var(--text-2); background: var(--track); }
+  .warn-box { margin-top: 14px; padding: 10px 14px; border-radius: 10px; background: rgba(251,179,21,.09); border: 1px solid rgba(251,179,21,.28); color: var(--warn-text); font-size: 12.5px; display: none; }
 
-  /* ---------- Map ---------- */
-  .map-panel { display: flex; flex-direction: column; }
-  #map { flex: 1; min-height: 560px; background: #0a1322; }
-  @media (max-width: 700px) { #map { min-height: 420px; } }
-  .leaflet-container { font-family: inherit; }
-  .leaflet-popup-content-wrapper, .leaflet-popup-tip {
-    background: var(--panel-2); color: var(--text); border: 1px solid var(--line-strong);
-    box-shadow: 0 10px 30px rgba(0,0,0,.5);
-  }
-  .leaflet-popup-content { margin: 12px 14px; font-size: 13px; line-height: 1.5; }
-  .leaflet-popup-content b { font-weight: 600; }
-  .leaflet-container a.leaflet-popup-close-button { color: var(--text-2); }
-  .leaflet-control-attribution { background: rgba(7,13,24,.75) !important; color: var(--text-3) !important; }
-  .leaflet-control-attribution a { color: var(--text-2) !important; }
-  .leaflet-bar a { background: var(--panel-2); color: var(--text); border-color: var(--line); }
-  .leaflet-bar a:hover { background: var(--panel); color: var(--text); }
-  .heli-icon { transition: transform .4s linear; }
-  .heli-icon svg { filter: drop-shadow(0 0 6px rgba(0,0,0,.8)); }
-  .heli-label {
-    background: rgba(7,13,24,.82); color: var(--text); border: 1px solid var(--line-strong);
-    border-radius: 6px; padding: 1px 6px; font: 500 11px var(--mono); box-shadow: none;
-  }
-  .heli-label::before { display: none; }
-  .map-legend {
-    display: flex; gap: 14px; flex-wrap: wrap; padding: 10px 16px 12px;
-    border-top: 1px solid var(--line); font-size: 12px; color: var(--text-2);
-  }
-  .map-legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-  .sw.ring { background: transparent; border: 2px dashed currentColor; }
-
-  /* ---------- Board ---------- */
-  .board { max-height: 612px; overflow-y: auto; }
-  .board-tabs { display: flex; gap: 4px; padding: 0 16px 10px; }
-  .tab {
-    flex: 1; padding: 7px 0; border-radius: 8px; border: 1px solid var(--line);
-    background: transparent; color: var(--text-2); font: 500 12.5px inherit; cursor: pointer;
-  }
-  .tab.active { background: var(--panel-2); color: var(--text); border-color: var(--line-strong); }
-  .row {
-    display: grid; grid-template-columns: 54px 1fr auto; gap: 10px; align-items: center;
-    padding: 9px 16px; border-top: 1px solid var(--line); cursor: pointer;
-  }
-  .row:hover { background: var(--panel-2); }
-  .row .time { font: 500 13px var(--mono); }
-  .row .time s { display: block; color: var(--text-3); font-size: 11px; text-decoration: line-through; }
-  .row .fl { font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 6px; }
-  .row .route { color: var(--text-2); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .op-dot { width: 8px; height: 8px; border-radius: 2px; flex: none; }
-  .badge {
-    font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap;
-    display: inline-flex; align-items: center; gap: 5px; border: 1px solid transparent;
-  }
-  .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-  .b-good { color: #5fd474; background: rgba(10,172,35,.12); border-color: rgba(10,172,35,.3); }
-  .b-warn { color: var(--warn); background: rgba(251,179,21,.1); border-color: rgba(251,179,21,.3); }
-  .b-crit { color: #f07071; background: rgba(220,60,61,.12); border-color: rgba(220,60,61,.35); }
-  .b-air  { color: var(--accent); background: rgba(86,194,230,.1); border-color: rgba(86,194,230,.3); }
-  .b-plan { color: var(--text-2); background: transparent; border-color: var(--line-strong); }
-  .b-plan::before { background: transparent; border: 1px solid currentColor; }
+  /* ---------- Seksjoner og kort ---------- */
+  section { margin-top: 36px; }
+  .sh { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+  .sh h2 { font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
+  .sh p { color: var(--text-3); font-size: 12.5px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--card-shadow); min-width: 0; }
+  .pad { padding: 18px 20px; }
+  .ph { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
+  .ph h3 { font-size: 13.5px; font-weight: 600; }
+  .ph span { font-size: 12px; color: var(--text-3); }
+  .divider { border-top: 1px solid var(--line); margin: 16px 0 12px; }
   .empty { padding: 30px 16px; text-align: center; color: var(--text-3); }
 
-  /* ---------- Filters ---------- */
-  .section-title { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 36px 0 14px; }
-  .section-title h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
-  .section-title p { color: var(--text-2); font-size: 13px; max-width: 640px; }
-  .filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .seg { display: inline-flex; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
-  .seg button {
-    border: 0; background: transparent; color: var(--text-2); font: 500 12.5px inherit;
-    padding: 6px 11px; border-radius: 7px; cursor: pointer;
-  }
-  .seg button.active { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
-  select {
-    background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px;
-    padding: 8px 10px; font: 500 12.5px inherit;
-  }
-
-  /* ---------- KPI ---------- */
-  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
-  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
-  .kpi .lbl { color: var(--text-2); font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
-  .kpi .val { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; margin-top: 4px; font-variant-numeric: tabular-nums; }
-  .kpi .val small { font-size: 16px; font-weight: 600; color: var(--text-2); margin-left: 2px; }
-  .kpi .note { color: var(--text-3); font-size: 12px; margin-top: 2px; }
-  .kpi.hero { background: linear-gradient(135deg, #0f2238 0%, #0e1626 70%); border-color: rgba(86,194,230,.25); }
-
-  /* ---------- Charts ---------- */
-  .grid-2 { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
-  @media (max-width: 1000px) { .grid-2 { grid-template-columns: 1fr; } }
-  .chart { position: relative; padding: 4px 16px 14px; }
+  /* ---------- Diagrammer ---------- */
+  .chart { position: relative; }
   .chart svg { display: block; width: 100%; overflow: visible; }
-  .legend { display: flex; flex-wrap: wrap; gap: 14px; padding: 0 16px 14px; font-size: 12px; color: var(--text-2); }
+  .axis text, text.ax { fill: var(--text-3); font-size: 11px; font-family: inherit; }
+  .grid-line { stroke: var(--line); stroke-width: 1; }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: var(--text-2); margin-top: 10px; }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-  .axis text { fill: var(--text-3); font-size: 11px; font-family: inherit; }
-  .grid-line { stroke: var(--line); stroke-width: 1; }
+  .legend i.ln { width: 16px; height: 3px; border-radius: 2px; }
+  .legend i.dt { border-radius: 50%; }
+  .legend i.band { width: 14px; background: var(--band); border: 1px solid var(--line-strong); }
   .tip {
-    position: absolute; pointer-events: none; z-index: 5; min-width: 170px;
+    position: absolute; pointer-events: none; z-index: 2000; min-width: 180px;
     background: var(--panel-2); border: 1px solid var(--line-strong); border-radius: 10px;
-    padding: 10px 12px; font-size: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.5);
-    opacity: 0; transition: opacity .12s;
+    padding: 10px 12px; font-size: 12px; box-shadow: var(--shadow); opacity: 0; transition: opacity .12s;
   }
   .tip.show { opacity: 1; }
   .tip h4 { font-size: 12.5px; margin-bottom: 6px; }
   .tip .tr { display: flex; justify-content: space-between; gap: 14px; color: var(--text-2); }
   .tip .tr b { color: var(--text); font-variant-numeric: tabular-nums; }
   .tip .tr i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; margin-right: 6px; }
+  .tip .sep { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; }
 
-  /* ---------- Tables ---------- */
+  /* ---------- Helikopteroperatører ---------- */
+  .ops { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .opcards { display: grid; gap: 10px; }
+  .opcard {
+    text-align: left; font: inherit; color: inherit; cursor: pointer; width: 100%;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 13px 16px; box-shadow: var(--card-shadow);
+    transition: opacity .15s, border-color .15s;
+  }
+  .opcard:hover { border-color: var(--line-strong); }
+  .opcard.on { border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); }
+  .opcard.dim { opacity: .5; }
+  .oph { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .oph i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+  .opv { font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin-top: 2px; }
+  .opv small { font-size: 14px; color: var(--text-2); margin-left: 2px; }
+  .opcard .note { font-size: 11.5px; color: var(--text-3); }
+  .oprow { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--text-2); border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; }
+  .oprow + .oprow { margin-top: 0; }
+  .oprow b { color: var(--text); font-weight: 600; }
+
+  /* ---------- Tabeller ---------- */
   .tbl-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { padding: 9px 8px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  th:first-child, td:first-child { text-align: left; padding-left: 16px; white-space: normal; min-width: 130px; }
-  th:last-child, td:last-child { padding-right: 16px; }
-  th { color: var(--text-3); font-weight: 500; font-size: 12px; border-bottom: 1px solid var(--line); cursor: pointer; user-select: none; position: sticky; top: 0; background: var(--panel); }
+  th, td { padding: 10px; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 130px; }
+  th {
+    color: var(--text-3); font-weight: 500; font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em;
+    border-bottom: 1px solid var(--line); cursor: pointer; user-select: none; position: sticky; top: 0; background: var(--panel);
+  }
   th.sorted { color: var(--text); }
-  td { border-top: 1px solid var(--line); }
-  tr:hover td { background: var(--panel-2); }
-  .meter { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
-  .meter .bar { width: 44px; height: 6px; border-radius: 3px; background: rgba(148,178,220,.12); overflow: hidden; }
+  th.nosort { cursor: default; }
+  td { border-bottom: 1px solid var(--line); }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: var(--panel-2); }
+  tr.click { cursor: pointer; }
+  tr.on td { background: var(--band); }
+  tr.on td:first-child { box-shadow: inset 3px 0 0 var(--series); }
+  td.nm { font-weight: 600; }
+  .meter { display: inline-flex; align-items: center; gap: 10px; justify-content: flex-end; }
+  .meter .bar { width: 120px; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
   .meter .bar span { display: block; height: 100%; border-radius: 3px; }
-  .muted { color: var(--text-3); }
-  .scroll-tbl { max-height: 460px; overflow-y: auto; }
+  .meter b { font-weight: 600; min-width: 52px; text-align: right; }
+  .spark { width: 110px; height: 28px; display: block; margin-left: auto; overflow: visible; }
+  .scroll-tbl { max-height: 480px; overflow-y: auto; }
+  .op-dot { width: 8px; height: 8px; border-radius: 2px; flex: none; display: inline-block; }
 
-  .grid-3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
-  @media (max-width: 1000px) { .grid-3 { grid-template-columns: 1fr; } }
+  /* ---------- Akkurat nå ---------- */
+  .now { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; }
+  .map-panel { overflow: hidden; display: flex; flex-direction: column; }
+  #map { flex: 1; min-height: 400px; background: var(--map-bg); }
+  .leaflet-container { font-family: inherit; }
+  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel-2); color: var(--text); border: 1px solid var(--line-strong); box-shadow: var(--shadow); }
+  .leaflet-popup-content { margin: 12px 14px; font-size: 13px; line-height: 1.5; }
+  .leaflet-popup-content b { font-weight: 600; }
+  .leaflet-container a.leaflet-popup-close-button { color: var(--text-2); }
+  .leaflet-control-attribution { background: var(--bar-bg) !important; color: var(--text-3) !important; }
+  .leaflet-control-attribution a { color: var(--text-2) !important; }
+  .leaflet-bar a { background: var(--panel-2); color: var(--text); border-color: var(--line); }
+  .leaflet-bar a:hover { background: var(--panel); color: var(--text); }
+  .heli-icon { transition: transform .4s linear; }
+  .heli-icon svg { filter: drop-shadow(0 0 4px rgba(0,0,0,.45)); }
+  .heli-label { background: var(--panel); color: var(--text); border: 1px solid var(--line-strong); border-radius: 6px; padding: 1px 6px; font: 500 11px 'JetBrains Mono', monospace; box-shadow: none; }
+  .heli-label::before { display: none; }
+  .map-legend { display: flex; gap: 14px; flex-wrap: wrap; padding: 10px 16px 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--text-2); }
+  .map-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .sw.ring { background: transparent; border: 2px dashed currentColor; }
+  .board-panel { display: flex; flex-direction: column; min-height: 0; }
+  .board-head { padding: 14px 16px 10px; }
+  .board { height: 392px; overflow-y: auto; }
+  .board-tabs { display: flex; gap: 4px; margin-top: 10px; }
+  .tab { flex: 1; padding: 7px 0; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--text-2); font: 500 12.5px inherit; font-family: inherit; cursor: pointer; }
+  .tab.active { background: var(--panel-2); color: var(--text); border-color: var(--line-strong); }
+  .row { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 16px; border-top: 1px solid var(--line); cursor: pointer; }
+  .row:hover { background: var(--panel-2); }
+  .row .time { font: 500 13px 'JetBrains Mono', monospace; }
+  .row .time s { display: block; color: var(--text-3); font-size: 11px; text-decoration: line-through; }
+  .row .fl { font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  .row .route { color: var(--text-2); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .badge { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; border: 1px solid transparent; }
+  .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .b-good { color: var(--good-text); background: rgba(10,172,35,.12); border-color: rgba(10,172,35,.28); }
+  .b-warn { color: var(--warn-text); background: rgba(251,179,21,.12); border-color: rgba(251,179,21,.32); }
+  .b-crit { color: var(--crit-text); background: rgba(220,60,61,.12); border-color: rgba(220,60,61,.32); }
+  .b-air { color: var(--accent); background: rgba(86,194,230,.1); border-color: rgba(86,194,230,.3); }
+  .b-plan { color: var(--text-2); background: transparent; border-color: var(--line-strong); }
+  .b-plan::before { background: transparent; border: 1px solid currentColor; }
 
-  .about { margin-top: 36px; color: var(--text-2); font-size: 13px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-  .about .panel { padding: 16px; }
-  .about h3 { color: var(--text); font-size: 14px; margin-bottom: 6px; }
-  .about p + p { margin-top: 8px; }
-  .about code { font-family: var(--mono); font-size: 12px; color: var(--text); }
-  .warn-box { margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: rgba(251,179,21,.08); border: 1px solid rgba(251,179,21,.25); color: #f3d68a; font-size: 12.5px; display: none; }
-  footer { margin-top: 28px; color: var(--text-3); font-size: 12px; }
+  /* ---------- Flere detaljer ---------- */
+  .dtabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); padding: 0 12px; overflow-x: auto; }
+  .dtabs button { background: none; border: 0; color: var(--text-2); font: 500 13px inherit; font-family: inherit; padding: 13px 10px 11px; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+  .dtabs button:hover { color: var(--text); }
+  .dtabs button.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+  .dpane { display: none; padding: 18px 20px; }
+  .dpane.active { display: block; }
+  .dpane.flush { padding: 6px 10px 10px; }
+  .minis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .mini { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .mini .lbl { font-size: 12px; color: var(--text-2); }
+  .mini .v { font-size: 20px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .mini .v small { font-size: 13px; color: var(--text-2); margin-left: 2px; font-weight: 600; }
+  .mini .note { font-size: 11.5px; color: var(--text-3); }
+
+  /* ---------- Om ---------- */
+  .about { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; box-shadow: var(--card-shadow); }
+  summary { cursor: pointer; font-weight: 600; font-size: 13.5px; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; color: var(--text-3); font-weight: 400; font-size: 18px; line-height: 1; }
+  details[open] summary::after { content: '–'; }
+  details p { color: var(--text-2); font-size: 12.5px; margin-top: 8px; }
+  details code { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text); }
+  footer { color: var(--text-3); font-size: 12px; text-align: center; padding: 30px 0 40px; }
+
+  @media (max-width: 1000px) {
+    .ops, .now { grid-template-columns: minmax(0, 1fr); }
+    .about { grid-template-columns: minmax(0, 1fr); }
+    .fb-note { display: none; }
+  }
+  @media (max-width: 700px) {
+    .wrap { padding: 0 14px; }
+    header { padding: 16px 0 12px; }
+    .brand svg { width: 36px; height: 36px; }
+    .brand h1 { font-size: 18px; }
+    .brand p, .pill.upd { display: none; }
+    .filterbar { position: static; }
+    .filterbar .wrap { gap: 8px; }
+    .filterbar select { flex: 1 1 140px; }
+    .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi.hero { grid-column: 1 / -1; }
+    .kpi.hero .val { font-size: 38px; }
+    .kpi .val { font-size: 24px; }
+    .pad { padding: 14px; }
+    .meter .bar { width: 44px; }
+    .hide-m { display: none; }
+    .minis { grid-template-columns: 1fr 1fr; }
+    #map { min-height: 320px; }
+    .board { height: 360px; }
+    th, td { padding: 9px 5px; }
+    th { font-size: 10.5px; letter-spacing: .02em; }
+    th:first-child, td:first-child { min-width: 0; }
+    .meter b { min-width: 0; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-
   <header>
     <div class="brand">
-      <svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0e1626" stroke="rgba(86,194,230,.35)"/><g stroke="#56c2e6" stroke-width="6" stroke-linecap="round" fill="none"><path d="M16 30h68M50 30v12"/><path d="M30 56c0-8 8-14 20-14s20 6 20 14-8 12-20 12-20-4-20-12zM70 58h16"/><path d="M40 68l-4 10h28l-4-10"/></g></svg>
+      <svg viewBox="0 0 100 100" aria-hidden="true"><rect class="logo-bg" width="100" height="100" rx="24" stroke-width="2"/><g stroke="var(--accent)" stroke-width="6" stroke-linecap="round" fill="none"><path d="M16 30h68M50 30v12"/><path d="M30 56c0-8 8-14 20-14s20 6 20 14-8 12-20 12-20-4-20-12zM70 58h16"/><path d="M40 68l-4 10h28l-4-10"/></g></svg>
       <div>
         <h1>Helikoptertrafikk på norsk sokkel</h1>
-        <p>Live kart og regularitet</p>
+        <p>Regularitet og punktlighet for offshoreflyvninger fra norske baser</p>
       </div>
     </div>
-    <div class="live-pill" title="Antall helikoptre i lufta nå">
-      <span class="dot" id="liveDot"></span>
-      <span><b id="airCount">–</b> i lufta</span>
-    </div>
-    <div class="live-pill"><span>Oppdatert <b id="updated">–</b></span></div>
+    <a class="pill" href="#naa" title="Antall helikoptre i lufta nå – se kartet"><span class="dot" id="liveDot"></span><span><b id="airCount">–</b> i lufta</span></a>
+    <span class="pill upd">Oppdatert <b id="updated">–</b></span>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Bytt mellom lyst og mørkt tema" title="Bytt tema">
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>
+    </button>
   </header>
+</div>
 
-  <div class="grid-top">
-    <div class="panel map-panel">
-      <div class="panel-h">
-        <h2>Kart</h2>
-        <span class="sub" id="mapSub">Henter data …</span>
-      </div>
-      <div id="map" role="img" aria-label="Kart over Nordsjøen, Norskehavet og Barentshavet med helikopterbaser, installasjoner og helikoptre i lufta"></div>
-      <div class="map-legend">
-        <span><span class="sw" style="background:var(--op-HKS)"></span>CHC (HKS)</span>
-        <span><span class="sw" style="background:var(--op-NOR)"></span>Bristow (NOR)</span>
-        <span><span class="sw" style="background:var(--op-LTR)"></span>Lufttransport (LTR)</span>
-        <span id="legEst"><span class="sw ring" style="color:var(--text-2)"></span>Estimert posisjon</span>
-        <span><span class="sw" style="background:#cfd8e6;width:7px;height:7px"></span>Installasjon</span>
-        <span><span class="sw" style="background:#cfd8e6;width:7px;height:7px;border-radius:1px;transform:rotate(45deg)"></span>Rigg</span>
-        <span><span class="sw" style="background:var(--accent);border-radius:2px"></span>Base</span>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-h">
-        <h2>Tavle i dag</h2>
-        <span class="sub" id="boardSub"></span>
-      </div>
-      <div class="board-tabs">
-        <button class="tab active" data-tab="D">Avganger</button>
-        <button class="tab" data-tab="A">Ankomster</button>
-      </div>
-      <div class="board" id="board"><div class="empty">Henter flydata …</div></div>
-    </div>
+<div class="filterbar"><div class="wrap">
+  <div class="seg" id="periodSeg" role="group" aria-label="Periode">
+    <button data-p="1">I går</button>
+    <button data-p="7">7 d</button>
+    <button data-p="30" class="active">30 d</button>
+    <button data-p="90">90 d</button>
+    <button data-p="0">Alt</button>
   </div>
+  <select id="opSel" aria-label="Helikopteroperatør">
+    <option value="">Alle helikopteroperatører</option>
+    <option value="HKS">CHC Helikopter Service</option>
+    <option value="NOR">Bristow Norway</option>
+    <option value="LTR">Lufttransport</option>
+  </select>
+  <select id="fieldSel" aria-label="Feltoperatør"><option value="">Alle feltoperatører</option></select>
+  <select id="baseSel" aria-label="Base"><option value="">Alle baser</option></select>
+  <button class="reset" id="resetBtn" type="button">Nullstill</button>
+  <span class="fb-note" id="rangeNote"></span>
+</div></div>
 
-  <div class="section-title">
-    <div>
-      <h2>Regularitet</h2>
-      <p>Andel planlagte avganger som ble gjennomført, og hvor presist de gikk. Beregnet fra arkiverte Avinor-data – se «Om målingene» nederst.</p>
-    </div>
-    <div class="filters">
-      <div class="seg" id="periodSeg">
-        <button data-p="1">I går</button>
-        <button data-p="7" class="active">7 d</button>
-        <button data-p="30">30 d</button>
-        <button data-p="90">90 d</button>
-        <button data-p="0">Alt</button>
-      </div>
-      <select id="fieldSel" aria-label="Feltoperatør"><option value="">Alle feltoperatører</option></select>
-      <select id="opSel" aria-label="Helikopteroperatør">
-        <option value="">Alle helikopteroperatører</option>
-        <option value="HKS">CHC Helikopter Service</option>
-        <option value="NOR">Bristow Norway</option>
-        <option value="LTR">Lufttransport</option>
-      </select>
-      <select id="baseSel" aria-label="Base"><option value="">Alle baser</option></select>
-    </div>
-  </div>
-
+<div class="wrap">
   <div class="kpis" id="kpis"></div>
   <div class="warn-box" id="dataWarn"></div>
 
-  <div class="grid-2">
-    <div class="panel">
-      <div class="panel-h"><h2>Avganger per dag</h2><span class="sub">Utfall for planlagte avganger</span></div>
-      <div class="chart" id="dailyChart"></div>
+  <section>
+    <div class="sh"><h2>Regularitet over tid</h2><p>Andel planlagte avganger som ble gjennomført</p></div>
+    <div class="panel pad">
+      <div class="chart" id="trendChart"></div>
+      <div class="legend" id="trendLegend"></div>
+      <div class="divider"></div>
+      <div class="ph"><h3>Avganger per dag</h3><span>Samme tidsakse</span></div>
+      <div class="chart" id="volChart"></div>
       <div class="legend">
         <span><i style="background:var(--good)"></i>Punktlig (≤ 15 min)</span>
         <span><i style="background:var(--warn)"></i>Forsinket</span>
@@ -315,60 +368,94 @@ if (/\.github\.io$/.test(location.hostname)) location.replace('https://hokus.kba
         <span><i style="background:var(--unknown)"></i>Ukjent status</span>
       </div>
     </div>
-    <div class="panel">
-      <div class="panel-h"><h2>Forsinkelse ved avgang</h2><span class="sub">Gjennomførte avganger</span></div>
-      <div class="chart" id="delayChart"></div>
-    </div>
-  </div>
+  </section>
 
-  <div class="grid-3">
-    <div class="panel">
-      <div class="panel-h"><h2>Per feltoperatør</h2><span class="sub">Selskapet som driver installasjonen/brønnen</span></div>
-      <div class="tbl-wrap" id="tblField"></div>
-    </div>
-    <div class="panel">
-      <div class="panel-h"><h2>Per helikopteroperatør</h2></div>
-      <div class="tbl-wrap" id="tblOp"></div>
-    </div>
-  </div>
-
-  <div class="grid-3">
-    <div class="panel">
-      <div class="panel-h"><h2>Per base</h2></div>
-      <div class="tbl-wrap" id="tblBase"></div>
-    </div>
-    <div class="panel">
-      <div class="panel-h"><h2>Per time på døgnet</h2><span class="sub">Regularitet og punktlighet etter planlagt avgangstid</span></div>
-      <div class="chart" id="hourChart"></div>
-      <div class="legend">
-        <span><i style="background:#338ced"></i>Regularitet</span>
-        <span><i style="background:#9dc8f7"></i>Punktlighet</span>
+  <section>
+    <div class="sh"><h2>Per helikopteroperatør</h2><p>Klikk et kort for å filtrere hele siden</p></div>
+    <div class="ops">
+      <div class="opcards" id="opCards"></div>
+      <div class="panel pad">
+        <div class="ph"><h3>Regularitet, 7-dagers glidende snitt</h3><span>Én linje per operatør</span></div>
+        <div class="chart" id="opChart"></div>
       </div>
     </div>
-  </div>
+  </section>
 
-  <div class="panel" style="margin-top:16px">
-    <div class="panel-h"><h2>Per installasjon</h2><span class="sub">Klikk kolonne for å sortere</span></div>
-    <div class="tbl-wrap scroll-tbl" id="tblInst"></div>
-  </div>
+  <section>
+    <div class="sh"><h2>Per feltoperatør</h2><p>Selskapet som driver installasjonen eller brønnen · klikk en rad for å filtrere</p></div>
+    <div class="panel"><div class="tbl-wrap" id="tblField" style="padding:6px 10px 8px"></div></div>
+  </section>
 
-  <div class="about">
+  <section id="naa">
+    <div class="sh"><h2>Akkurat nå</h2><p id="mapSub">Henter data …</p></div>
+    <div class="now">
+      <div class="panel map-panel">
+        <div id="map" role="img" aria-label="Kart over Nordsjøen, Norskehavet og Barentshavet med helikopterbaser, installasjoner og helikoptre i lufta"></div>
+        <div class="map-legend">
+          <span><span class="sw" style="background:var(--op-HKS)"></span>CHC</span>
+          <span><span class="sw" style="background:var(--op-NOR)"></span>Bristow</span>
+          <span><span class="sw" style="background:var(--op-LTR)"></span>Lufttransport</span>
+          <span id="legEst"><span class="sw ring" style="color:var(--text-2)"></span>Estimert posisjon</span>
+          <span><span class="sw" style="background:var(--mk-fill);width:7px;height:7px"></span>Installasjon</span>
+          <span><span class="sw" style="background:var(--mk-fill);width:7px;height:7px;border-radius:1px;transform:rotate(45deg)"></span>Rigg</span>
+          <span><span class="sw" style="background:var(--accent);border-radius:2px"></span>Base</span>
+        </div>
+      </div>
+      <div class="panel board-panel">
+        <div class="board-head">
+          <div class="ph" style="margin:0"><h3>Tavle i dag</h3><span id="boardSub"></span></div>
+          <div class="board-tabs">
+            <button class="tab active" data-tab="D">Avganger</button>
+            <button class="tab" data-tab="A">Ankomster</button>
+          </div>
+        </div>
+        <div class="board" id="board"><div class="empty">Henter flydata …</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>Flere detaljer</h2></div>
     <div class="panel">
-      <h3>Om målingene</h3>
+      <div class="dtabs" id="dtabs" role="tablist">
+        <button class="active" data-pane="delay">Forsinkelser</button>
+        <button data-pane="base">Per base</button>
+        <button data-pane="hour">Per time på døgnet</button>
+        <button data-pane="inst">Per installasjon</button>
+      </div>
+      <div class="dpane active" id="pane-delay">
+        <div class="minis" id="delayMinis"></div>
+        <div class="ph"><h3>Forsinkelse ved avgang</h3><span>Gjennomførte avganger</span></div>
+        <div class="chart" id="delayChart"></div>
+      </div>
+      <div class="dpane flush" id="pane-base"><div class="tbl-wrap" id="tblBase"></div></div>
+      <div class="dpane" id="pane-hour">
+        <div class="ph"><h3>Regularitet og punktlighet etter planlagt avgangstid</h3><span>Norsk tid</span></div>
+        <div class="chart" id="hourChart"></div>
+        <div class="legend"><span><i style="background:var(--series)"></i>Regularitet</span><span><i style="background:var(--series-2)"></i>Punktlighet</span></div>
+      </div>
+      <div class="dpane flush" id="pane-inst"><div class="tbl-wrap scroll-tbl" id="tblInst"></div></div>
+    </div>
+  </section>
+
+  <section class="about">
+    <details open>
+      <summary>Om målingene</summary>
       <p><b>Regularitet</b> = gjennomførte ÷ (gjennomførte + innstilte) avganger fra base. Avganger der Avinor aldri meldte endelig status, telles som <i>ukjent</i> og holdes utenfor brøken, men vises separat.</p>
       <p><b>Punktlighet</b> = andel gjennomførte avganger som gikk senest 15 min etter opprinnelig planlagt tid (samme terskel som brukes for rutefly).</p>
-      <p><b>Feltoperatør</b> = selskapet som driver installasjonen. For rigger, flotell og fartøy: operatøren for innretningen eller brønnen enheten ligger ved i dag ifølge AIS, ellers pågående brønn eller riggkontrakt. Den låses når flyvningen arkiveres, så historikken stemmer selv om en rigg bytter oppdrag. En flyvning som besøker flere operatørers installasjoner, telles hos hver av dem.</p>
-    </div>
-    <div class="panel">
-      <h3>Datakilder</h3>
-      <p>Flydata fra <a href="https://partner.avinor.no/tjenester/flydata/" target="_blank" rel="noopener">Avinor</a> (XmlFeed med <code>serviceType=E</code>, som inkluderer helikopter). Avinor viser bare ca. ett døgn bakover, så historikken bygges opp av en GitHub Action som arkiverer feeden hver halvtime.</p>
-      <p>Installasjoner og feltoperatører fra <a href="https://factpages.sodir.no" target="_blank" rel="noopener">Sodir</a> og <a href="https://ourairports.com" target="_blank" rel="noopener">OurAirports</a>. Rigger, flotell og fartøy plasseres daglig med AIS (sanntid, ellers siste spor) fra <a href="https://kystdatahuset.kystverket.no" target="_blank" rel="noopener">Kystverket</a>, med riggkontrakter fra ncs-production som reserve. Live-posisjoner fra <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> (ODbL) når ADS-B-proxy er satt opp – ellers estimeres posisjonen ut fra rutetidene.</p>
-    </div>
-    <div class="panel">
-      <h3>Begrensninger</h3>
-      <p>Avinor oppgir ikke årsak til innstillinger (vær, teknisk, kunde), og ikke alle avganger får endelig status. Flotell og fartøy har ingen posisjon i åpne data og vises bare med navn. Koder slås opp i Avinors tabell over offshore-destinasjoner (<code>data/heli/avinor-destinasjoner.txt</code>).</p>
-    </div>
-  </div>
+      <p><b>7-dagers glidende snitt</b> = regulariteten for de sju siste døgnene samlet, så helgedøgn med få avganger ikke gir store hopp.</p>
+      <p><b>Feltoperatør</b> = selskapet som driver installasjonen. For rigger, flotell og fartøy: operatøren for innretningen eller brønnen enheten ligger ved ifølge AIS, ellers pågående brønn eller riggkontrakt. Den låses når flyvningen arkiveres, så historikken stemmer selv om en rigg bytter oppdrag. En flyvning som besøker flere operatørers installasjoner, telles hos hver av dem.</p>
+    </details>
+    <details>
+      <summary>Datakilder</summary>
+      <p>Flydata fra <a href="https://partner.avinor.no/tjenester/flydata/" target="_blank" rel="noopener">Avinor</a> (XmlFeed med <code>serviceType=E</code>, som inkluderer helikopter). Avinor viser bare ca. ett døgn bakover, så historikken bygges opp ved å arkivere feeden hvert kvarter.</p>
+      <p>Installasjoner og feltoperatører fra <a href="https://factpages.sodir.no" target="_blank" rel="noopener">Sodir</a> og <a href="https://ourairports.com" target="_blank" rel="noopener">OurAirports</a>. Rigger, flotell og fartøy plasseres daglig med AIS (sanntid, ellers siste spor) fra <a href="https://kystdatahuset.kystverket.no" target="_blank" rel="noopener">Kystverket</a>, med riggkontrakter som reserve. Live-posisjoner fra <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> (ODbL) når ADS-B-proxy er satt opp – ellers estimeres posisjonen ut fra rutetidene.</p>
+    </details>
+    <details>
+      <summary>Begrensninger</summary>
+      <p>Avinor oppgir ikke årsak til innstillinger (vær, teknisk, kunde), og ikke alle avganger får endelig status. Flotell og fartøy har ingen posisjon i åpne data og vises bare med navn. Koder slås opp i Avinors tabell over offshore-destinasjoner.</p>
+    </details>
+  </section>
 
   <footer>Flydata: Avinor · Kart: Esri, © OpenStreetMap-bidragsytere · Ikke offisiell statistikk.</footer>
 </div>
@@ -387,8 +474,9 @@ const ADSB_PROXY = new URLSearchParams(location.search).get('adsb') || '';
 
 const BASES = ['SVG', 'BGO', 'FRO', 'KSU', 'HFT', 'BNN'];
 const OPERATORS = { HKS: 'CHC Helikopter Service', NOR: 'Bristow Norway', LTR: 'Lufttransport' };
-const OP_COLOR = { HKS: '#338ced', NOR: '#e76624', LTR: '#00a888' };
-const STATUS_COLOR = { ontime: '#0aac23', late: '#fbb315', cancel: '#dc3c3d', unknown: '#5b6a82' };
+// Farger hentes fra CSS-variablene, så lyst og mørkt tema bytter alt på ett sted.
+const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const opColor = (k) => cssVar(`--op-${k}`) || '#888';
 const PUNCT_MIN = 15;          // terskel for punktlighet
 const UNKNOWN_AFTER_H = 3;     // timer etter plan før manglende status = «ukjent»
 const SPEED_KMH = 260;         // ca. marsjfart for S-92/H175/AW189
@@ -502,17 +590,25 @@ const delayMin = (f) => f.t ? (Date.parse(f.t) - Date.parse(f.st0 || f.st)) / 60
 // ======================================================================
 // Kart
 // ======================================================================
-let map, instLayer, heliLayer, routeLayer;
-function initMap() {
-  map = L.map('map', { zoomControl: true, attributionControl: true, worldCopyJump: false }).setView([62, 5.5], 5);
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+let map, instLayer, heliLayer, routeLayer, tiles;
+// Esri-bakgrunnskart i mørk eller lys grå, etter tema.
+function setTiles() {
+  if (!map) return;
+  if (tiles) map.removeLayer(tiles);
+  const v = document.documentElement.dataset.theme === 'light' ? 'Light' : 'Dark';
+  tiles = L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${v}_Gray_Base/MapServer/tile/{z}/{y}/{x}`, {
     maxZoom: 13,
     attribution: 'Kart: Esri, HERE, Garmin, © OpenStreetMap-bidragsytere',
   }).addTo(map);
+  tiles.bringToBack();
+}
+function initMap() {
+  map = L.map('map', { zoomControl: true, attributionControl: true, worldCopyJump: false }).setView([62, 5.5], 5);
+  setTiles();
   routeLayer = L.layerGroup().addTo(map);
   instLayer = L.layerGroup().addTo(map);
   heliLayer = L.layerGroup().addTo(map);
-  map.fitBounds([[56.2, 1.5], [67.5, 13]]);
+  map.setView([61.8, 6.5], 5);   // Nordsjøen og Norskehavet
 }
 
 function drawPlaces(traffic) {
@@ -521,6 +617,7 @@ function drawPlaces(traffic) {
   const OPSRC = { innretning: 'innretningens operatør', felt: 'feltets operatør', 'ais-innretning': 'operatør der enheten ligger (AIS)',
     'ais-brønn': 'operatør for brønnen enheten ligger ved (AIS)', 'ais-destinasjon': 'feltet enheten er på vei til (AIS-destinasjon)', 'pågående brønn': 'pågående brønn (Sodir)', kontrakt: 'riggkontrakt',
     'siste brønn': 'siste brønn (Sodir) – usikker', manuell: 'satt manuelt' };
+  const mkFill = cssVar('--mk-fill'), mkEdge = cssVar('--mk-edge'), mkIdle = cssVar('--unknown'), accent = cssVar('--accent');
   const fmtD = (iso) => new Date(iso).toLocaleDateString('nb-NO', { day: 'numeric', month: 'short', year: 'numeric' });
   for (const [code, r] of Object.entries(CODES)) {
     if (r.lat == null) continue;
@@ -539,25 +636,26 @@ function drawPlaces(traffic) {
     ];
     const popup = lines.filter(Boolean).join('<br>');
     const m = r.type
-      ? L.marker([r.lat, r.lon], { icon: L.divIcon({ className: '', iconSize: [12, 12], html: `<div style="width:10px;height:10px;margin:1px;transform:rotate(45deg);background:#cfd8e6;border:1.5px solid #0a1322"></div>` }) })
+      ? L.marker([r.lat, r.lon], { icon: L.divIcon({ className: '', iconSize: [12, 12], html: `<div style="width:10px;height:10px;margin:1px;transform:rotate(45deg);background:${mkFill};border:1.5px solid ${mkEdge}"></div>` }) })
       : L.circleMarker([r.lat, r.lon], {
         radius: n ? Math.min(3 + Math.sqrt(n) * 1.1, 11) : 2.5,
-        color: '#0a1322', weight: 1.5, fillColor: n ? '#cfd8e6' : '#5b6a82', fillOpacity: n ? 0.9 : 0.6,
+        color: mkEdge, weight: 1.5, fillColor: n ? mkFill : mkIdle, fillOpacity: n ? 0.9 : 0.6,
       });
     m.bindPopup(popup).addTo(instLayer);
   }
   for (const [code, b] of Object.entries(BASEINFO)) {
     L.marker([b.lat, b.lon], {
-      icon: L.divIcon({ className: '', iconSize: [14, 14], html: `<div style="width:14px;height:14px;border-radius:4px;background:#56c2e6;border:2px solid #0a1322;box-shadow:0 0 12px rgba(86,194,230,.6)"></div>` }),
+      icon: L.divIcon({ className: '', iconSize: [14, 14], html: `<div style="width:14px;height:14px;border-radius:4px;background:${accent};border:2px solid ${mkEdge};box-shadow:0 0 10px ${accent}"></div>` }),
       zIndexOffset: 500,
     }).bindPopup(`<b>${esc(b.name)}</b><br>Helikopterbase (${code})`).bindTooltip(code, { permanent: true, direction: 'right', className: 'heli-label', offset: [8, 0] }).addTo(instLayer);
   }
 }
 
 function heliIcon(color, heading, est) {
+  const edge = cssVar('--mk-edge'), rotor = cssVar('--rotor');
   const body = est
     ? `<circle cx="16" cy="16" r="9" fill="none" stroke="${color}" stroke-width="2.5" stroke-dasharray="4 3"/><circle cx="16" cy="16" r="3" fill="${color}"/>`
-    : `<g transform="rotate(${heading || 0} 16 16)"><ellipse cx="16" cy="15" rx="5" ry="7" fill="${color}" stroke="#0a1322" stroke-width="1.5"/><rect x="15" y="20" width="2" height="9" rx="1" fill="${color}"/><rect x="12" y="27" width="8" height="2" rx="1" fill="${color}"/><line x1="4" y1="15" x2="28" y2="15" stroke="#e6edf7" stroke-width="1.5" opacity=".85"/><line x1="16" y1="3" x2="16" y2="27" stroke="#e6edf7" stroke-width="1.5" opacity=".5"/></g>`;
+    : `<g transform="rotate(${heading || 0} 16 16)"><ellipse cx="16" cy="15" rx="5" ry="7" fill="${color}" stroke="${edge}" stroke-width="1.5"/><rect x="15" y="20" width="2" height="9" rx="1" fill="${color}"/><rect x="12" y="27" width="8" height="2" rx="1" fill="${color}"/><line x1="4" y1="15" x2="28" y2="15" stroke="${rotor}" stroke-width="1.5" opacity=".85"/><line x1="16" y1="3" x2="16" y2="27" stroke="${rotor}" stroke-width="1.5" opacity=".5"/></g>`;
   return L.divIcon({ className: 'heli-icon', iconSize: [32, 32], iconAnchor: [16, 16], html: `<svg width="32" height="32" viewBox="0 0 32 32">${body}</svg>` });
 }
 
@@ -632,7 +730,7 @@ async function drawHelis() {
     for (const a of live) {
       const f = Object.values(flights).filter((x) => x.fl === a.cs && x.d === 'D').sort((x, y) => Date.parse(y.st) - Date.parse(x.st))[0];
       const route = f ? [f.b, ...f.r].map(placeName).join(' → ') : '';
-      L.marker([a.lat, a.lon], { icon: heliIcon(OP_COLOR[a.op], a.track, false), zIndexOffset: 1000 })
+      L.marker([a.lat, a.lon], { icon: heliIcon(opColor(a.op), a.track, false), zIndexOffset: 1000 })
         .bindTooltip(a.cs, { direction: 'right', className: 'heli-label', offset: [12, 0] })
         .bindPopup(`<b>${esc(a.cs)}</b> · ${esc(OPERATORS[a.op])}<br>${esc(a.type || '')} ${esc(a.reg || '')}<br>${route ? esc(route) + '<br>' : ''}<span class="muted">${a.alt ?? '–'} ft · ${Math.round(a.gs || 0)} kn · ADS-B</span>`)
         .addTo(heliLayer);
@@ -641,7 +739,7 @@ async function drawHelis() {
   } else {
     for (const e of est) {
       if (!e.pos) { count++; continue; }
-      const color = OP_COLOR[e.f.op];
+      const color = opColor(e.f.op);
       L.polyline(e.pts, { color, weight: 1.5, opacity: 0.35, dashArray: '4 6' }).addTo(routeLayer);
       L.marker(e.pos, { icon: heliIcon(color, 0, true), zIndexOffset: 1000 })
         .bindTooltip(e.f.fl, { direction: 'right', className: 'heli-label', offset: [12, 0] })
@@ -688,17 +786,18 @@ function renderBoard() {
     const changed = f.st0 && f.st0 !== f.st;
     return `<div class="row" ${i === firstFuture ? 'id="nowRow"' : ''} data-fl="${esc(f.fl)}">
       <div class="time">${changed ? `<s>${fmtTime(f.st0)}</s>` : ''}${fmtTime(f.st)}</div>
-      <div style="min-width:0"><div class="fl"><span class="op-dot" style="background:${OP_COLOR[f.op]}"></span>${esc(f.fl)}</div>
+      <div style="min-width:0"><div class="fl"><span class="op-dot" style="background:var(--op-${f.op})"></span>${esc(f.fl)}</div>
       <div class="route" title="${esc(route.map(placeName).join(' → '))}">${esc(route.map(placeName).join(' → '))}</div></div>
       <div>${badgeFor(f)}</div></div>`;
   }).join('');
   const nr = $('#nowRow'); if (nr) $('#board').scrollTop = nr.offsetTop - $('#board').offsetTop - 8;
 }
 
+
 // ======================================================================
-// Regularitet
+// Regularitet: utvalg og beregning
 // ======================================================================
-let period = 7, opFilter = '', baseFilter = '', fieldFilter = '';
+let period = 30, opFilter = '', baseFilter = '', fieldFilter = '';
 // Feltoperatør(er) for en flyvning: låst i arkivet (fo), ellers fra dagens kodeliste.
 const UNKNOWN_OP = 'Ukjent';
 const fieldOpsOf = (f) => {
@@ -716,24 +815,40 @@ function osloMidnight(ymd) {
   return utc - offset;
 }
 const addDays = (ymd, n) => new Date(Date.UTC(...ymd.split('-').map((x, i) => +x - (i === 1 ? 1 : 0))) + n * 864e5).toISOString().slice(0, 10);
+const dayList = (d0, d1) => { const out = []; for (let d = d0; d <= d1; d = addDays(d, 1)) out.push(d); return out; };
+const planDay = (f) => osloDate(f.st0 || f.st);
+const fmtDay = (ymd, opt = { day: 'numeric', month: 'short' }) => new Date(ymd + 'T12:00:00').toLocaleDateString('nb-NO', opt).replace(/\.$/, '');
+const shortDay = (ymd) => `${+ymd.slice(8)}.${+ymd.slice(5, 7)}.`;
+
+let FIRST_DAY = null;   // første døgn i arkivet (avganger)
 
 // Periodene følger kalenderdøgn i norsk tid: «7 d» = i dag og de 6 foregående
 // dagene, fra midnatt. (Et rullerende 7×24 t-vindu ville kuttet den første dagen.)
-function periodFlights(dir = 'D') {
-  const now = Date.now();
-  const today = osloDate(now);
-  let from = 0, to = now;
-  if (period === 1) { from = osloMidnight(addDays(today, -1)); to = osloMidnight(today); }
-  else if (period > 0) from = osloMidnight(addDays(today, -(period - 1)));
+function periodRange(p = period) {
+  const today = osloDate(Date.now());
+  if (p === 1) { const y = addDays(today, -1); return { d0: y, d1: y }; }
+  if (p > 0) return { d0: addDays(today, -(p - 1)), d1: today };
+  return { d0: FIRST_DAY || today, d1: today };
+}
+
+// skip: 'op' eller 'field' lar det filteret være ute (kortene og tabellen viser
+// alle operatører, med valgt operatør markert).
+function passes(f, dir, skip) {
+  if (f.d !== dir) return false;
+  if (skip !== 'op' && opFilter && f.op !== opFilter) return false;
+  if (baseFilter && f.b !== baseFilter) return false;
+  if (skip !== 'field' && fieldFilter && !fieldOpsOf(f).includes(fieldFilter)) return false;
+  return true;
+}
+function selectFlights(dir, d0, d1, skip = '') {
+  const from = osloMidnight(d0), to = Math.min(osloMidnight(addDays(d1, 1)), Date.now());
   return Object.values(flights).filter((f) => {
-    if (f.d !== dir) return false;
-    if (opFilter && f.op !== opFilter) return false;
-    if (baseFilter && f.b !== baseFilter) return false;
-    if (fieldFilter && !fieldOpsOf(f).includes(fieldFilter)) return false;
+    if (!passes(f, dir, skip)) return false;
     const t = Date.parse(f.st0 || f.st);
     return t >= from && t < to;
   });
 }
+const periodFlights = (dir = 'D', skip = '') => { const r = periodRange(); return selectFlights(dir, r.d0, r.d1, skip); };
 
 function stats(list) {
   const s = { n: 0, ontime: 0, late: 0, cancel: 0, unknown: 0, pending: 0, delays: [] };
@@ -751,26 +866,42 @@ function stats(list) {
   return s;
 }
 
-function renderKpis() {
-  const dep = periodFlights('D');
-  const s = stats(dep);
-  const a = stats(periodFlights('A'));
-  const days = new Set(dep.map((f) => osloDate(f.st))).size;
-  $('#kpis').innerHTML = `
-    <div class="kpi hero"><div class="lbl">Regularitet</div><div class="val">${pct(s.reg)}<small>%</small></div><div class="note">${s.done} av ${s.done + s.cancel} avganger gjennomført</div></div>
-    <div class="kpi"><div class="lbl">Punktlighet avgang</div><div class="val">${pct(s.punct)}<small>%</small></div><div class="note">innen ${PUNCT_MIN} min av plan</div></div>
-    <div class="kpi"><div class="lbl">Punktlighet ankomst</div><div class="val">${pct(a.punct)}<small>%</small></div><div class="note">${a.done} landinger med status</div></div>
-    <div class="kpi"><div class="lbl">Innstilte</div><div class="val">${s.cancel}</div><div class="note">${s.n ? pct(s.cancel / s.n) + ' % av planlagte' : '–'}</div></div>
-    <div class="kpi"><div class="lbl">Median forsinkelse</div><div class="val">${s.med == null ? '–' : Math.round(s.med)}<small>min</small></div><div class="note">90-persentil ${s.p90 == null ? '–' : Math.round(s.p90) + ' min'}</div></div>
-    <div class="kpi"><div class="lbl">Ukjent status</div><div class="val">${s.unknown}</div><div class="note">${s.n ? pct(s.unknown / s.n) + ' % · holdt utenfor' : '–'}</div></div>`;
-  const w = $('#dataWarn');
-  if (days < Math.min(period || 999, 3)) {
-    w.style.display = 'block';
-    w.textContent = `Arkivet dekker foreløpig bare ${days} dag${days === 1 ? '' : 'er'} for dette utvalget. Historikken vokser automatisk etter hvert som GitHub Action-en arkiverer Avinor-feeden.`;
-  } else w.style.display = 'none';
+// Tidsaksen for diagrammene: valgt periode, men minst 30 døgn så korte
+// perioder («I går», «7 d») vises i sammenheng – med valgt periode markert.
+function trendRange() {
+  const r = periodRange();
+  let d0 = r.d0;
+  const min = addDays(r.d1, -29);
+  if (d0 > min) d0 = min;
+  if (FIRST_DAY && d0 < FIRST_DAY) d0 = FIRST_DAY;
+  return { d0, d1: r.d1, days: dayList(d0, r.d1), sel: r };
 }
 
-// ---------- tooltip ----------
+// Antall per døgn (gjennomført, innstilt osv.) for en liste flyvninger.
+function countByDay(list) {
+  const m = new Map();
+  for (const f of list) {
+    const d = planDay(f);
+    let c = m.get(d);
+    if (!c) m.set(d, c = { ontime: 0, late: 0, cancel: 0, unknown: 0, pending: 0 });
+    c[outcome(f)]++;
+  }
+  return m;
+}
+// Regularitet for 7 døgn til og med «day», samlet (ikke snitt av snitt).
+function rolling(byDay, day, w = 7) {
+  let done = 0, cancel = 0;
+  for (let i = 0; i < w; i++) {
+    const c = byDay.get(addDays(day, -i));
+    if (c) { done += c.ontime + c.late; cancel += c.cancel; }
+  }
+  return done + cancel >= 5 ? done / (done + cancel) : null;
+}
+const dayReg = (c) => c && c.ontime + c.late + c.cancel ? (c.ontime + c.late) / (c.ontime + c.late + c.cancel) : null;
+
+// ======================================================================
+// Felles for diagrammene
+// ======================================================================
 const tip = $('#tip');
 function showTip(ev, html) {
   tip.innerHTML = html; tip.classList.add('show');
@@ -781,111 +912,335 @@ function showTip(ev, html) {
   tip.style.left = x + scrollX + 'px'; tip.style.top = y + scrollY + 'px';
 }
 const hideTip = () => tip.classList.remove('show');
+const isNarrow = () => innerWidth < 700;
 
-// ---------- daglig stablet søyle ----------
-function renderDaily() {
-  const el = $('#dailyChart');
-  const dep = periodFlights('D');
-  const byDay = new Map();
-  for (const f of dep) {
-    const d = osloDate(f.st0 || f.st);
-    if (!byDay.has(d)) byDay.set(d, []);
-    byDay.get(d).push(f);
-  }
-  const days = [...byDay.keys()].sort();
-  if (!days.length) { el.innerHTML = '<div class="empty">Ingen data i perioden</div>'; return; }
-  const rows = days.map((d) => ({ d, ...stats(byDay.get(d)) }));
-  const W = el.clientWidth - 32 || 600, H = 240, ml = 34, mb = 26, mt = 8;
-  const max = Math.max(...rows.map((r) => r.ontime + r.late + r.cancel + r.unknown), 1);
-  const nice = Math.ceil(max / 20) * 20;
-  const bw = (W - ml) / rows.length;
-  const barW = Math.max(Math.min(bw - 4, 34), 3);
-  const y = (v) => mt + (H - mt - mb) * (1 - v / nice);
-  const keys = ['ontime', 'late', 'cancel', 'unknown'];
-  let svg = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Avganger per dag fordelt på utfall">`;
-  for (let v = 0; v <= nice; v += nice / 4) svg += `<line class="grid-line" x1="${ml}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><g class="axis"><text x="${ml - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text></g>`;
-  const every = Math.ceil(rows.length / Math.max(1, Math.floor((W - ml) / 52)));
-  rows.forEach((r, i) => {
-    const x = ml + i * bw + (bw - barW) / 2;
-    let acc = 0;
-    const segs = keys.filter((k) => r[k] > 0);
-    segs.forEach((k, j) => {
-      const v = r[k];
-      const y1 = y(acc + v), y0 = y(acc);
-      const top = j === segs.length - 1;
-      const h = Math.max(y0 - y1 - (top ? 0 : 2), 1);
-      const rad = top ? Math.min(4, barW / 2, h) : 0;
-      svg += top
-        ? `<path d="M${x},${y0} V${y1 + rad} Q${x},${y1} ${x + rad},${y1} H${x + barW - rad} Q${x + barW},${y1} ${x + barW},${y1 + rad} V${y0} Z" fill="${STATUS_COLOR[k]}"/>`
-        : `<rect x="${x}" y="${y1 + 2}" width="${barW}" height="${h}" fill="${STATUS_COLOR[k]}"/>`;
-      acc += v;
-    });
-    svg += `<rect class="hit" data-i="${i}" x="${ml + i * bw}" y="${mt}" width="${bw}" height="${H - mt - mb}" fill="transparent"/>`;
-    if (i % every === 0) {
-      const dt = new Date(r.d + 'T12:00:00');
-      svg += `<g class="axis"><text x="${x + barW / 2}" y="${H - 8}" text-anchor="middle">${dt.toLocaleDateString('nb-NO', { day: 'numeric', month: 'short' }).replace('.', '')}</text></g>`;
-    }
+// x-akse delt av trend- og volumdiagrammet, så de står rett under hverandre.
+function xAxis(W, days, ml, mr) {
+  const n = days.length;
+  const step = (W - ml - mr) / Math.max(n, 1);
+  return { step, x: (i) => ml + step * (i + 0.5), n };
+}
+function dayTicks(days, ax, H) {
+  const every = Math.max(1, Math.ceil(days.length / Math.max(2, Math.floor((ax.step * days.length) / 64))));
+  let s = '';
+  days.forEach((d, i) => {
+    if ((days.length - 1 - i) % every) return;   // tell fra siste døgn, så det alltid har etikett
+    s += `<text class="ax" x="${ax.x(i)}" y="${H - 6}" text-anchor="middle">${shortDay(d)}</text>`;
   });
-  svg += '</svg>';
-  el.innerHTML = svg;
-  el.querySelectorAll('.hit').forEach((h) => {
-    h.addEventListener('mousemove', (ev) => {
-      const r = rows[+h.dataset.i];
-      const dt = new Date(r.d + 'T12:00:00').toLocaleDateString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long' });
-      showTip(ev, `<h4>${dt}</h4>
-        <div class="tr"><span><i style="background:${STATUS_COLOR.ontime}"></i>Punktlig</span><b>${r.ontime}</b></div>
-        <div class="tr"><span><i style="background:${STATUS_COLOR.late}"></i>Forsinket</span><b>${r.late}</b></div>
-        <div class="tr"><span><i style="background:${STATUS_COLOR.cancel}"></i>Innstilt</span><b>${r.cancel}</b></div>
-        <div class="tr"><span><i style="background:${STATUS_COLOR.unknown}"></i>Ukjent</span><b>${r.unknown}</b></div>
-        <div class="tr" style="margin-top:6px;border-top:1px solid var(--line);padding-top:6px"><span>Regularitet</span><b>${pct(r.reg)} %</b></div>
-        <div class="tr"><span>Punktlighet</span><b>${pct(r.punct)} %</b></div>`);
+  return s;
+}
+function niceMin(vals) {
+  const lo = Math.min(...vals.filter((v) => v != null), 1);
+  return Math.max(0, Math.min(0.5, Math.floor(lo * 10) / 10));
+}
+function linePath(vals, x, y) {
+  let d = '', pen = false;
+  vals.forEach((v, i) => {
+    if (v == null) { pen = false; return; }
+    d += `${pen ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`; pen = true;
+  });
+  return d;
+}
+// Endeetiketter som ikke kolliderer.
+function placeLabels(items, minGap = 15) {
+  items.sort((a, b) => a.y - b.y);
+  for (let i = 1; i < items.length; i++) if (items[i].y - items[i - 1].y < minGap) items[i].y = items[i - 1].y + minGap;
+  return items;
+}
+function sparkline(vals, color, W = 110, H = 28) {
+  const pts = vals.map((v, i) => [i, v]).filter(([, v]) => v != null);
+  if (pts.length < 2) return '<span class="muted">–</span>';
+  const lo = Math.min(niceMin(vals), 0.5);
+  const x = (i) => 2 + (W - 6) * i / (vals.length - 1);
+  const y = (v) => 3 + (H - 6) * (1 - (v - lo) / (1 - lo));
+  const [li, lv] = pts[pts.length - 1];
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${linePath(vals, x, y)}" fill="none" stroke="${color}" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(li)}" cy="${y(lv)}" r="2.75" fill="${color}"/></svg>`;
+}
+
+// ======================================================================
+// Nøkkeltall
+// ======================================================================
+function renderKpis(tr) {
+  const dep = periodFlights('D');
+  const s = stats(dep);
+  // Endring mot forrige like lange periode (ikke for «Alt»).
+  let delta = '';
+  if (period > 0) {
+    const r = periodRange();
+    const prev = stats(selectFlights('D', addDays(r.d0, -period), addDays(r.d0, -1)));
+    if (s.reg != null && prev.reg != null && prev.done + prev.cancel >= 20) {
+      const pp = (s.reg - prev.reg) * 100;
+      const cls = Math.abs(pp) < 0.05 ? 'flat' : pp > 0 ? 'up' : 'down';
+      delta = `<span class="delta ${cls}" title="Endring mot forrige ${period === 1 ? 'døgn' : period + ' døgn'} (${pct(prev.reg)} %)">${pp >= 0 ? '+' : '−'}${Math.abs(pp).toFixed(1).replace('.', ',')} pp</span>`;
+    }
+  }
+  const byDay = countByDay(selectFlights('D', addDays(tr.d0, -6), tr.d1));
+  const spark = sparkline(tr.days.map((d) => rolling(byDay, d)), cssVar('--series'), 150, 44);
+  $('#kpis').innerHTML = `
+    <div class="kpi hero">
+      <div><div class="lbl">Regularitet</div><div class="val">${pct(s.reg)}<small>%</small>${delta}</div>
+      <div class="note">${s.done} av ${s.done + s.cancel} avganger gjennomført${delta ? ' · mot forrige periode' : ''}</div></div>
+      ${spark}
+    </div>
+    <div class="kpi"><div class="lbl">Punktlighet</div><div class="val">${pct(s.punct)}<small>%</small></div><div class="note">avgang senest ${PUNCT_MIN} min etter plan</div></div>
+    <div class="kpi"><div class="lbl">Innstilte</div><div class="val">${s.cancel}</div><div class="note">${s.done + s.cancel ? pct(s.cancel / (s.done + s.cancel)) + ' % av planlagte' : '–'}</div></div>
+    <div class="kpi"><div class="lbl">Gjennomførte avganger</div><div class="val">${s.done}</div><div class="note">${s.unknown} med ukjent status holdt utenfor</div></div>`;
+  const days = new Set(dep.map(planDay)).size;
+  const w = $('#dataWarn');
+  if (days < Math.min(period || 999, 3)) {
+    w.style.display = 'block';
+    w.textContent = `Arkivet dekker foreløpig bare ${days} døgn for dette utvalget. Historikken vokser automatisk etter hvert som Avinor-feeden arkiveres.`;
+  } else w.style.display = 'none';
+  const r = { ...periodRange() };
+  if (FIRST_DAY && r.d0 < FIRST_DAY && r.d1 >= FIRST_DAY) r.d0 = FIRST_DAY;   // vis hvor dataene faktisk starter
+  $('#rangeNote').textContent = `Avganger fra base · ${r.d0 === r.d1 ? fmtDay(r.d0, { weekday: 'short', day: 'numeric', month: 'short' }) : fmtDay(r.d0) + ' – ' + fmtDay(r.d1)}`;
+}
+
+// ======================================================================
+// Regularitet over tid + avganger per dag
+// ======================================================================
+function renderTrend(tr) {
+  const el = $('#trendChart'), vel = $('#volChart');
+  const byDay = countByDay(selectFlights('D', addDays(tr.d0, -6), tr.d1));
+  const days = tr.days;
+  const roll = days.map((d) => rolling(byDay, d));
+  const daily = days.map((d) => dayReg(byDay.get(d)));
+  if (!roll.some((v) => v != null) && !daily.some((v) => v != null)) {
+    el.innerHTML = vel.innerHTML = '<div class="empty">Ingen data i perioden</div>';
+    $('#trendLegend').innerHTML = '';
+    return;
+  }
+  const narrow = isNarrow();
+  const W = el.clientWidth || 800, H = narrow ? 220 : 280, ml = 40, mr = narrow ? 52 : 70, mt = 10, mb = 24;
+  const ax = xAxis(W, days, ml, mr);
+  const lo = niceMin([...roll, ...daily]);
+  const y = (v) => mt + (H - mt - mb) * (1 - (v - lo) / (1 - lo));
+  const series = cssVar('--series');
+  let svg = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Regularitet per døgn og som 7-dagers glidende snitt">`;
+  // Valgt periode markeres når aksen viser mer enn perioden.
+  const si = days.indexOf(tr.sel.d0);
+  if (si > 0) svg += `<rect x="${ax.x(si) - ax.step / 2}" y="${mt}" width="${ax.x(days.length - 1) + ax.step / 2 - (ax.x(si) - ax.step / 2)}" height="${H - mt - mb}" fill="var(--band)" rx="6"/>`;
+  for (let v = lo; v <= 1.0001; v += lo <= 0.3 ? 0.2 : 0.1) {
+    svg += `<line class="grid-line" x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${ml - 8}" y="${y(v) + 4}" text-anchor="end">${Math.round(v * 100)} %</text>`;
+  }
+  svg += dayTicks(days, ax, H);
+  // Enkeltdøgn som svake prikker (for mange døgn: mindre prikker).
+  const r = days.length > 60 ? 2 : 3.5;
+  daily.forEach((v, i) => { if (v != null) svg += `<circle cx="${ax.x(i)}" cy="${y(v)}" r="${r}" fill="var(--dot)" opacity=".55"/>`; });
+  svg += `<path d="${linePath(roll, ax.x, y)}" fill="none" stroke="${series}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const li = roll.map((v, i) => v == null ? -1 : i).filter((i) => i >= 0).pop();
+  if (li != null) {
+    svg += `<circle cx="${ax.x(li)}" cy="${y(roll[li])}" r="4.5" fill="${series}" stroke="var(--panel)" stroke-width="2"/>`;
+    svg += `<text x="${ax.x(li) + 10}" y="${y(roll[li]) + 4}" font-size="12.5" font-weight="600" fill="var(--text)">${pct(roll[li])} %</text>`;
+  }
+  svg += `<line id="trendX" x1="0" x2="0" y1="${mt}" y2="${H - mb}" stroke="var(--line-strong)" stroke-width="1" visibility="hidden"/>`;
+  days.forEach((d, i) => { svg += `<rect class="hit" data-i="${i}" x="${ax.x(i) - ax.step / 2}" y="${mt}" width="${ax.step}" height="${H - mt - mb}" fill="transparent"/>`; });
+  el.innerHTML = svg + '</svg>';
+  $('#trendLegend').innerHTML = `<span><i class="ln" style="background:${series}"></i>7-dagers glidende snitt</span><span><i class="dt" style="background:var(--dot)"></i>Enkeltdøgn</span>${si > 0 ? '<span><i class="band"></i>Valgt periode</span>' : ''}`;
+
+  // Volum per dag, samme x-akse.
+  const VH = narrow ? 90 : 110, vmt = 6, vmb = 22;
+  const max = Math.max(...days.map((d) => { const c = byDay.get(d); return c ? c.ontime + c.late + c.cancel + c.unknown : 0; }), 1);
+  const vy = (v) => vmt + (VH - vmt - vmb) * (1 - v / max);
+  const barW = Math.max(Math.min(ax.step - 3, 30), 1.5);
+  let vs = `<svg viewBox="0 0 ${W} ${VH}" height="${VH}" role="img" aria-label="Avganger per døgn fordelt på utfall">`;
+  vs += `<line class="grid-line" x1="${ml}" x2="${W - mr}" y1="${vy(0)}" y2="${vy(0)}"/><text class="ax" x="${ml - 8}" y="${vy(max) + 8}" text-anchor="end">${max}</text>`;
+  const keys = [['ontime', 'var(--good)'], ['late', 'var(--warn)'], ['cancel', 'var(--crit)'], ['unknown', 'var(--unknown)']];
+  days.forEach((d, i) => {
+    const c = byDay.get(d); if (!c) return;
+    const x = ax.x(i) - barW / 2;
+    let acc = 0;
+    const segs = keys.filter(([k]) => c[k] > 0);
+    segs.forEach(([k, col], j) => {
+      const y1 = vy(acc + c[k]), y0 = vy(acc);
+      const top = j === segs.length - 1;
+      const h = Math.max(y0 - y1 - (top ? 0 : 1.5), 0.8);
+      const rad = top ? Math.min(3, barW / 2, h) : 0;
+      vs += top
+        ? `<path d="M${x},${y0} V${y1 + rad} Q${x},${y1} ${x + rad},${y1} H${x + barW - rad} Q${x + barW},${y1} ${x + barW},${y1 + rad} V${y0} Z" fill="${col}"/>`
+        : `<rect x="${x}" y="${y1 + 1.5}" width="${barW}" height="${h}" fill="${col}"/>`;
+      acc += c[k];
     });
-    h.addEventListener('mouseleave', hideTip);
+  });
+  vs += dayTicks(days, ax, VH);
+  days.forEach((d, i) => { vs += `<rect class="hit" data-i="${i}" x="${ax.x(i) - ax.step / 2}" y="${vmt}" width="${ax.step}" height="${VH - vmt - vmb}" fill="transparent"/>`; });
+  vel.innerHTML = vs + '</svg>';
+
+  const show = (ev, i) => {
+    const d = days[i], c = byDay.get(d) || { ontime: 0, late: 0, cancel: 0, unknown: 0 };
+    const xl = $('#trendX'); xl.setAttribute('x1', ax.x(i)); xl.setAttribute('x2', ax.x(i)); xl.setAttribute('visibility', 'visible');
+    showTip(ev, `<h4>${fmtDay(d, { weekday: 'long', day: 'numeric', month: 'long' })}</h4>
+      <div class="tr"><span><i style="background:${series}"></i>7-dagers snitt</span><b>${pct(roll[i])} %</b></div>
+      <div class="tr"><span><i style="background:var(--dot)"></i>Dette døgnet</span><b>${pct(daily[i])} %</b></div>
+      <div class="tr sep"><span><i style="background:var(--good)"></i>Punktlig</span><b>${c.ontime}</b></div>
+      <div class="tr"><span><i style="background:var(--warn)"></i>Forsinket</span><b>${c.late}</b></div>
+      <div class="tr"><span><i style="background:var(--crit)"></i>Innstilt</span><b>${c.cancel}</b></div>
+      <div class="tr"><span><i style="background:var(--unknown)"></i>Ukjent</span><b>${c.unknown}</b></div>`);
+  };
+  for (const root of [el, vel]) root.querySelectorAll('.hit').forEach((h) => {
+    h.addEventListener('mousemove', (ev) => show(ev, +h.dataset.i));
+    h.addEventListener('mouseleave', () => { hideTip(); $('#trendX')?.setAttribute('visibility', 'hidden'); });
   });
 }
 
-// ---------- forsinkelsesfordeling ----------
+// ======================================================================
+// Per helikopteroperatør
+// ======================================================================
+function renderOps(tr) {
+  const dep = periodFlights('D', 'op');
+  const cards = Object.entries(OPERATORS).map(([k, name]) => {
+    const s = stats(dep.filter((f) => f.op === k));
+    const cls = opFilter === k ? 'on' : opFilter ? 'dim' : '';
+    return `<button class="opcard ${cls}" data-op="${k}" style="--c:var(--op-${k})" aria-pressed="${opFilter === k}">
+      <div class="oph"><i></i>${esc(name)}</div>
+      <div class="opv">${pct(s.reg)}<small>%</small></div>
+      <div class="note">regularitet · ${s.done} av ${s.done + s.cancel} gjennomført</div>
+      <div class="oprow"><span>Punktlighet</span><b>${s.punct == null ? '–' : pct(s.punct) + ' %'}</b></div>
+      <div class="oprow"><span>Innstilte</span><b>${s.cancel}</b></div></button>`;
+  });
+  $('#opCards').innerHTML = cards.join('');
+  $('#opCards').querySelectorAll('.opcard').forEach((b) => b.addEventListener('click', () => {
+    opFilter = opFilter === b.dataset.op ? '' : b.dataset.op;
+    $('#opSel').value = opFilter; renderStats();
+  }));
+
+  const el = $('#opChart');
+  const all = selectFlights('D', addDays(tr.d0, -6), tr.d1, 'op');
+  const days = tr.days;
+  const lines = Object.keys(OPERATORS).map((k) => {
+    const byDay = countByDay(all.filter((f) => f.op === k));
+    return { k, color: opColor(k), vals: days.map((d) => rolling(byDay, d)) };
+  }).filter((l) => l.vals.some((v) => v != null));
+  if (!lines.length) { el.innerHTML = '<div class="empty">Ingen data i perioden</div>'; return; }
+  const narrow = isNarrow();
+  const W = el.clientWidth || 700, H = narrow ? 220 : 270, ml = 40, mr = narrow ? 104 : 126, mt = 10, mb = 24;
+  const ax = xAxis(W, days, ml, mr);
+  const lo = niceMin(lines.flatMap((l) => l.vals));
+  const y = (v) => mt + (H - mt - mb) * (1 - (v - lo) / (1 - lo));
+  let svg = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Regularitet per helikopteroperatør, 7-dagers glidende snitt">`;
+  for (let v = lo; v <= 1.0001; v += lo <= 0.3 ? 0.2 : 0.1) svg += `<line class="grid-line" x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${ml - 8}" y="${y(v) + 4}" text-anchor="end">${Math.round(v * 100)} %</text>`;
+  svg += dayTicks(days, ax, H);
+  const labels = [];
+  for (const l of lines) {
+    const faded = opFilter && opFilter !== l.k;
+    svg += `<path d="${linePath(l.vals, ax.x, y)}" fill="none" stroke="${l.color}" stroke-width="${opFilter === l.k ? 2.75 : 2}" stroke-linejoin="round" stroke-linecap="round" opacity="${faded ? 0.3 : 1}"/>`;
+    const li = l.vals.map((v, i) => v == null ? -1 : i).filter((i) => i >= 0).pop();
+    svg += `<circle cx="${ax.x(li)}" cy="${y(l.vals[li])}" r="4" fill="${l.color}" stroke="var(--panel)" stroke-width="2" opacity="${faded ? 0.3 : 1}"/>`;
+    labels.push({ y: y(l.vals[li]) + 4, x: ax.x(li) + 10, v: l.vals[li], name: narrow && l.k === 'LTR' ? 'Lufttr.' : OPERATORS[l.k].split(' ')[0], faded });
+  }
+  for (const L of placeLabels(labels)) svg += `<text x="${L.x}" y="${L.y}" font-size="12" fill="var(--text-2)" opacity="${L.faded ? 0.45 : 1}"><tspan font-weight="600" fill="var(--text)">${pct(L.v)} %</tspan> ${esc(L.name)}</text>`;
+  svg += `<line id="opX" x1="0" x2="0" y1="${mt}" y2="${H - mb}" stroke="var(--line-strong)" visibility="hidden"/>`;
+  days.forEach((d, i) => { svg += `<rect class="hit" data-i="${i}" x="${ax.x(i) - ax.step / 2}" y="${mt}" width="${ax.step}" height="${H - mt - mb}" fill="transparent"/>`; });
+  el.innerHTML = svg + '</svg>';
+  el.querySelectorAll('.hit').forEach((h) => {
+    h.addEventListener('mousemove', (ev) => {
+      const i = +h.dataset.i, xl = $('#opX');
+      xl.setAttribute('x1', ax.x(i)); xl.setAttribute('x2', ax.x(i)); xl.setAttribute('visibility', 'visible');
+      showTip(ev, `<h4>7 døgn til ${fmtDay(days[i], { day: 'numeric', month: 'long' })}</h4>` +
+        lines.map((l) => `<div class="tr"><span><i style="background:${l.color}"></i>${esc(OPERATORS[l.k])}</span><b>${pct(l.vals[i])} %</b></div>`).join(''));
+    });
+    h.addEventListener('mouseleave', () => { hideTip(); $('#opX')?.setAttribute('visibility', 'hidden'); });
+  });
+}
+
+// ======================================================================
+// Tabeller
+// ======================================================================
+const sortState = {};
+function meter(v, col) {
+  if (v == null) return '<span class="muted">–</span>';
+  return `<span class="meter"><span class="bar hide-m"><span style="width:${(v * 100).toFixed(1)}%;background:${col}"></span></span><b>${pct(v)} %</b></span>`;
+}
+// opts: { trend: Map(k → vals), sel: valgt nøkkel, onClick(k) }
+function renderTable(id, groups, labelFn, opts = {}) {
+  const st = sortState[id] || (sortState[id] = { key: 'n', dir: -1 });
+  const rows = [...groups].map(([k, l]) => ({ k, label: labelFn(k), ...stats(l) })).filter((r) => r.n > 0);
+  const val = (r, key) => key === 'label' ? r.label : (r[key] ?? -1);
+  rows.sort((a, b) => { const x = val(a, st.key), y = val(b, st.key); return (typeof x === 'string' ? x.localeCompare(y, 'nb') : x - y) * st.dir; });
+  const cols = [['label', 'Navn'], ['n', 'Planlagt'], ['cancel', 'Innstilt'], ['reg', 'Regularitet'], ['punct', 'Punktlighet', 'hide-m'], ['med', 'Median', 'hide-m']];
+  if (opts.trend) cols.push(['trend', 'Utvikling', 'hide-m nosort']);
+  if (opts.firstLabel) cols[0][1] = opts.firstLabel;
+  if (!rows.length) { $('#' + id).innerHTML = '<div class="empty">Ingen data</div>'; return; }
+  const series = cssVar('--series'), series2 = cssVar('--series-2');
+  $('#' + id).innerHTML = `<table><thead><tr>${cols.map(([k, l, c = '']) => `<th data-k="${k}" class="${c} ${st.key === k ? 'sorted' : ''}">${l}${st.key === k ? (st.dir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('')}</tr></thead><tbody>${
+    rows.map((r) => `<tr class="${opts.onClick ? 'click' : ''} ${opts.sel === r.k ? 'on' : ''}" data-k="${esc(r.k)}">
+      <td class="nm">${r.label}</td><td>${r.n}</td><td>${r.cancel || '<span class="muted">0</span>'}</td>
+      <td>${meter(r.reg, series)}</td><td class="hide-m">${meter(r.punct, series2)}</td>
+      <td class="hide-m">${r.med == null ? '–' : Math.round(r.med) + ' min'}</td>
+      ${opts.trend ? `<td class="hide-m">${sparkline(opts.trend.get(r.k) || [], series)}</td>` : ''}</tr>`).join('')
+  }</tbody></table>`;
+  $('#' + id).querySelectorAll('th:not(.nosort)').forEach((th) => th.addEventListener('click', () => {
+    const k = th.dataset.k;
+    if (st.key === k) st.dir *= -1; else { st.key = k; st.dir = k === 'label' ? 1 : -1; }
+    renderTable(id, groups, labelFn, opts);
+  }));
+  if (opts.onClick) $('#' + id).querySelectorAll('tbody tr').forEach((tr) => tr.addEventListener('click', () => opts.onClick(tr.dataset.k)));
+}
+
+const groupBy = (list, fn) => { const m = new Map(); for (const f of list) for (const k of [].concat(fn(f))) { if (!m.has(k)) m.set(k, []); m.get(k).push(f); } return m; };
+
+function renderFields(tr) {
+  const groups = groupBy(periodFlights('D', 'field'), fieldOpsOf);
+  const hist = groupBy(selectFlights('D', addDays(tr.d0, -6), tr.d1, 'field'), fieldOpsOf);
+  const trend = new Map();
+  for (const k of groups.keys()) { const byDay = countByDay(hist.get(k) || []); trend.set(k, tr.days.map((d) => rolling(byDay, d))); }
+  renderTable('tblField', groups, (k) => k === UNKNOWN_OP ? '<span class="muted">Ukjent (flotell/fartøy)</span>' : esc(k), {
+    trend, sel: fieldFilter, firstLabel: 'Feltoperatør',
+    onClick: (k) => { if (k === UNKNOWN_OP) return; fieldFilter = fieldFilter === k ? '' : k; $('#fieldSel').value = fieldFilter; renderStats(); },
+  });
+}
+
+// ======================================================================
+// Flere detaljer (faner)
+// ======================================================================
+let detailTab = 'delay';
+
 function renderDelay() {
+  const dep = periodFlights('D');
+  const s = stats(dep);
+  const a = stats(periodFlights('A'));
+  $('#delayMinis').innerHTML = `
+    <div class="mini"><div class="lbl">Median forsinkelse</div><div class="v">${s.med == null ? '–' : Math.round(s.med)}<small>min</small></div><div class="note">gjennomførte avganger</div></div>
+    <div class="mini"><div class="lbl">90-persentil</div><div class="v">${s.p90 == null ? '–' : Math.round(s.p90)}<small>min</small></div><div class="note">9 av 10 gikk innen dette</div></div>
+    <div class="mini"><div class="lbl">Punktlighet ankomst</div><div class="v">${pct(a.punct)}<small>%</small></div><div class="note">${a.done} landinger med status</div></div>
+    <div class="mini"><div class="lbl">Ukjent status</div><div class="v">${s.unknown}</div><div class="note">${s.n ? pct(s.unknown / s.n) + ' % · holdt utenfor' : '–'}</div></div>`;
   const el = $('#delayChart');
-  const s = stats(periodFlights('D'));
-  const bins = [[-Infinity, 0, 'I rute'], [0, 15, '1–15'], [15, 30, '16–30'], [30, 60, '31–60'], [60, 120, '1–2 t'], [120, Infinity, '> 2 t']];
-  const counts = bins.map(([a, b]) => s.delays.filter((d) => d > a && d <= b).length);
-  const tot = counts.reduce((a, b) => a + b, 0);
+  const bins = [[-Infinity, 0, 'I rute'], [0, 15, '1–15 min'], [15, 30, '16–30 min'], [30, 60, '31–60 min'], [60, 120, '1–2 t'], [120, Infinity, '> 2 t']];
+  const counts = bins.map(([lo, hi]) => s.delays.filter((d) => d > lo && d <= hi).length);
+  const tot = counts.reduce((x, y) => x + y, 0);
   if (!tot) { el.innerHTML = '<div class="empty">Ingen gjennomførte avganger i perioden</div>'; return; }
-  const W = el.clientWidth - 32 || 360, rowH = 34, H = bins.length * rowH, ml = 56, mr = 70;
+  const W = el.clientWidth || 600, rowH = 32, H = bins.length * rowH, ml = 76, mr = 92;
   const max = Math.max(...counts);
   let svg = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Fordeling av forsinkelse ved avgang">`;
-  bins.forEach(([, b, lbl], i) => {
-    const w = (W - ml - mr) * counts[i] / max;
-    const yy = i * rowH + 8;
-    const col = b <= 15 ? STATUS_COLOR.ontime : STATUS_COLOR.late;
-    svg += `<g class="axis"><text x="${ml - 8}" y="${yy + 13}" text-anchor="end">${lbl}</text></g>`;
-    svg += `<path d="M${ml},${yy} H${ml + Math.max(w - 4, 0)} Q${ml + w},${yy} ${ml + w},${yy + 4} V${yy + 14} Q${ml + w},${yy + 18} ${ml + Math.max(w - 4, 0)},${yy + 18} H${ml} Z" fill="${col}" opacity="${w ? 1 : 0}"/>`;
-    svg += `<text x="${ml + w + 8}" y="${yy + 13}" fill="var(--text-2)" font-size="12">${counts[i]} <tspan fill="var(--text-3)">· ${Math.round(counts[i] / tot * 100)} %</tspan></text>`;
+  bins.forEach(([, hi, lbl], i) => {
+    const w = (W - ml - mr) * counts[i] / max, yy = i * rowH + 7;
+    const col = hi <= 15 ? 'var(--good)' : 'var(--warn)';
+    svg += `<text class="ax" x="${ml - 10}" y="${yy + 13}" text-anchor="end">${lbl}</text>`;
+    if (w > 0) svg += `<path d="M${ml},${yy} H${ml + Math.max(w - 4, 0)} Q${ml + w},${yy} ${ml + w},${yy + 4} V${yy + 14} Q${ml + w},${yy + 18} ${ml + Math.max(w - 4, 0)},${yy + 18} H${ml} Z" fill="${col}"/>`;
+    svg += `<text x="${ml + w + 8}" y="${yy + 13}" fill="var(--text)" font-size="12" font-weight="600">${counts[i]} <tspan fill="var(--text-3)" font-weight="400">· ${Math.round(counts[i] / tot * 100)} %</tspan></text>`;
   });
   el.innerHTML = svg + '</svg>';
 }
 
-// ---------- per time ----------
 function renderHours() {
   const el = $('#hourChart');
-  const dep = periodFlights('D');
   const hours = Array.from({ length: 24 }, () => []);
-  for (const f of dep) hours[osloHour(f.st0 || f.st)].push(f);
+  for (const f of periodFlights('D')) hours[osloHour(f.st0 || f.st)].push(f);
   const rows = hours.map((l, h) => ({ h, ...stats(l) })).filter((r) => r.n > 0);
   if (!rows.length) { el.innerHTML = '<div class="empty">Ingen data i perioden</div>'; return; }
-  const W = el.clientWidth - 32 || 360, H = 220, ml = 34, mb = 24, mt = 8;
+  const W = el.clientWidth || 600, H = 230, ml = 40, mb = 24, mt = 8;
   const hs = rows.map((r) => r.h), h0 = Math.min(...hs), h1 = Math.max(...hs);
   const n = h1 - h0 + 1, bw = (W - ml) / n, gw = Math.max(Math.min(bw / 2 - 2, 14), 2);
   const y = (v) => mt + (H - mt - mb) * (1 - v);
+  const c1 = cssVar('--series'), c2 = cssVar('--series-2');
   let svg = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Regularitet og punktlighet per time">`;
-  for (const v of [0, .25, .5, .75, 1]) svg += `<line class="grid-line" x1="${ml}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><g class="axis"><text x="${ml - 6}" y="${y(v) + 4}" text-anchor="end">${v * 100}</text></g>`;
+  for (const v of [0, .25, .5, .75, 1]) svg += `<line class="grid-line" x1="${ml}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${ml - 8}" y="${y(v) + 4}" text-anchor="end">${v * 100} %</text>`;
   const bar = (x, v, col) => { if (v == null) return ''; const t = y(v), b = y(0), r = Math.min(3, (b - t) / 2); return `<path d="M${x},${b} V${t + r} Q${x},${t} ${x + r},${t} H${x + gw - r} Q${x + gw},${t} ${x + gw},${t + r} V${b} Z" fill="${col}"/>`; };
   rows.forEach((r) => {
     const cx = ml + (r.h - h0) * bw + bw / 2;
-    svg += bar(cx - gw - 1, r.reg, '#338ced') + bar(cx + 1, r.punct, '#9dc8f7');
+    svg += bar(cx - gw - 1, r.reg, c1) + bar(cx + 1, r.punct, c2);
     svg += `<rect class="hit" data-h="${r.h}" x="${cx - bw / 2}" y="${mt}" width="${bw}" height="${H - mt - mb}" fill="transparent"/>`;
-    if (n <= 12 || r.h % 2 === 0) svg += `<g class="axis"><text x="${cx}" y="${H - 6}" text-anchor="middle">${String(r.h).padStart(2, '0')}</text></g>`;
+    if (n <= 12 || r.h % 2 === 0) svg += `<text class="ax" x="${cx}" y="${H - 6}" text-anchor="middle">${String(r.h).padStart(2, '0')}</text>`;
   });
   el.innerHTML = svg + '</svg>';
   el.querySelectorAll('.hit').forEach((hEl) => {
@@ -893,54 +1248,45 @@ function renderHours() {
       const r = rows.find((x) => x.h === +hEl.dataset.h);
       showTip(ev, `<h4>Kl. ${String(r.h).padStart(2, '0')}–${String(r.h + 1).padStart(2, '0')}</h4>
         <div class="tr"><span>Planlagte</span><b>${r.n}</b></div>
-        <div class="tr"><span><i style="background:#338ced"></i>Regularitet</span><b>${pct(r.reg)} %</b></div>
-        <div class="tr"><span><i style="background:#9dc8f7"></i>Punktlighet</span><b>${pct(r.punct)} %</b></div>
+        <div class="tr"><span><i style="background:${c1}"></i>Regularitet</span><b>${pct(r.reg)} %</b></div>
+        <div class="tr"><span><i style="background:${c2}"></i>Punktlighet</span><b>${pct(r.punct)} %</b></div>
         <div class="tr"><span>Innstilt</span><b>${r.cancel}</b></div>`);
     });
     hEl.addEventListener('mouseleave', hideTip);
   });
 }
 
-// ---------- tabeller ----------
-const sortState = {};
-function meter(v, col) {
-  if (v == null) return '<span class="muted">–</span>';
-  return `<span class="meter">${pct(v)} %<span class="bar"><span style="width:${(v * 100).toFixed(1)}%;background:${col}"></span></span></span>`;
-}
-function renderTable(id, groups, labelFn) {
-  const st = sortState[id] || (sortState[id] = { key: 'n', dir: -1 });
-  const rows = [...groups].map(([k, l]) => ({ k, label: labelFn(k), ...stats(l) })).filter((r) => r.n > 0);
-  const val = (r, key) => key === 'label' ? r.label : (r[key] ?? -1);
-  rows.sort((a, b) => { const x = val(a, st.key), y = val(b, st.key); return (typeof x === 'string' ? x.localeCompare(y, 'nb') : x - y) * st.dir; });
-  const cols = [['label', 'Navn'], ['n', 'Planlagt'], ['cancel', 'Innstilt'], ['reg', 'Regularitet'], ['punct', 'Punktlighet'], ['med', 'Median']];
-  if (!rows.length) { $('#' + id).innerHTML = '<div class="empty">Ingen data</div>'; return; }
-  $('#' + id).innerHTML = `<table><thead><tr>${cols.map(([k, l]) => `<th data-k="${k}" class="${st.key === k ? 'sorted' : ''}">${l}${st.key === k ? (st.dir < 0 ? ' ↓' : ' ↑') : ''}</th>`).join('')}</tr></thead><tbody>${
-    rows.map((r) => `<tr><td>${r.label}</td><td>${r.n}</td><td>${r.cancel || '<span class="muted">0</span>'}</td><td>${meter(r.reg, '#338ced')}</td><td>${meter(r.punct, '#9dc8f7')}</td><td>${r.med == null ? '–' : Math.round(r.med) + ' min'}</td></tr>`).join('')
-  }</tbody></table>`;
-  $('#' + id).querySelectorAll('th').forEach((th) => th.addEventListener('click', () => {
-    const k = th.dataset.k;
-    if (st.key === k) st.dir *= -1; else { st.key = k; st.dir = k === 'label' ? 1 : -1; }
-    renderTable(id, groups, labelFn);
-  }));
+function instGroupsOf(list) { return groupBy(list, (f) => [...new Set(f.r.filter((c) => CODES[c] || /^\d/.test(c)))]); }
+
+function renderDetails() {
+  if (detailTab === 'delay') renderDelay();
+  else if (detailTab === 'hour') renderHours();
+  else if (detailTab === 'base') renderTable('tblBase', groupBy(periodFlights('D'), (f) => f.b), (k) => esc(BASEINFO[k]?.name || k), { firstLabel: 'Base' });
+  else if (detailTab === 'inst') renderTable('tblInst', instGroupsOf(periodFlights('D')), (k) => instOf(k)
+    ? esc(instOf(k).name) + ` <span class="muted" style="font-weight:400">· ${esc([CODES[k].op, CODES[k].type].filter(Boolean).join(' · ') || 'ukjent operatør')}</span>`
+    : `<span class="muted">Ukjent (${esc(k)})</span>`, { firstLabel: 'Installasjon' });
 }
 
-function renderTables() {
-  const dep = periodFlights('D');
-  const group = (fn) => { const m = new Map(); for (const f of dep) for (const k of [].concat(fn(f))) { if (!m.has(k)) m.set(k, []); m.get(k).push(f); } return m; };
-  renderTable('tblOp', group((f) => f.op), (k) => `<span class="op-dot" style="display:inline-block;margin-right:8px;background:${OP_COLOR[k]}"></span>${esc(OPERATORS[k])}`);
-  renderTable('tblBase', group((f) => f.b), (k) => esc(BASEINFO[k]?.name || k));
-  renderTable('tblField', group(fieldOpsOf), (k) => k === UNKNOWN_OP ? '<span class="muted">Ukjent (flotell/fartøy)</span>' : esc(k));
-  const instGroups = group((f) => [...new Set(f.r.filter((c) => CODES[c] || /^\d/.test(c)))]);
-  renderTable('tblInst', instGroups, (k) => instOf(k)
-    ? esc(instOf(k).name) + ` <span class="muted">· ${esc([CODES[k].op, CODES[k].type].filter(Boolean).join(' · ') || 'ukjent operatør')}</span>`
-    : `<span class="muted">Ukjent (${esc(k)})</span>`);
-  // trafikk per installasjon til kartet
+function renderStats() {
+  const tr = trendRange();
+  renderKpis(tr); renderTrend(tr); renderOps(tr); renderFields(tr); renderDetails();
+  // Trafikk per installasjon til kartet.
   const traffic = {};
-  for (const [k, l] of instGroups) traffic[k] = (traffic[k] || 0) + l.length;
+  for (const [k, l] of instGroupsOf(periodFlights('D'))) traffic[k] = l.length;
   drawPlaces(traffic);
+  for (const [id, v] of [['#opSel', opFilter], ['#fieldSel', fieldFilter], ['#baseSel', baseFilter]]) $(id).classList.toggle('set', !!v);
+  $('#resetBtn').classList.toggle('show', !!(opFilter || fieldFilter || baseFilter));
 }
 
-function renderStats() { renderKpis(); renderDaily(); renderDelay(); renderHours(); renderTables(); }
+// ======================================================================
+// Tema
+// ======================================================================
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('heli.theme', t); } catch (e) { /* privat modus */ }
+  document.querySelector('meta[name="theme-color"]').content = cssVar('--bg');
+  setTiles(); renderStats(); drawHelis();
+}
 
 // ======================================================================
 // Oppstart
@@ -953,6 +1299,7 @@ async function refreshLive() {
 }
 
 async function boot() {
+  document.querySelector('meta[name="theme-color"]').content = cssVar('--bg');
   initMap();
   await pickDataDir();
   try {
@@ -963,6 +1310,9 @@ async function boot() {
   await loadArchive();
   await loadLive();
   stamp();
+  const depDays = Object.values(flights).filter((f) => f.d === 'D').map(planDay).sort();
+  // Arkivets første døgn er ufullstendig (startet midt på dagen) og hoppes over.
+  FIRST_DAY = depDays.length ? (depDays[depDays.length - 1] > depDays[0] ? addDays(depDays[0], 1) : depDays[0]) : null;
   // Feltoperatører sortert etter antall flyvninger.
   const fc = {};
   for (const f of Object.values(flights)) if (f.d === 'D') for (const o of fieldOpsOf(f)) fc[o] = (fc[o] || 0) + 1;
@@ -978,14 +1328,26 @@ async function boot() {
     document.querySelectorAll('#periodSeg button').forEach((x) => x.classList.toggle('active', x === b));
     period = +b.dataset.p; renderStats();
   }));
+  document.querySelectorAll('#dtabs button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('#dtabs button').forEach((x) => x.classList.toggle('active', x === b));
+    document.querySelectorAll('.dpane').forEach((p) => p.classList.toggle('active', p.id === 'pane-' + b.dataset.pane));
+    detailTab = b.dataset.pane; renderDetails();
+  }));
   $('#opSel').addEventListener('change', (e) => { opFilter = e.target.value; renderStats(); });
   $('#baseSel').addEventListener('change', (e) => { baseFilter = e.target.value; renderStats(); });
   $('#fieldSel').addEventListener('change', (e) => { fieldFilter = e.target.value; renderStats(); });
+  $('#resetBtn').addEventListener('click', () => {
+    opFilter = fieldFilter = baseFilter = '';
+    $('#opSel').value = $('#fieldSel').value = $('#baseSel').value = '';
+    renderStats();
+  });
+  $('#themeBtn').addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'));
   $('#board').addEventListener('click', (e) => {
     const row = e.target.closest('.row'); if (!row) return;
     heliLayer.eachLayer((m) => { if (m.getTooltip()?.getContent() === row.dataset.fl) { map.panTo(m.getLatLng()); m.openPopup(); } });
   });
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(renderStats, 200); });
+  let rt, lastW = innerWidth;
+  addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(renderStats, 200); });
 
   setInterval(refreshLive, 3 * 60e3);             // Avinor anbefaler maks hvert 3. min
   setInterval(drawHelis, ADSB_PROXY ? 15e3 : 30e3); // flytt helikoptre jevnlig
