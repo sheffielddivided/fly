@@ -403,6 +403,11 @@ if (/\.github\.io$/.test(location.hostname)) location.replace('https://hokus.kba
       <div class="ph"><h3>Regularitet etter vær</h3><span>Verste av vind og bølger avgjør · stiplet = snitt</span></div>
       <div class="chart" id="wxClass"></div>
     </div>
+    <div class="panel pad" style="margin-bottom:14px">
+      <div class="ph"><h3>Værfølsomhet per helikopteroperatør</h3><span>Brattere linje = mer værfølsom · tall = endring fra rolig vær til storm</span></div>
+      <div class="chart" id="wxOps"></div>
+      <div class="legend"><span><i class="dt" style="background:var(--text-3);opacity:.35"></i>Under 10 avganger</span><span class="muted">Operatørene flyr ulike ruter – sammenlign innenfor samme base under «Flere detaljer»</span></div>
+    </div>
     <div class="panel pad">
       <div class="ph"><h3>Regularitet per døgn, farget etter været</h3><span>Typisk vær for døgnets avganger</span></div>
       <div class="chart" id="wxDays"></div>
@@ -448,6 +453,7 @@ if (/\.github\.io$/.test(location.hostname)) location.replace('https://hokus.kba
         <button data-pane="hour">Per time på døgnet</button>
         <button data-pane="inst">Per installasjon</button>
         <button data-pane="wx">Vind og bølger</button>
+        <button data-pane="wxbase">Vær per base</button>
       </div>
       <div class="dpane active" id="pane-delay">
         <div class="minis" id="delayMinis"></div>
@@ -461,6 +467,10 @@ if (/\.github\.io$/.test(location.hostname)) location.replace('https://hokus.kba
         <div class="legend"><span><i style="background:var(--series)"></i>Regularitet</span><span><i style="background:var(--series-2)"></i>Punktlighet</span></div>
       </div>
       <div class="dpane flush" id="pane-inst"><div class="tbl-wrap scroll-tbl" id="tblInst"></div></div>
+      <div class="dpane" id="pane-wxbase">
+        <div class="ph"><h3>Regularitet etter vær for operatørene på samme base</h3><span>Samme base = samme vær · skiller operatør fra rute</span></div>
+        <div class="wx2" id="wxBases"></div>
+      </div>
       <div class="dpane" id="pane-wx">
         <div class="wx2">
           <div><div class="ph"><h3>Innstilt etter bølgehøyde</h3><span>Signifikant bølgehøyde</span></div><div class="chart" id="wxWave"></div></div>
@@ -942,8 +952,8 @@ function showTip(ev, html) {
   tip.innerHTML = html; tip.classList.add('show');
   const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
   let x = ev.clientX + pad, y = ev.clientY + pad;
-  if (x + w > innerWidth - 8) x = ev.clientX - w - pad;
-  if (y + h > innerHeight - 8) y = ev.clientY - h - pad;
+  if (x + w > innerWidth - 8) x = Math.max(8, ev.clientX - w - pad);
+  if (y + h > innerHeight - 8) y = Math.max(8, ev.clientY - h - pad);
   tip.style.left = x + scrollX + 'px'; tip.style.top = y + scrollY + 'px';
 }
 const hideTip = () => tip.classList.remove('show');
@@ -1297,6 +1307,7 @@ function renderDetails() {
   if (detailTab === 'delay') renderDelay();
   else if (detailTab === 'hour') renderHours();
   else if (detailTab === 'wx') renderWxDetail();
+  else if (detailTab === 'wxbase') renderWxBases();
   else if (detailTab === 'base') renderTable('tblBase', groupBy(periodFlights('D'), (f) => f.b), (k) => esc(BASEINFO[k]?.name || k), { firstLabel: 'Base' });
   else if (detailTab === 'inst') renderTable('tblInst', instGroupsOf(periodFlights('D')), (k) => instOf(k)
     ? esc(instOf(k).name) + ` <span class="muted" style="font-weight:400">· ${esc([CODES[k].op, CODES[k].type].filter(Boolean).join(' · ') || 'ukjent operatør')}</span>`
@@ -1550,8 +1561,73 @@ function renderWeather(tr) {
     <div class="mini"><div class="lbl">Regularitet i hardt vær og storm</div><div class="v bad">${big(hard)}</div><div class="note">${hard.n} avganger</div></div>
     <div class="mini"><div class="lbl">Hardt vær og storm sto for</div><div class="v">${tc ? Math.round(hard.c / tc * 100) : '–'}<small>% av innstillingene</small></div><div class="note">${tot ? `men ${Math.round(hard.n / tot * 100)} % av avgangene` : 'ingen avganger med værmålinger'}</div></div>`;
   wxClassChart($('#wxClass'), cls, regOf(tot, tc));
+  wxOpsChart($('#wxOps'), wxRows(periodFlights('D', 'op')), { sel: opFilter });
   wxDayChart(tr);
   $('#wxNote').innerHTML = `Grunnlag: ${tot} avganger med værmålinger i valgt periode. Sammenhengen viser ikke årsaken til hver innstilling. Værdata: MET Norge (CC BY 4.0).`;
+}
+
+// Regularitet per værklasse, én linje per helikopteroperatør.
+function wxOpsTable(rows) {
+  const t = {};
+  for (const [f, , o, k] of rows) {
+    const e = (t[f.op] ||= WX_CLASSES.map(() => ({ n: 0, c: 0 })))[k];
+    e.n++; if (o === 'cancel') e.c++;
+  }
+  return t;
+}
+function wxOpsChart(el, rows, opt = {}) {
+  const t = wxOpsTable(rows);
+  const ops = Object.keys(OPERATORS).filter((op) => t[op] && t[op].filter((e) => e.n >= WX_MIN_N).length >= 3);
+  if (!ops.length) { el.innerHTML = '<div class="empty">For få avganger med værmålinger</div>'; return; }
+  const narrow = isNarrow() || opt.small;
+  const W = el.clientWidth || 800, H = opt.H || (narrow ? 220 : 260), ml = 40, mr = narrow ? 92 : 130, mt = opt.title ? 34 : 12, mb = 26;
+  const x = (i) => ml + 12 + (W - ml - mr - 24) * i / 3;
+  const all = ops.flatMap((op) => t[op].filter((e) => e.n).map((e) => regOf(e.n, e.c)));
+  const lo = Math.min(niceMin(all), 0.6);
+  const y = (v) => mt + (H - mt - mb) * (1 - (v - lo) / (1 - lo));
+  let svg = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Regularitet etter værklasse per helikopteroperatør">`;
+  if (opt.title) svg += `<text x="0" y="14" font-size="13" font-weight="600" fill="var(--text)">${esc(opt.title)}</text>`;
+  for (let v = lo; v <= 1.0001; v += lo <= 0.3 ? 0.2 : 0.1) svg += `<line class="grid-line" x1="${ml}" x2="${W - mr + 8}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${ml - 8}" y="${y(v) + 4}" text-anchor="end">${Math.round(v * 100)} %</text>`;
+  WX_CLASSES.forEach((c, i) => { svg += `<text class="ax" x="${x(i)}" y="${H - 8}" text-anchor="middle">${c.name}</text>`; });
+  const ends = [];
+  for (const op of ops) {
+    const col = opColor(op), dim = opt.sel && opt.sel !== op ? 0.3 : 1;
+    const pts = t[op].map((e, i) => e.n ? { i, n: e.n, c: e.c, v: regOf(e.n, e.c) } : null).filter(Boolean);
+    const ok = pts.filter((p) => p.n >= WX_MIN_N);
+    svg += `<g opacity="${dim}"><path d="${ok.map((p, j) => `${j ? 'L' : 'M'}${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`).join('')}" fill="none" stroke="${col}" stroke-width="2.25" stroke-linejoin="round"/>`;
+    for (const p of pts) svg += `<circle cx="${x(p.i)}" cy="${y(p.v)}" r="${p.n >= WX_MIN_N ? 4 : 3}" fill="${col}" opacity="${p.n >= WX_MIN_N ? 1 : 0.35}"/>`;
+    svg += '</g>';
+    const a = ok[0], b = ok[ok.length - 1];
+    // Endring rolig → storm, bare når begge ytterpunktene har nok avganger.
+    const d = a.i === 0 && b.i === 3 ? Math.round((b.v - a.v) * 100) : null;
+    ends.push({ y: y(b.v), op, col, dim, txt: d == null ? 'for få i rolig/storm' : `${d > 0 ? '+' : d < 0 ? '−' : '±'}${Math.abs(d)} pp` });
+  }
+  for (const e of placeLabels(ends, 28)) {
+    const name = narrow ? OPERATORS[e.op].split(' ')[0].replace('Lufttransport', 'Lufttr.') : OPERATORS[e.op].replace(' Helikopter Service', '').replace(' Norway', '');
+    svg += `<g opacity="${e.dim}"><text x="${W - mr + 16}" y="${e.y + 1}" font-size="12" font-weight="600" fill="${e.col}">${esc(name)}</text><text x="${W - mr + 16}" y="${e.y + 14}" font-size="11" fill="var(--text-3)">${e.txt}</text></g>`;
+  }
+  WX_CLASSES.forEach((c, i) => { svg += `<rect class="hit" data-i="${i}" x="${x(i) - (W - ml - mr) / 8}" y="${mt}" width="${(W - ml - mr) / 4}" height="${H - mt - mb}" fill="transparent"/>`; });
+  el.innerHTML = svg + '</svg>';
+  el.querySelectorAll('.hit').forEach((h) => {
+    const i = +h.dataset.i;
+    h.addEventListener('mousemove', (ev) => showTip(ev, `<h4>${WX_CLASSES[i].name}${opt.title ? ' · ' + esc(opt.title) : ''}</h4><div class="tr"><span class="muted">${WX_CLASSES[i].crit}</span></div>` +
+      ops.map((op, j) => { const e = t[op][i]; return `<div class="tr${j ? '' : ' sep'}"><span><i style="background:${opColor(op)}"></i>${esc(OPERATORS[op])}</span><b>${e.n ? `${pct(regOf(e.n, e.c))} % <span class="muted" style="font-weight:400">(${e.n})</span>` : '–'}</b></div>`; }).join('')));
+    h.addEventListener('mouseleave', hideTip);
+  });
+}
+
+// Baser der minst to operatører har nok avganger med værmålinger.
+function renderWxBases() {
+  const box = $('#wxBases');
+  if (!WX) { box.innerHTML = '<div class="empty">Værdata mangler</div>'; return; }
+  const byBase = groupBy(wxRows(periodFlights('D', 'op')), ([f]) => f.b);
+  const bases = [...byBase].filter(([, rows]) => {
+    const t = wxOpsTable(rows);
+    return Object.values(t).filter((cl) => cl.filter((e) => e.n >= WX_MIN_N).length >= 3).length >= 2;
+  }).sort((a, b) => b[1].length - a[1].length);
+  if (!bases.length) { box.innerHTML = '<div class="empty">Ingen baser der flere operatører har nok avganger med værmålinger i perioden</div>'; return; }
+  box.innerHTML = bases.map(([b]) => `<div class="chart" data-b="${b}"></div>`).join('');
+  for (const [b, rows] of bases) wxOpsChart(box.querySelector(`[data-b="${b}"]`), rows, { small: true, H: 240, sel: opFilter, title: (BASEINFO[b]?.name || b).replace(/ \(.*\)/, '') });
 }
 
 function renderWxDetail() {
