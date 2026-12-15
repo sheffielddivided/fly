@@ -38,6 +38,7 @@ if (/\.github\.io$/.test(location.hostname)) location.replace('https://hokus.kba
     /* Operatører (kategorisk, faste plasser) og serier */
     --op-HKS: #338ced; --op-NOR: #e76624; --op-LTR: #00a888;
     --series: #338ced; --series-2: #9dc8f7; --dot: #84b9f3;
+    --wx0: #5f86b0; --wx1: #fbb315; --wx2: #e76624; --wx3: #dc3c3d;
     --band: rgba(86,194,230,.07); --track: rgba(148,178,220,.12);
     --hero-bg: linear-gradient(160deg, #10203a 0%, #0d1524 62%); --hero-line: rgba(51,140,237,.30);
     --mk-fill: #cfd8e6; --mk-edge: #0a1322; --rotor: #e6edf7; --map-bg: #0a1322;
@@ -54,6 +55,7 @@ if (/\.github\.io$/.test(location.hostname)) location.replace('https://hokus.kba
     --good-text: #067a19; --warn-text: #8f6200; --crit-text: #c42b2c;
     --op-HKS: #257de0; --op-NOR: #f47230; --op-LTR: #00b894;
     --series: #257de0; --series-2: #84b9f3; --dot: #6aabf1;
+    --wx0: #7096c2; --wx1: #f5a70c; --wx2: #f47230; --wx3: #dc3c3d;
     --band: rgba(37,125,224,.07); --track: rgba(25,45,80,.08);
     --hero-bg: linear-gradient(160deg, #e8f1fc 0%, #ffffff 65%); --hero-line: rgba(37,125,224,.25);
     --mk-fill: #3b4a63; --mk-edge: #ffffff; --rotor: #13203a; --map-bg: #e6e9ed;
@@ -166,7 +168,12 @@ if (/\.github\.io$/.test(location.hostname)) location.replace('https://hokus.kba
   .tip .sep { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; }
 
   /* ---------- Helikopteroperatører ---------- */
-  .wx2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
+  .wx2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+  .wxk { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 12px; margin-bottom: 14px; }
+  .wxk .mini { background: var(--panel); }
+  .wxk .mini .v { font-size: 26px; }
+  .wxk .mini .v.bad { color: var(--crit-text, var(--crit)); }
+  .wxk .mini .v small { font-size: 13.5px; }
   .wx-note { font-size: 13px; color: var(--text-2); margin: 12px 2px 0; }
   .wx-note b { color: var(--text); }
   .ops { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px; align-items: start; }
@@ -283,7 +290,7 @@ if (/\.github\.io$/.test(location.hostname)) location.replace('https://hokus.kba
   footer { color: var(--text-3); font-size: 12px; text-align: center; padding: 30px 0 40px; }
 
   @media (max-width: 1000px) {
-    .ops, .now, .wx2 { grid-template-columns: minmax(0, 1fr); }
+    .ops, .now, .wx2, .wxk { grid-template-columns: minmax(0, 1fr); }
     .about { grid-template-columns: minmax(0, 1fr); }
     .fb-note { display: none; }
   }
@@ -390,21 +397,16 @@ if (/\.github\.io$/.test(location.hostname)) location.replace('https://hokus.kba
   </section>
 
   <section id="vaer" style="display:none">
-    <div class="sh"><h2>Vær og innstillinger</h2><p>Målt bølgehøyde og vindkast ved installasjonene på ruten · følger filtrene øverst</p></div>
-    <div class="wx2">
-      <div class="panel pad"><div class="ph"><h3>Innstilt etter bølgehøyde</h3><span>Signifikant bølgehøyde</span></div><div class="chart" id="wxWave"></div></div>
-      <div class="panel pad"><div class="ph"><h3>Innstilt etter vindkast</h3><span>Sterkeste kast</span></div><div class="chart" id="wxGust"></div></div>
+    <div class="sh"><h2>Vær og regularitet</h2><p>Målt vind og bølger ved installasjonene på ruten · følger filtrene øverst</p></div>
+    <div class="wxk" id="wxKpis"></div>
+    <div class="panel pad" style="margin-bottom:14px">
+      <div class="ph"><h3>Regularitet etter vær</h3><span>Verste av vind og bølger avgjør · stiplet = snitt</span></div>
+      <div class="chart" id="wxClass"></div>
     </div>
     <div class="panel pad">
-      <div class="ph"><h3>Innstilte avganger per døgn</h3><span>Andel av planlagte</span></div>
-      <div class="chart" id="wxDayCancel"></div>
-      <div class="ph" style="margin-top:6px"><h3>Bølgehøyde på rutene</h3><span>Median av avgangene · samme tidsakse</span></div>
-      <div class="chart" id="wxDayWave"></div>
-      <div class="legend">
-        <span><i style="background:var(--crit)"></i>Innstilt-andel</span>
-        <span><i style="background:var(--crit);opacity:.35"></i>Under 20 avganger det døgnet</span>
-        <span><i style="background:var(--series-2)"></i>Bølgehøyde, median av avgangenes rute</span>
-      </div>
+      <div class="ph"><h3>Regularitet per døgn, farget etter været</h3><span>Typisk vær for døgnets avganger</span></div>
+      <div class="chart" id="wxDays"></div>
+      <div class="legend" id="wxLegend"></div>
     </div>
     <p class="wx-note" id="wxNote"></p>
   </section>
@@ -445,6 +447,7 @@ if (/\.github\.io$/.test(location.hostname)) location.replace('https://hokus.kba
         <button data-pane="base">Per base</button>
         <button data-pane="hour">Per time på døgnet</button>
         <button data-pane="inst">Per installasjon</button>
+        <button data-pane="wx">Vind og bølger</button>
       </div>
       <div class="dpane active" id="pane-delay">
         <div class="minis" id="delayMinis"></div>
@@ -458,6 +461,12 @@ if (/\.github\.io$/.test(location.hostname)) location.replace('https://hokus.kba
         <div class="legend"><span><i style="background:var(--series)"></i>Regularitet</span><span><i style="background:var(--series-2)"></i>Punktlighet</span></div>
       </div>
       <div class="dpane flush" id="pane-inst"><div class="tbl-wrap scroll-tbl" id="tblInst"></div></div>
+      <div class="dpane" id="pane-wx">
+        <div class="wx2">
+          <div><div class="ph"><h3>Innstilt etter bølgehøyde</h3><span>Signifikant bølgehøyde</span></div><div class="chart" id="wxWave"></div></div>
+          <div><div class="ph"><h3>Innstilt etter vindkast</h3><span>Sterkeste kast</span></div><div class="chart" id="wxGust"></div></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1287,6 +1296,7 @@ function instGroupsOf(list) { return groupBy(list, (f) => [...new Set(f.r.filter
 function renderDetails() {
   if (detailTab === 'delay') renderDelay();
   else if (detailTab === 'hour') renderHours();
+  else if (detailTab === 'wx') renderWxDetail();
   else if (detailTab === 'base') renderTable('tblBase', groupBy(periodFlights('D'), (f) => f.b), (k) => esc(BASEINFO[k]?.name || k), { firstLabel: 'Base' });
   else if (detailTab === 'inst') renderTable('tblInst', instGroupsOf(periodFlights('D')), (k) => instOf(k)
     ? esc(instOf(k).name) + ` <span class="muted" style="font-weight:400">· ${esc([CODES[k].op, CODES[k].type].filter(Boolean).join(' · ') || 'ukjent operatør')}</span>`
@@ -1414,91 +1424,141 @@ function wxBarChart(el, bins, k) {
   });
 }
 
-function wxDayCharts(tr) {
-  const el = $('#wxDayCancel'), wel = $('#wxDayWave');
-  const days = tr.days;
-  const per = new Map(days.map((d) => [d, { n: 0, c: 0, hs: [], gust: [] }]));
-  for (const f of selectFlights('D', tr.d0, tr.d1)) {
-    const o = outcome(f), e = per.get(planDay(f));
-    if (!e || o === 'unknown' || o === 'pending') continue;
-    e.n++; if (o === 'cancel') e.c++;
+// Værklasser: det verste av bølgehøyde og vindkast avgjør.
+const WX_CLASSES = [
+  { name: 'Rolig', crit: 'bølger < 2,5 m og kast < 30 kn' },
+  { name: 'Frisk', crit: 'bølger 2,5–4 m eller kast 30–40 kn' },
+  { name: 'Hardt', crit: 'bølger 4–5 m eller kast 40–50 kn' },
+  { name: 'Storm', crit: 'bølger ≥ 5 m eller kast ≥ 50 kn' },
+];
+function wxClass(w) {
+  if (!w) return null;
+  const h = w.hs ?? 0, g = w.gust ?? 0;
+  return h >= 5 || g >= 50 ? 3 : h >= 4 || g >= 40 ? 2 : h >= 2.5 || g >= 30 ? 1 : 0;
+}
+const regOf = (n, c) => n ? (n - c) / n : null;
+
+// Avganger i valgt periode med kjent utfall og værmålinger: [flyvning, vær, utfall, klasse].
+function wxRows(list) {
+  const rows = [];
+  for (const f of list) {
+    const o = outcome(f);
+    if (o === 'unknown' || o === 'pending') continue;
     const w = flightWx(f);
-    if (w?.hs != null) e.hs.push(w.hs);
-    if (w?.gust != null) e.gust.push(w.gust);
+    if (w) rows.push([f, w, o, wxClass(w)]);
   }
+  return rows;
+}
+
+function wxClassChart(el, cls, overall) {
+  if (!cls.some((x) => x.n)) { el.innerHTML = '<div class="empty">Ingen avganger med værmålinger i perioden</div>'; return; }
   const narrow = isNarrow();
-  const W = el.clientWidth || 800, ml = 40, mr = narrow ? 52 : 70;
-  const ax = xAxis(W, days, ml, mr);
-  const barW = Math.max(Math.min(ax.step - 3, 30), 1.5);
-  const si = days.indexOf(tr.sel.d0);
-  const band = (H, mt, mb) => si > 0 ? `<rect x="${ax.x(si) - ax.step / 2}" y="${mt}" width="${ax.x(days.length - 1) + ax.step / 2 - (ax.x(si) - ax.step / 2)}" height="${H - mt - mb}" fill="var(--band)" rx="6"/>` : '';
-  const bar = (cx, y0, y1, col, op = 1) => {
-    if (y0 - y1 < 0.5) return '';
-    const x = cx - barW / 2, r = Math.min(3, barW / 2, y0 - y1);
-    return `<path d="M${x},${y0} V${y1 + r} Q${x},${y1} ${x + r},${y1} H${x + barW - r} Q${x + barW},${y1} ${x + barW},${y1 + r} V${y0} Z" fill="${col}" opacity="${op}"/>`;
-  };
-  // Innstilt-andel per døgn.
-  const H1 = narrow ? 130 : 150, mt1 = 10, mb1 = 8;
-  const rates = days.map((d) => { const e = per.get(d); return e.n ? e.c / e.n : null; });
-  const top1 = Math.max(0.3, Math.ceil(Math.max(0, ...rates.filter((v) => v != null)) * 10) / 10);
-  const y1 = (v) => mt1 + (H1 - mt1 - mb1) * (1 - v / top1);
-  let s1 = `<svg viewBox="0 0 ${W} ${H1}" height="${H1}" role="img" aria-label="Andel innstilte avganger per døgn">` + band(H1, mt1, mb1);
-  for (let v = 0; v <= top1 + 1e-9; v += top1 > 0.5 ? 0.2 : 0.1) s1 += `<line class="grid-line" x1="${ml}" x2="${W - mr}" y1="${y1(v)}" y2="${y1(v)}"/><text class="ax" x="${ml - 8}" y="${y1(v) + 4}" text-anchor="end">${Math.round(v * 100)} %</text>`;
-  rates.forEach((v, i) => { if (v != null) s1 += bar(ax.x(i), y1(0), y1(v), 'var(--crit)', per.get(days[i]).n < 20 ? 0.35 : 0.9); });
-  s1 += `<line id="wxX1" x1="0" x2="0" y1="${mt1}" y2="${H1 - mb1}" stroke="var(--line-strong)" visibility="hidden"/>`;
-  days.forEach((d, i) => { s1 += `<rect class="hit" data-i="${i}" x="${ax.x(i) - ax.step / 2}" y="${mt1}" width="${ax.step}" height="${H1 - mt1 - mb1}" fill="transparent"/>`; });
-  el.innerHTML = s1 + '</svg>';
-  // Bølgehøyde (median av avgangenes rutemaksimum) per døgn.
-  const H2 = narrow ? 100 : 115, mt2 = 8, mb2 = 22;
-  const waves = days.map((d) => median(per.get(d).hs));
-  const top2 = Math.max(4, Math.ceil(Math.max(0, ...waves.filter((v) => v != null)) / 2) * 2);
-  const y2 = (v) => mt2 + (H2 - mt2 - mb2) * (1 - v / top2);
-  let s2 = `<svg viewBox="0 0 ${W} ${H2}" height="${H2}" role="img" aria-label="Typisk bølgehøyde på rutene per døgn">` + band(H2, mt2, mb2);
-  for (let v = 0; v <= top2; v += top2 > 6 ? 4 : 2) s2 += `<line class="grid-line" x1="${ml}" x2="${W - mr}" y1="${y2(v)}" y2="${y2(v)}"/><text class="ax" x="${ml - 8}" y="${y2(v) + 4}" text-anchor="end">${v} m</text>`;
-  waves.forEach((v, i) => { if (v != null) s2 += bar(ax.x(i), y2(0), y2(v), 'var(--series-2)'); });
-  s2 += dayTicks(days, ax, H2);
-  s2 += `<line id="wxX2" x1="0" x2="0" y1="${mt2}" y2="${H2 - mb2}" stroke="var(--line-strong)" visibility="hidden"/>`;
-  days.forEach((d, i) => { s2 += `<rect class="hit" data-i="${i}" x="${ax.x(i) - ax.step / 2}" y="${mt2}" width="${ax.step}" height="${H2 - mt2 - mb2}" fill="transparent"/>`; });
-  wel.innerHTML = s2 + '</svg>';
-  const lines = ['#wxX1', '#wxX2'];
-  const show = (ev, i) => {
-    const d = days[i], e = per.get(d);
-    for (const id of lines) { const l = $(id); l.setAttribute('x1', ax.x(i)); l.setAttribute('x2', ax.x(i)); l.setAttribute('visibility', 'visible'); }
-    showTip(ev, `<h4>${fmtDay(d, { weekday: 'long', day: 'numeric', month: 'long' })}</h4>
-      <div class="tr"><span><i style="background:var(--crit)"></i>Innstilt</span><b>${e.c} av ${e.n}${e.n ? ` (${Math.round(e.c / e.n * 100)} %)` : ''}</b></div>
-      <div class="tr sep"><span><i style="background:var(--series-2)"></i>Bølgehøyde, median</span><b>${fmt1(waves[i])} m</b></div>
-      <div class="tr"><span>Bølgehøyde, høyeste</span><b>${fmt1(e.hs.length ? Math.max(...e.hs) : null)} m</b></div>
-      <div class="tr"><span>Vindkast, median</span><b>${e.gust.length ? Math.round(median(e.gust)) : '–'} kn</b></div>`);
-  };
-  for (const root of [el, wel]) root.querySelectorAll('.hit').forEach((h) => {
-    h.addEventListener('mousemove', (ev) => show(ev, +h.dataset.i));
-    h.addEventListener('mouseleave', () => { hideTip(); for (const id of lines) $(id)?.setAttribute('visibility', 'hidden'); });
+  const W = el.clientWidth || 800;
+  const ml = narrow ? 0 : 250, mr = narrow ? 44 : 150, rowH = narrow ? 58 : 54, lab = narrow ? 18 : 0, mt = 16;
+  const H = mt + rowH * cls.length + 22;
+  const x = (v) => ml + (W - ml - mr) * v;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Regularitet etter værklasse">`;
+  for (const v of [0, .25, .5, .75, 1]) svg += `<line class="grid-line" x1="${x(v)}" x2="${x(v)}" y1="${mt}" y2="${H - 22}"/><text class="ax" x="${x(v)}" y="${H - 6}" text-anchor="middle">${v * 100} %</text>`;
+  cls.forEach((c, i) => {
+    const y = mt + i * rowH, bh = narrow ? 22 : 30, by = y + lab + (rowH - lab - bh) / 2 - 2;
+    const weak = c.n < WX_MIN_N;
+    svg += narrow
+      ? `<text x="0" y="${y + 12}" font-size="13" font-weight="600" fill="var(--text)">${c.name} <tspan font-size="11" font-weight="400" fill="var(--text-3)">${c.crit}</tspan></text>`
+      : `<text x="0" y="${by + 12}" font-size="14" font-weight="600" fill="var(--text)">${c.name}</text><text x="0" y="${by + 28}" font-size="11.5" fill="var(--text-3)">${c.crit}</text>`;
+    if (c.n) {
+      const reg = c.reg, x1 = Math.max(x(reg), ml + 2), r = Math.min(4, bh / 2);
+      svg += `<path d="M${ml},${by} H${x1 - r} Q${x1},${by} ${x1},${by + r} V${by + bh - r} Q${x1},${by + bh} ${x1 - r},${by + bh} H${ml} Z" fill="var(--wx${i})" opacity="${weak ? 0.35 : 1}"/>`;
+      svg += `<text x="${x1 + 8}" y="${by + bh / 2 + 5}" font-size="14" font-weight="700" fill="${weak ? 'var(--text-3)' : 'var(--text)'}">${Math.round(reg * 100)} %</text>`;
+      if (!narrow) svg += `<text x="${x1 + 52}" y="${by + bh / 2 + 5}" font-size="11.5" fill="var(--text-3)">${c.c} av ${c.n} innstilt</text>`;
+    } else svg += `<text x="${ml + 6}" y="${by + bh / 2 + 5}" font-size="12" fill="var(--text-3)">ingen avganger</text>`;
+    svg += `<rect class="hit" data-i="${i}" x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent"/>`;
   });
+  if (overall != null) svg += `<line x1="${x(overall)}" x2="${x(overall)}" y1="${mt - 4}" y2="${H - 22}" stroke="var(--text-2)" stroke-dasharray="3 3" stroke-width="1.2"/><text x="${x(overall) + 4}" y="${mt - 4}" font-size="11" fill="var(--text-2)">snitt ${Math.round(overall * 100)} %</text>`;
+  el.innerHTML = svg + '</svg>';
+  el.querySelectorAll('.hit').forEach((h) => {
+    const c = cls[+h.dataset.i];
+    h.addEventListener('mousemove', (ev) => showTip(ev, `<h4>${c.name}</h4><div class="tr"><span class="muted">${c.crit}</span></div>
+      <div class="tr sep"><span><i style="background:var(--wx${+h.dataset.i})"></i>Regularitet</span><b>${c.n ? pct(c.reg) + ' %' : '–'}</b></div>
+      <div class="tr"><span>Gjennomført</span><b>${c.n - c.c}</b></div><div class="tr"><span>Innstilt</span><b>${c.c}</b></div>
+      ${c.n && c.n < WX_MIN_N ? '<div class="tr sep"><span class="muted">Få avganger – usikkert</span></div>' : ''}`));
+    h.addEventListener('mouseleave', hideTip);
+  });
+}
+
+function wxDayChart(tr) {
+  const el = $('#wxDays'), days = tr.days;
+  const per = new Map(days.map((d) => [d, { n: 0, c: 0, cls: [], hs: [], gust: [] }]));
+  for (const [f, w, o, k] of wxRows(selectFlights('D', tr.d0, tr.d1))) {
+    const e = per.get(planDay(f)); if (!e) continue;
+    e.n++; if (o === 'cancel') e.c++;
+    e.cls.push(k);
+    if (w.hs != null) e.hs.push(w.hs);
+    if (w.gust != null) e.gust.push(w.gust);
+  }
+  const regs = days.map((d) => { const e = per.get(d); return e.n ? regOf(e.n, e.c) : null; });
+  if (!regs.some((v) => v != null)) { el.innerHTML = '<div class="empty">Ingen avganger med værmålinger i perioden</div>'; return; }
+  const narrow = isNarrow();
+  const W = el.clientWidth || 800, H = narrow ? 200 : 240, ml = 40, mr = narrow ? 52 : 70, mt = 22, mb = 24;
+  const ax = xAxis(W, days, ml, mr);
+  const lo = Math.min(niceMin(regs), 0.4);
+  const y = (v) => mt + (H - mt - mb) * (1 - (v - lo) / (1 - lo));
+  const barW = Math.max(Math.min(ax.step - 4, 34), 1.5);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Regularitet per døgn, farget etter været">`;
+  const si = days.indexOf(tr.sel.d0);
+  if (si > 0) svg += `<rect x="${ax.x(si) - ax.step / 2}" y="${mt}" width="${ax.x(days.length - 1) + ax.step / 2 - (ax.x(si) - ax.step / 2)}" height="${H - mt - mb}" fill="var(--band)" rx="6"/>`;
+  for (let v = lo; v <= 1.0001; v += lo <= 0.3 ? 0.2 : 0.1) svg += `<line class="grid-line" x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${ml - 8}" y="${y(v) + 4}" text-anchor="end">${Math.round(v * 100)} %</text>`;
+  const showVals = ax.step >= 24;
+  days.forEach((d, i) => {
+    const e = per.get(d), v = regs[i];
+    if (v == null) return;
+    e.k = Math.round(median(e.cls));
+    const y0 = y(lo), y1 = Math.min(y(v), y0 - 1), x = ax.x(i) - barW / 2, r = Math.min(3, barW / 2, y0 - y1);
+    svg += `<path d="M${x},${y0} V${y1 + r} Q${x},${y1} ${x + r},${y1} H${x + barW - r} Q${x + barW},${y1} ${x + barW},${y1 + r} V${y0} Z" fill="var(--wx${e.k})" opacity="${e.n < 20 ? 0.35 : 1}"/>`;
+    if (showVals) svg += `<text x="${ax.x(i)}" y="${y1 - 5}" text-anchor="middle" font-size="11" fill="var(--text-2)">${Math.round(v * 100)}</text>`;
+  });
+  svg += dayTicks(days, ax, H);
+  days.forEach((d, i) => { svg += `<rect class="hit" data-i="${i}" x="${ax.x(i) - ax.step / 2}" y="${mt}" width="${ax.step}" height="${H - mt - mb}" fill="transparent"/>`; });
+  el.innerHTML = svg + '</svg>';
+  el.querySelectorAll('.hit').forEach((h) => {
+    const i = +h.dataset.i, d = days[i], e = per.get(d);
+    h.addEventListener('mousemove', (ev) => showTip(ev, `<h4>${fmtDay(d, { weekday: 'long', day: 'numeric', month: 'long' })}</h4>
+      ${e.n ? `<div class="tr"><span><i style="background:var(--wx${e.k})"></i>Typisk vær</span><b>${WX_CLASSES[e.k].name}</b></div>
+      <div class="tr"><span>Regularitet</span><b>${pct(regs[i])} %</b></div>
+      <div class="tr"><span>Innstilt</span><b>${e.c} av ${e.n}</b></div>
+      <div class="tr sep"><span>Bølgehøyde, median</span><b>${fmt1(median(e.hs))} m</b></div>
+      <div class="tr"><span>Vindkast, median</span><b>${e.gust.length ? Math.round(median(e.gust)) : '–'} kn</b></div>` : '<div class="tr"><span class="muted">Ingen avganger med værmålinger</span></div>'}`));
+    h.addEventListener('mouseleave', hideTip);
+  });
+  $('#wxLegend').innerHTML = WX_CLASSES.map((c, i) => `<span><i style="background:var(--wx${i})"></i>${c.name}</span>`).join('')
+    + '<span class="muted">Svak farge: under 20 avganger det døgnet</span>' + (si > 0 ? '<span><i class="band"></i>Valgt periode</span>' : '');
 }
 
 function renderWeather(tr) {
   const sec = $('#vaer');
   if (!WX) { sec.style.display = 'none'; return; }
   sec.style.display = '';
-  const rows = [];
-  for (const f of periodFlights('D')) {
-    const o = outcome(f);
-    if (o === 'unknown' || o === 'pending') continue;
-    const w = flightWx(f);
-    if (w) rows.push([f, w, o]);
-  }
-  const hb = wxBins(rows, 'hs'), gb = wxBins(rows, 'gust');
-  wxBarChart($('#wxWave'), hb, 'hs');
-  wxBarChart($('#wxGust'), gb, 'gust');
-  wxDayCharts(tr);
-  // Én setning som sammenligner roligste og hardeste bølgeklasse med nok avganger.
-  const ok = hb.filter((x) => x.n >= WX_MIN_N);
-  let note = `Grunnlag: ${rows.length} avganger med værmålinger i valgt periode.`;
-  if (ok.length >= 2) {
-    const lo = ok[0], hi = ok[ok.length - 1];
-    note = `Ved bølgehøyde <b>${hi.label} m</b> ble <b>${Math.round(hi.p * 100)} %</b> av avgangene innstilt, mot <b>${Math.round(lo.p * 100)} %</b> ved ${lo.label} m. ` + note;
-  }
-  $('#wxNote').innerHTML = note + ' Værdata: MET Norge (CC BY 4.0).';
+  const rows = wxRows(periodFlights('D'));
+  const cls = WX_CLASSES.map((c, i) => {
+    const sel = rows.filter((r) => r[3] === i), n = sel.length, cn = sel.filter((r) => r[2] === 'cancel').length;
+    return { ...c, n, c: cn, reg: regOf(n, cn) };
+  });
+  const tot = rows.length, tc = rows.filter((r) => r[2] === 'cancel').length;
+  const calm = { n: cls[0].n + cls[1].n, c: cls[0].c + cls[1].c }, hard = { n: cls[2].n + cls[3].n, c: cls[2].c + cls[3].c };
+  const big = (x) => x.n >= WX_MIN_N ? `${Math.round(regOf(x.n, x.c) * 100)}<small>%</small>` : '–';
+  $('#wxKpis').innerHTML = `
+    <div class="mini"><div class="lbl">Regularitet i rolig og friskt vær</div><div class="v">${big(calm)}</div><div class="note">${calm.n} avganger</div></div>
+    <div class="mini"><div class="lbl">Regularitet i hardt vær og storm</div><div class="v bad">${big(hard)}</div><div class="note">${hard.n} avganger</div></div>
+    <div class="mini"><div class="lbl">Hardt vær og storm sto for</div><div class="v">${tc ? Math.round(hard.c / tc * 100) : '–'}<small>% av innstillingene</small></div><div class="note">${tot ? `men ${Math.round(hard.n / tot * 100)} % av avgangene` : 'ingen avganger med værmålinger'}</div></div>`;
+  wxClassChart($('#wxClass'), cls, regOf(tot, tc));
+  wxDayChart(tr);
+  $('#wxNote').innerHTML = `Grunnlag: ${tot} avganger med værmålinger i valgt periode. Sammenhengen viser ikke årsaken til hver innstilling. Værdata: MET Norge (CC BY 4.0).`;
+}
+
+function renderWxDetail() {
+  if (!WX) { $('#wxWave').innerHTML = $('#wxGust').innerHTML = '<div class="empty">Værdata mangler</div>'; return; }
+  const rows = wxRows(periodFlights('D'));
+  wxBarChart($('#wxWave'), wxBins(rows, 'hs'), 'hs');
+  wxBarChart($('#wxGust'), wxBins(rows, 'gust'), 'gust');
 }
 
 // ======================================================================
