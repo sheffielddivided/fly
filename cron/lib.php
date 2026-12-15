@@ -139,6 +139,10 @@ function http_get(string $url, array $opt = []): string
         if ($res !== false && $code >= 200 && $code < 300) {
             return $res;
         }
+        if ($res !== false && in_array($code, $opt['empty_on'] ?? [], true)) {
+            // Statuskoder som betyr «ingen data» for dette API-et (Frost: 404).
+            return '';
+        }
         $last = $res === false ? $err : "HTTP $code";
         sleep($backoff * ($i + 1));
     }

@@ -1,2 +1,4 @@
 cron/*.lock
 arkiv/
+cron/frost-client-id.txt
+frost-client-id.txt

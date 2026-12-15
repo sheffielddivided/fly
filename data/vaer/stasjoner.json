@@ -1,0 +1,232 @@
+{
+ "SN20924": {
+  "name": "HJELMSØYBANKEN II",
+  "lat": 72.502,
+  "lon": 20.1691
+ },
+ "SN20929": {
+  "name": "JOHAN SVERDRUP",
+  "lat": 58.8353,
+  "lon": 2.5457
+ },
+ "SN20949": {
+  "name": "GINA KROG",
+  "lat": 58.5722,
+  "lon": 1.6968
+ },
+ "SN20951": {
+  "name": "GULLFAKS B",
+  "lat": 61.203,
+  "lon": 2.2013
+ },
+ "SN20952": {
+  "name": "STATFJORD C",
+  "lat": 61.2847,
+  "lon": 1.9025
+ },
+ "SN20953": {
+  "name": "VALEMON",
+  "lat": 61.0407,
+  "lon": 2.339
+ },
+ "SN20954": {
+  "name": "DRAUPNER",
+  "lat": 58.1888,
+  "lon": 2.4728
+ },
+ "SN20958": {
+  "name": "SKARVFELTET",
+  "lat": 65.6967,
+  "lon": 7.65
+ },
+ "SN20959": {
+  "name": "EDVARD GRIEG",
+  "lat": 58.8442,
+  "lon": 2.2486
+ },
+ "SN20960": {
+  "name": "IVAR AASEN",
+  "lat": 58.9258,
+  "lon": 2.2077
+ },
+ "SN20961": {
+  "name": "ALVHEIM",
+  "lat": 59.5722,
+  "lon": 1.9917
+ },
+ "SN20962": {
+  "name": "TAMBAR",
+  "lat": 56.9828,
+  "lon": 2.9588
+ },
+ "SN300400": {
+  "name": "MARINER A",
+  "lat": 59.59,
+  "lon": 1.06
+ },
+ "SN76909": {
+  "name": "JOHAN CASTBERG",
+  "lat": 72.48405,
+  "lon": 20.23393
+ },
+ "SN76916": {
+  "name": "GULLFAKS - BØYE",
+  "lat": 61.0948,
+  "lon": 2.1313
+ },
+ "SN76922": {
+  "name": "STATFJORD A",
+  "lat": 61.2553,
+  "lon": 1.8522
+ },
+ "SN76923": {
+  "name": "GULLFAKS C",
+  "lat": 61.2144,
+  "lon": 2.2721
+ },
+ "SN76925": {
+  "name": "DRAUGEN",
+  "lat": 64.352,
+  "lon": 7.77915
+ },
+ "SN76926": {
+  "name": "SLEIPNER A",
+  "lat": 58.3711,
+  "lon": 1.9091
+ },
+ "SN76927": {
+  "name": "OSEBERG A",
+  "lat": 60.4913,
+  "lon": 2.8257
+ },
+ "SN76928": {
+  "name": "HEIDRUN",
+  "lat": 65.32285,
+  "lon": 7.3156
+ },
+ "SN76929": {
+  "name": "YME",
+  "lat": 57.8188,
+  "lon": 4.5345
+ },
+ "SN76930": {
+  "name": "NORNE",
+  "lat": 66.0256,
+  "lon": 8.085
+ },
+ "SN76931": {
+  "name": "TROLL A",
+  "lat": 60.6435,
+  "lon": 3.7193
+ },
+ "SN76934": {
+  "name": "STATFJORD B",
+  "lat": 61.2063,
+  "lon": 1.8288
+ },
+ "SN76935": {
+  "name": "SNORRE A",
+  "lat": 61.4489,
+  "lon": 2.1425
+ },
+ "SN76936": {
+  "name": "SNORRE B",
+  "lat": 61.525,
+  "lon": 2.2097
+ },
+ "SN76937": {
+  "name": "TROLL C",
+  "lat": 60.8858,
+  "lon": 3.6097
+ },
+ "SN76938": {
+  "name": "ULA",
+  "lat": 57.408,
+  "lon": 2.8458
+ },
+ "SN76939": {
+  "name": "VALHALL A",
+  "lat": 56.2781,
+  "lon": 3.3928
+ },
+ "SN76954": {
+  "name": "GJØAFELTET",
+  "lat": 61.3322,
+  "lon": 3.897
+ },
+ "SN76956": {
+  "name": "GOLIAT FPSO",
+  "lat": 71.3112,
+  "lon": 22.25
+ },
+ "SN76957": {
+  "name": "TROLL B",
+  "lat": 60.7735,
+  "lon": 3.501
+ },
+ "SN76958": {
+  "name": "ÅSGARD B",
+  "lat": 65.1103,
+  "lon": 6.7912
+ },
+ "SN76959": {
+  "name": "BRAGE",
+  "lat": 60.5425,
+  "lon": 3.0468
+ },
+ "SN76960": {
+  "name": "GRANEFELTET",
+  "lat": 59.1652,
+  "lon": 2.4873
+ },
+ "SN76961": {
+  "name": "SLEIPNER B",
+  "lat": 58.4178,
+  "lon": 1.7178
+ },
+ "SN76963": {
+  "name": "KRISTINFELTET",
+  "lat": 64.994,
+  "lon": 6.5513
+ },
+ "SN76964": {
+  "name": "NJORD A",
+  "lat": 64.271,
+  "lon": 7.2015
+ },
+ "SN76965": {
+  "name": "OSEBERG C",
+  "lat": 60.6083,
+  "lon": 2.7757
+ },
+ "SN76966": {
+  "name": "OSEBERG ØST",
+  "lat": 60.7005,
+  "lon": 2.9352
+ },
+ "SN76967": {
+  "name": "OSEBERG SØR",
+  "lat": 60.3902,
+  "lon": 2.797
+ },
+ "SN76968": {
+  "name": "VISUNDFELTET",
+  "lat": 61.3648,
+  "lon": 2.4327
+ },
+ "SN76969": {
+  "name": "KVITEBJØRNFELTET",
+  "lat": 61.079,
+  "lon": 2.5063
+ },
+ "SN77040": {
+  "name": "AASTA HANSTEEN",
+  "lat": 67.0672,
+  "lon": 7.0947
+ },
+ "SN77041": {
+  "name": "GUDRUNFELTET",
+  "lat": 58.8452,
+  "lon": 1.7437
+ }
+}
