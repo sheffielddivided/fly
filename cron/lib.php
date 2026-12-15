@@ -78,9 +78,16 @@ function http_get(string $url, array $opt = []): string
     $body = $opt['body'] ?? null;
     $ua = $opt['ua'] ?? 'heli-regularitet/1.0';
     $backoff = $opt['backoff'] ?? 5;
+    // Mozillas rotsertifikater (cron/cacert.pem) brukes når serverens egne ikke
+    // kan leses – typisk når Plesk kjører cron i chroot uten /etc/pki.
+    static $bundled = false;
     $last = '';
     for ($i = 0; $i < $retries; $i++) {
         $ch = curl_init($url);
+        if ($bundled) {
+            curl_setopt($ch, CURLOPT_CAINFO, __DIR__ . '/cacert.pem');
+            curl_setopt($ch, CURLOPT_CAPATH, __DIR__);
+        }
         $headers = ['User-Agent: ' . $ua];
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
@@ -98,7 +105,14 @@ function http_get(string $url, array $opt = []): string
         $res = curl_exec($ch);
         $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         $err = curl_error($ch);
+        $errno = curl_errno($ch);
         curl_close($ch);
+        if ($errno === 77 && !$bundled && is_readable(__DIR__ . '/cacert.pem')) {
+            // CURLE_SSL_CACERT_BADFILE: prøv på nytt med medfølgende sertifikater.
+            $bundled = true;
+            $i--;
+            continue;
+        }
         if ($res !== false && $code >= 200 && $code < 300) {
             return $res;
         }

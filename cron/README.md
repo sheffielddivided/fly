@@ -41,4 +41,7 @@ Velg «Notify: Errors only» for å få e-post når noe feiler.
 
 - `HELI_DATA_DIR` peker både arkiv og kildefiler til én mappe (brukes ved testing).
 - To kjøringer av samme skript kan ikke gå samtidig (låsefil).
+- Kjører Plesk cron i chroot (stier som `/hokus.kbak.no/...`), mangler serverens
+  rotsertifikater. Da brukes `cron/cacert.pem` (Mozillas liste fra
+  https://curl.se/ca/cacert.pem) – oppdater den av og til.
 - Ta med `httpdocs/arkiv` i Plesk-backupen – arkivet kan ikke hentes på nytt.
