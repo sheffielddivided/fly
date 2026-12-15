@@ -1,7 +1,7 @@
 # fly
 Info om flytider etc.
 
-## heli.html – Sokkelhelikopter
+## heli.html – Helikoptertrafikk på norsk sokkel
 
 Live kart og regularitetsmåling for helikoptertrafikken til/fra norsk sokkel.
 
