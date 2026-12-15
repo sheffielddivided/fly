@@ -1,0 +1,2 @@
+# Skriptene her kjøres bare av cron (Plesk «Scheduled Tasks»), aldri via nettleseren.
+Require all denied

@@ -418,11 +418,22 @@ const placePos = (c) => {
 let flights = {};   // nøkkel "BASE:D/A:uniqueID" -> post (samme format som arkivet)
 let lastLive = null;
 
+// Egen server (cron/*.php) skriver arkivet til arkiv/heli/, utenfor det Git rører.
+// Finnes ikke den, brukes data/heli/ i repoet (GitHub-utgaven).
+let DATA_DIR = 'data/heli';
+let archiveIndex = null;
+async function pickDataDir() {
+  try {
+    const r = await fetch('arkiv/heli/index.json', { cache: 'no-cache' });
+    if (r.ok) { archiveIndex = await r.json(); DATA_DIR = 'arkiv/heli'; }
+  } catch (e) { /* ingen egen server */ }
+}
+
 async function loadArchive() {
   try {
-    const idx = await (await fetch('data/heli/index.json', { cache: 'no-cache' })).json();
+    const idx = archiveIndex || await (await fetch(`${DATA_DIR}/index.json`, { cache: 'no-cache' })).json();
     const months = await Promise.all(idx.months.map((m) =>
-      fetch(`data/heli/${m}.json`, { cache: 'no-cache' }).then((r) => r.ok ? r.json() : { flights: {} }).catch(() => ({ flights: {} }))));
+      fetch(`${DATA_DIR}/${m}.json`, { cache: 'no-cache' }).then((r) => r.ok ? r.json() : { flights: {} }).catch(() => ({ flights: {} }))));
     for (const m of months) Object.assign(flights, m.flights);
   } catch (e) { console.warn('Fant ikke arkiv', e); }
 }
@@ -938,8 +949,9 @@ async function refreshLive() {
 
 async function boot() {
   initMap();
+  await pickDataDir();
   try {
-    const inst = await (await fetch('data/heli/installasjoner.json')).json();
+    const inst = await (await fetch(`${DATA_DIR}/installasjoner.json`, { cache: 'no-cache' })).json();
     BASEINFO = inst.bases; CODES = inst.codes || {};
   } catch (e) { console.warn(e); }
   for (const [c, b] of Object.entries(BASEINFO)) $('#baseSel').insertAdjacentHTML('beforeend', `<option value="${c}">${esc(b.name)}</option>`);
