@@ -1,0 +1,3 @@
+# Egen server (Apache i Plesk): helikoptersiden er forsiden.
+# Andre sider nås fortsatt direkte, f.eks. /index.html og /tog.html.
+DirectoryIndex heli.html index.html
