@@ -35,6 +35,7 @@ Websites & Domains → Scheduled Tasks → Add Task → «Run a command»:
 | Installasjoner/AIS | `/opt/plesk/php/8.3/bin/php httpdocs/cron/update-destinations.php` | `7 4 * * *` |
 | Tog RE10 fra Entur | `/opt/plesk/php/8.3/bin/php httpdocs/cron/fetch-tog-data.php` | `*/10 * * * *` |
 | Vær fra MET Frost | `/opt/plesk/php/8.3/bin/php httpdocs/cron/fetch-vaer-data.php` | `23 * * * *` |
+| Helikoptre fra ADS-B (test) | `/opt/plesk/php/8.3/bin/php httpdocs/cron/fetch-adsb-log.php` | `*/5 * * * *` |
 
 Entur slipper sanntiden for en togtur et par timer etter ankomst, så togjobben
 må kjøre ofte for at arkivet skal få med faktiske tider.
@@ -65,9 +66,20 @@ Historikk for en periode hentes med `--fra`:
 
 Dataene er MET Norges og lisensiert CC BY 4.0: siden må kreditere «MET Norge».
 
+## ADS-B-loggen (test)
+
+`fetch-adsb-log.php` spør adsb.lol (ODbL) hvert 5. minutt om helikoptre innen 250 nm
+fra fire punkter på sokkelen og lagrer norske offshorehelikoptre (LN-registrering
+eller kallesignal HKS/NOR/LTR) med type, registrering, kallesignal og posisjon i
+`arkiv/adsb/ÅÅÅÅ-MM-DD.json`. Formålet er å finne helikoptertype per flyvning, som
+Avinor ikke oppgir. Etter et par uker sjekkes hvor mange avganger som kan kobles
+(kallesignal og tid mot Avinors flightnummer) før noe vises på siden. Ingen nøkkel
+trengs. adsb.lol svarer 429 ved tette spørringer, så skriptet venter litt mellom
+punktene; et punkt som feiler, gir bare en advarsel.
+
 ## Merknader
 
-- `HELI_DATA_DIR` / `TOG_DATA_DIR` / `VAER_DATA_DIR` peker til en annen mappe (brukes ved testing).
+- `HELI_DATA_DIR` / `TOG_DATA_DIR` / `VAER_DATA_DIR` / `ADSB_DATA_DIR` peker til en annen mappe (brukes ved testing).
 - To kjøringer av samme skript kan ikke gå samtidig (låsefil).
 - Kjører Plesk cron i chroot (stier som `/hokus.kbak.no/...`), mangler serverens
   rotsertifikater. Da brukes `cron/cacert.pem` (Mozillas liste fra
