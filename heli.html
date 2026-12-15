@@ -166,6 +166,9 @@ if (/\.github\.io$/.test(location.hostname)) location.replace('https://hokus.kba
   .tip .sep { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; }
 
   /* ---------- Helikopteroperatører ---------- */
+  .wx2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
+  .wx-note { font-size: 13px; color: var(--text-2); margin: 12px 2px 0; }
+  .wx-note b { color: var(--text); }
   .ops { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px; align-items: start; }
   .opcards { display: grid; gap: 10px; }
   .opcard {
@@ -280,7 +283,7 @@ if (/\.github\.io$/.test(location.hostname)) location.replace('https://hokus.kba
   footer { color: var(--text-3); font-size: 12px; text-align: center; padding: 30px 0 40px; }
 
   @media (max-width: 1000px) {
-    .ops, .now { grid-template-columns: minmax(0, 1fr); }
+    .ops, .now, .wx2 { grid-template-columns: minmax(0, 1fr); }
     .about { grid-template-columns: minmax(0, 1fr); }
     .fb-note { display: none; }
   }
@@ -386,6 +389,26 @@ if (/\.github\.io$/.test(location.hostname)) location.replace('https://hokus.kba
     <div class="panel"><div class="tbl-wrap" id="tblField" style="padding:6px 10px 8px"></div></div>
   </section>
 
+  <section id="vaer" style="display:none">
+    <div class="sh"><h2>Vær og innstillinger</h2><p>Målt bølgehøyde og vindkast ved installasjonene på ruten · følger filtrene øverst</p></div>
+    <div class="wx2">
+      <div class="panel pad"><div class="ph"><h3>Innstilt etter bølgehøyde</h3><span>Signifikant bølgehøyde</span></div><div class="chart" id="wxWave"></div></div>
+      <div class="panel pad"><div class="ph"><h3>Innstilt etter vindkast</h3><span>Sterkeste kast</span></div><div class="chart" id="wxGust"></div></div>
+    </div>
+    <div class="panel pad">
+      <div class="ph"><h3>Innstilte avganger per døgn</h3><span>Andel av planlagte</span></div>
+      <div class="chart" id="wxDayCancel"></div>
+      <div class="ph" style="margin-top:6px"><h3>Bølgehøyde på rutene</h3><span>Median av avgangene · samme tidsakse</span></div>
+      <div class="chart" id="wxDayWave"></div>
+      <div class="legend">
+        <span><i style="background:var(--crit)"></i>Innstilt-andel</span>
+        <span><i style="background:var(--crit);opacity:.35"></i>Under 20 avganger det døgnet</span>
+        <span><i style="background:var(--series-2)"></i>Bølgehøyde, median av avgangenes rute</span>
+      </div>
+    </div>
+    <p class="wx-note" id="wxNote"></p>
+  </section>
+
   <section id="naa">
     <div class="sh"><h2>Akkurat nå</h2><p id="mapSub">Henter data …</p></div>
     <div class="now">
@@ -444,20 +467,21 @@ if (/\.github\.io$/.test(location.hostname)) location.replace('https://hokus.kba
       <p><b>Regularitet</b> = gjennomførte ÷ (gjennomførte + innstilte) avganger fra base. Avganger der Avinor aldri meldte endelig status, telles som <i>ukjent</i> og holdes utenfor brøken, men vises separat.</p>
       <p><b>Punktlighet</b> = andel gjennomførte avganger som gikk senest 15 min etter opprinnelig planlagt tid (samme terskel som brukes for rutefly).</p>
       <p><b>7-dagers glidende snitt</b> = regulariteten for de sju siste døgnene samlet, så helgedøgn med få avganger ikke gir store hopp.</p>
+      <p><b>Vær</b> = største målte signifikante bølgehøyde og sterkeste vindkast (10-minutters) ved installasjonene på ruten, fra 2 timer før til 1 time etter planlagt avgang. Hver installasjon får målingene fra nærmeste plattform med målinger (bølger innen 80 km, vind innen 60 km). Avganger uten måling i nærheten holdes utenfor værdiagrammene.</p>
       <p><b>Feltoperatør</b> = selskapet som driver installasjonen. For rigger, flotell og fartøy: operatøren for innretningen eller brønnen enheten ligger ved ifølge AIS, ellers pågående brønn eller riggkontrakt. Den låses når flyvningen arkiveres, så historikken stemmer selv om en rigg bytter oppdrag. En flyvning som besøker flere operatørers installasjoner, telles hos hver av dem.</p>
     </details>
     <details>
       <summary>Datakilder</summary>
       <p>Flydata fra <a href="https://partner.avinor.no/tjenester/flydata/" target="_blank" rel="noopener">Avinor</a> (XmlFeed med <code>serviceType=E</code>, som inkluderer helikopter). Avinor viser bare ca. ett døgn bakover, så historikken bygges opp ved å arkivere feeden hvert kvarter.</p>
-      <p>Installasjoner og feltoperatører fra <a href="https://factpages.sodir.no" target="_blank" rel="noopener">Sodir</a> og <a href="https://ourairports.com" target="_blank" rel="noopener">OurAirports</a>. Rigger, flotell og fartøy plasseres daglig med AIS (sanntid, ellers siste spor) fra <a href="https://kystdatahuset.kystverket.no" target="_blank" rel="noopener">Kystverket</a>, med riggkontrakter som reserve. Live-posisjoner fra <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> (ODbL) når ADS-B-proxy er satt opp – ellers estimeres posisjonen ut fra rutetidene.</p>
+      <p>Installasjoner og feltoperatører fra <a href="https://factpages.sodir.no" target="_blank" rel="noopener">Sodir</a> og <a href="https://ourairports.com" target="_blank" rel="noopener">OurAirports</a>. Rigger, flotell og fartøy plasseres daglig med AIS (sanntid, ellers siste spor) fra <a href="https://kystdatahuset.kystverket.no" target="_blank" rel="noopener">Kystverket</a>, med riggkontrakter som reserve. Vær: målinger fra plattformene i <a href="https://frost.met.no" target="_blank" rel="noopener">Frost</a>, MET Norge (CC BY 4.0), arkivert hver time. Live-posisjoner fra <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> (ODbL) når ADS-B-proxy er satt opp – ellers estimeres posisjonen ut fra rutetidene.</p>
     </details>
     <details>
       <summary>Begrensninger</summary>
-      <p>Avinor oppgir ikke årsak til innstillinger (vær, teknisk, kunde), og ikke alle avganger får endelig status. Flotell og fartøy har ingen posisjon i åpne data og vises bare med navn. Koder slås opp i Avinors tabell over offshore-destinasjoner.</p>
+      <p>Avinor oppgir ikke årsak til innstillinger (vær, teknisk, kunde), og ikke alle avganger får endelig status. Sammenhengen med vær sier ikke at været var årsaken i hvert enkelt tilfelle, og vind og bølger følger hverandre, så de to diagrammene viser delvis det samme. Rigger vurderes ut fra dagens posisjon. Flotell og fartøy har ingen posisjon i åpne data og vises bare med navn. Koder slås opp i Avinors tabell over offshore-destinasjoner.</p>
     </details>
   </section>
 
-  <footer>Flydata: Avinor · Kart: Esri, © OpenStreetMap-bidragsytere · Ikke offisiell statistikk.</footer>
+  <footer>Flydata: Avinor · Vær: MET Norge (CC BY 4.0) · Kart: Esri, © OpenStreetMap-bidragsytere · Ikke offisiell statistikk.</footer>
 </div>
 
 <div class="tip" id="tip"></div>
@@ -515,6 +539,7 @@ let lastLive = null;
 // Finnes ikke den, brukes data/heli/ i repoet (GitHub-utgaven).
 let DATA_DIR = 'data/heli';
 let archiveIndex = null;
+let ARCH_MONTHS = [];
 async function pickDataDir() {
   try {
     const r = await fetch('arkiv/heli/index.json', { cache: 'no-cache' });
@@ -525,6 +550,7 @@ async function pickDataDir() {
 async function loadArchive() {
   try {
     const idx = archiveIndex || await (await fetch(`${DATA_DIR}/index.json`, { cache: 'no-cache' })).json();
+    ARCH_MONTHS = idx.months;
     const months = await Promise.all(idx.months.map((m) =>
       fetch(`${DATA_DIR}/${m}.json`, { cache: 'no-cache' }).then((r) => r.ok ? r.json() : { flights: {} }).catch(() => ({ flights: {} }))));
     for (const m of months) Object.assign(flights, m.flights);
@@ -1269,13 +1295,210 @@ function renderDetails() {
 
 function renderStats() {
   const tr = trendRange();
-  renderKpis(tr); renderTrend(tr); renderOps(tr); renderFields(tr); renderDetails();
+  renderKpis(tr); renderTrend(tr); renderOps(tr); renderFields(tr); renderWeather(tr); renderDetails();
   // Trafikk per installasjon til kartet.
   const traffic = {};
   for (const [k, l] of instGroupsOf(periodFlights('D'))) traffic[k] = l.length;
   drawPlaces(traffic);
   for (const [id, v] of [['#opSel', opFilter], ['#fieldSel', fieldFilter], ['#baseSel', baseFilter]]) $(id).classList.toggle('set', !!v);
   $('#resetBtn').classList.toggle('show', !!(opFilter || fieldFilter || baseFilter));
+}
+
+// ======================================================================
+// Vær og innstillinger (målinger fra MET Norge/Frost, se cron/fetch-vaer-data.php)
+// ======================================================================
+const KN = 1.9438;   // m/s → knop
+const WX_BINS = {
+  hs: { i: 0, edges: [0, 2, 3, 4, 5, Infinity], labels: ['< 2', '2–3', '3–4', '4–5', '≥ 5'], unit: 'm', name: 'Bølgehøyde', maxKm: 80 },
+  gust: { i: 1, edges: [0, 25, 35, 45, 55, Infinity], labels: ['< 25', '25–35', '35–45', '45–55', '≥ 55'], unit: 'kn', name: 'Vindkast', maxKm: 60 },
+};
+const WX_MIN_N = 10;   // færre avganger i en klasse: vises svakt
+let WX = null;         // { st: {sid: [lat, lon]}, obs: {sid: {"YYYY-MM-DDTHH": [hs, kast, vind]}} }
+
+async function loadWeather() {
+  const months = [...new Set([...ARCH_MONTHS, new Date().toISOString().slice(0, 7)])];
+  for (const dir of ['arkiv/vaer', 'data/vaer']) {
+    const res = await Promise.all(months.map((m) => fetch(`${dir}/${m}.json`, { cache: 'no-cache' })
+      .then((r) => r.ok ? r.json() : null).catch(() => null)));
+    if (!res.some(Boolean)) continue;
+    WX = { st: {}, obs: {} };
+    for (const j of res.filter(Boolean)) {
+      for (const [sid, st] of Object.entries(j.stations || {})) WX.st[sid] = [st.lat, st.lon];
+      for (const [sid, o] of Object.entries(j.obs || {})) Object.assign(WX.obs[sid] ||= {}, o);
+    }
+    return;
+  }
+}
+
+// Målestasjoner innen rekkevidde for en installasjon, nærmeste først.
+const nearCache = new Map();
+function nearStations(code) {
+  if (nearCache.has(code)) return nearCache.get(code);
+  const c = CODES[code];
+  let out = [];
+  // Landdestinasjoner (sykehus, flyplasser på fastlandet) har ikke sjøvær.
+  if (c && c.lat != null && !(c.lon > 9 && c.lat < 69)) {
+    out = Object.entries(WX.st).map(([sid, p]) => [sid, km([c.lat, c.lon], p)])
+      .filter(([, d]) => d <= 80).sort((a, b) => a[1] - b[1]);
+  }
+  nearCache.set(code, out);
+  return out;
+}
+
+// Største bølgehøyde (m) og vindkast (kn) langs ruten, 2 t før til 1 t etter plan.
+const wxCache = new WeakMap();
+function flightWx(f) {
+  if (!WX) return null;
+  if (wxCache.has(f)) return wxCache.get(f);
+  const t = Date.parse(f.st0 || f.st);
+  const hours = [-2, -1, 0, 1].map((h) => new Date(t + h * 36e5).toISOString().slice(0, 13));
+  const res = { hs: null, gust: null };
+  for (const code of new Set(f.r)) {
+    for (const [k, b] of Object.entries(WX_BINS)) {
+      for (const [sid, d] of nearStations(code)) {
+        if (d > b.maxKm) break;
+        const o = WX.obs[sid];
+        const vals = o ? hours.map((h) => o[h]?.[b.i]).filter((v) => v != null) : [];
+        if (!vals.length) continue;   // stasjonen målte ikke – prøv neste
+        const v = Math.max(...vals) * (k === 'gust' ? KN : 1);
+        res[k] = res[k] == null ? v : Math.max(res[k], v);
+        break;
+      }
+    }
+  }
+  const w = res.hs == null && res.gust == null ? null : res;
+  wxCache.set(f, w);
+  return w;
+}
+
+const fmt1 = (v) => v == null ? '–' : v.toFixed(1).replace('.', ',');
+
+function wxBins(rows, k) {
+  const b = WX_BINS[k];
+  return b.labels.map((label, i) => {
+    const sel = rows.filter(([, w]) => w[k] != null && w[k] >= b.edges[i] && w[k] < b.edges[i + 1]);
+    const c = sel.filter(([, , o]) => o === 'cancel').length;
+    return { label, n: sel.length, c, p: sel.length ? c / sel.length : null };
+  });
+}
+
+function wxBarChart(el, bins, k) {
+  const b = WX_BINS[k];
+  if (!bins.some((x) => x.n)) { el.innerHTML = '<div class="empty">Ingen avganger med værdata i perioden</div>'; return; }
+  const W = el.clientWidth || 420, H = 210, ml = 40, mr = 6, mt = 22, mb = 40;
+  const top = Math.max(0.3, Math.ceil(Math.max(...bins.map((x) => x.n >= WX_MIN_N ? x.p : 0)) * 10 + 0.5) / 10);
+  const y = (v) => mt + (H - mt - mb) * (1 - Math.min(v, top) / top);
+  const step = (W - ml - mr) / bins.length, bw = Math.min(step - 14, 64);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Andel innstilte avganger etter ${b.name.toLowerCase()}">`;
+  const tick = top > 0.5 ? 0.2 : 0.1;
+  for (let v = 0; v <= top + 1e-9; v += tick) svg += `<line class="grid-line" x1="${ml}" x2="${W - mr}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${ml - 8}" y="${y(v) + 4}" text-anchor="end">${Math.round(v * 100)} %</text>`;
+  bins.forEach((x, i) => {
+    const cx = ml + step * (i + 0.5), weak = x.n < WX_MIN_N;
+    if (x.n) {
+      const y0 = y(0), y1 = Math.min(y(x.p), y0 - 1), r = Math.min(4, bw / 2, y0 - y1);
+      svg += `<path d="M${cx - bw / 2},${y0} V${y1 + r} Q${cx - bw / 2},${y1} ${cx - bw / 2 + r},${y1} H${cx + bw / 2 - r} Q${cx + bw / 2},${y1} ${cx + bw / 2},${y1 + r} V${y0} Z" fill="var(--crit)" opacity="${weak ? 0.3 : 0.9}"/>`;
+      svg += `<text x="${cx}" y="${y1 - 6}" text-anchor="middle" font-size="12" font-weight="600" fill="${weak ? 'var(--text-3)' : 'var(--text)'}">${Math.round(x.p * 100)} %</text>`;
+    }
+    svg += `<text class="ax" x="${cx}" y="${H - mb + 16}" text-anchor="middle">${x.label}</text>`;
+    svg += `<text x="${cx}" y="${H - mb + 30}" text-anchor="middle" font-size="10.5" fill="var(--text-3)">n = ${x.n}</text>`;
+    svg += `<rect class="hit" data-i="${i}" x="${cx - step / 2}" y="${mt}" width="${step}" height="${H - mt - mb}" fill="transparent"/>`;
+  });
+  svg += `<text class="ax" x="${W - mr}" y="${mt - 8}" text-anchor="end">${b.unit === 'm' ? 'meter' : 'knop'}</text>`;
+  el.innerHTML = svg + '</svg>';
+  el.querySelectorAll('.hit').forEach((h) => {
+    const x = bins[+h.dataset.i];
+    h.addEventListener('mousemove', (ev) => showTip(ev, `<h4>${b.name} ${x.label} ${b.unit}</h4>
+      <div class="tr"><span><i style="background:var(--crit)"></i>Innstilt</span><b>${x.c} av ${x.n}</b></div>
+      <div class="tr"><span>Andel</span><b>${x.n ? pct(x.p) + ' %' : '–'}</b></div>${x.n && x.n < WX_MIN_N ? '<div class="tr sep"><span class="muted">Få avganger – usikkert</span></div>' : ''}`));
+    h.addEventListener('mouseleave', hideTip);
+  });
+}
+
+function wxDayCharts(tr) {
+  const el = $('#wxDayCancel'), wel = $('#wxDayWave');
+  const days = tr.days;
+  const per = new Map(days.map((d) => [d, { n: 0, c: 0, hs: [], gust: [] }]));
+  for (const f of selectFlights('D', tr.d0, tr.d1)) {
+    const o = outcome(f), e = per.get(planDay(f));
+    if (!e || o === 'unknown' || o === 'pending') continue;
+    e.n++; if (o === 'cancel') e.c++;
+    const w = flightWx(f);
+    if (w?.hs != null) e.hs.push(w.hs);
+    if (w?.gust != null) e.gust.push(w.gust);
+  }
+  const narrow = isNarrow();
+  const W = el.clientWidth || 800, ml = 40, mr = narrow ? 52 : 70;
+  const ax = xAxis(W, days, ml, mr);
+  const barW = Math.max(Math.min(ax.step - 3, 30), 1.5);
+  const si = days.indexOf(tr.sel.d0);
+  const band = (H, mt, mb) => si > 0 ? `<rect x="${ax.x(si) - ax.step / 2}" y="${mt}" width="${ax.x(days.length - 1) + ax.step / 2 - (ax.x(si) - ax.step / 2)}" height="${H - mt - mb}" fill="var(--band)" rx="6"/>` : '';
+  const bar = (cx, y0, y1, col, op = 1) => {
+    if (y0 - y1 < 0.5) return '';
+    const x = cx - barW / 2, r = Math.min(3, barW / 2, y0 - y1);
+    return `<path d="M${x},${y0} V${y1 + r} Q${x},${y1} ${x + r},${y1} H${x + barW - r} Q${x + barW},${y1} ${x + barW},${y1 + r} V${y0} Z" fill="${col}" opacity="${op}"/>`;
+  };
+  // Innstilt-andel per døgn.
+  const H1 = narrow ? 130 : 150, mt1 = 10, mb1 = 8;
+  const rates = days.map((d) => { const e = per.get(d); return e.n ? e.c / e.n : null; });
+  const top1 = Math.max(0.3, Math.ceil(Math.max(0, ...rates.filter((v) => v != null)) * 10) / 10);
+  const y1 = (v) => mt1 + (H1 - mt1 - mb1) * (1 - v / top1);
+  let s1 = `<svg viewBox="0 0 ${W} ${H1}" height="${H1}" role="img" aria-label="Andel innstilte avganger per døgn">` + band(H1, mt1, mb1);
+  for (let v = 0; v <= top1 + 1e-9; v += top1 > 0.5 ? 0.2 : 0.1) s1 += `<line class="grid-line" x1="${ml}" x2="${W - mr}" y1="${y1(v)}" y2="${y1(v)}"/><text class="ax" x="${ml - 8}" y="${y1(v) + 4}" text-anchor="end">${Math.round(v * 100)} %</text>`;
+  rates.forEach((v, i) => { if (v != null) s1 += bar(ax.x(i), y1(0), y1(v), 'var(--crit)', per.get(days[i]).n < 20 ? 0.35 : 0.9); });
+  s1 += `<line id="wxX1" x1="0" x2="0" y1="${mt1}" y2="${H1 - mb1}" stroke="var(--line-strong)" visibility="hidden"/>`;
+  days.forEach((d, i) => { s1 += `<rect class="hit" data-i="${i}" x="${ax.x(i) - ax.step / 2}" y="${mt1}" width="${ax.step}" height="${H1 - mt1 - mb1}" fill="transparent"/>`; });
+  el.innerHTML = s1 + '</svg>';
+  // Bølgehøyde (median av avgangenes rutemaksimum) per døgn.
+  const H2 = narrow ? 100 : 115, mt2 = 8, mb2 = 22;
+  const waves = days.map((d) => median(per.get(d).hs));
+  const top2 = Math.max(4, Math.ceil(Math.max(0, ...waves.filter((v) => v != null)) / 2) * 2);
+  const y2 = (v) => mt2 + (H2 - mt2 - mb2) * (1 - v / top2);
+  let s2 = `<svg viewBox="0 0 ${W} ${H2}" height="${H2}" role="img" aria-label="Typisk bølgehøyde på rutene per døgn">` + band(H2, mt2, mb2);
+  for (let v = 0; v <= top2; v += top2 > 6 ? 4 : 2) s2 += `<line class="grid-line" x1="${ml}" x2="${W - mr}" y1="${y2(v)}" y2="${y2(v)}"/><text class="ax" x="${ml - 8}" y="${y2(v) + 4}" text-anchor="end">${v} m</text>`;
+  waves.forEach((v, i) => { if (v != null) s2 += bar(ax.x(i), y2(0), y2(v), 'var(--series-2)'); });
+  s2 += dayTicks(days, ax, H2);
+  s2 += `<line id="wxX2" x1="0" x2="0" y1="${mt2}" y2="${H2 - mb2}" stroke="var(--line-strong)" visibility="hidden"/>`;
+  days.forEach((d, i) => { s2 += `<rect class="hit" data-i="${i}" x="${ax.x(i) - ax.step / 2}" y="${mt2}" width="${ax.step}" height="${H2 - mt2 - mb2}" fill="transparent"/>`; });
+  wel.innerHTML = s2 + '</svg>';
+  const lines = ['#wxX1', '#wxX2'];
+  const show = (ev, i) => {
+    const d = days[i], e = per.get(d);
+    for (const id of lines) { const l = $(id); l.setAttribute('x1', ax.x(i)); l.setAttribute('x2', ax.x(i)); l.setAttribute('visibility', 'visible'); }
+    showTip(ev, `<h4>${fmtDay(d, { weekday: 'long', day: 'numeric', month: 'long' })}</h4>
+      <div class="tr"><span><i style="background:var(--crit)"></i>Innstilt</span><b>${e.c} av ${e.n}${e.n ? ` (${Math.round(e.c / e.n * 100)} %)` : ''}</b></div>
+      <div class="tr sep"><span><i style="background:var(--series-2)"></i>Bølgehøyde, median</span><b>${fmt1(waves[i])} m</b></div>
+      <div class="tr"><span>Bølgehøyde, høyeste</span><b>${fmt1(e.hs.length ? Math.max(...e.hs) : null)} m</b></div>
+      <div class="tr"><span>Vindkast, median</span><b>${e.gust.length ? Math.round(median(e.gust)) : '–'} kn</b></div>`);
+  };
+  for (const root of [el, wel]) root.querySelectorAll('.hit').forEach((h) => {
+    h.addEventListener('mousemove', (ev) => show(ev, +h.dataset.i));
+    h.addEventListener('mouseleave', () => { hideTip(); for (const id of lines) $(id)?.setAttribute('visibility', 'hidden'); });
+  });
+}
+
+function renderWeather(tr) {
+  const sec = $('#vaer');
+  if (!WX) { sec.style.display = 'none'; return; }
+  sec.style.display = '';
+  const rows = [];
+  for (const f of periodFlights('D')) {
+    const o = outcome(f);
+    if (o === 'unknown' || o === 'pending') continue;
+    const w = flightWx(f);
+    if (w) rows.push([f, w, o]);
+  }
+  const hb = wxBins(rows, 'hs'), gb = wxBins(rows, 'gust');
+  wxBarChart($('#wxWave'), hb, 'hs');
+  wxBarChart($('#wxGust'), gb, 'gust');
+  wxDayCharts(tr);
+  // Én setning som sammenligner roligste og hardeste bølgeklasse med nok avganger.
+  const ok = hb.filter((x) => x.n >= WX_MIN_N);
+  let note = `Grunnlag: ${rows.length} avganger med værmålinger i valgt periode.`;
+  if (ok.length >= 2) {
+    const lo = ok[0], hi = ok[ok.length - 1];
+    note = `Ved bølgehøyde <b>${hi.label} m</b> ble <b>${Math.round(hi.p * 100)} %</b> av avgangene innstilt, mot <b>${Math.round(lo.p * 100)} %</b> ved ${lo.label} m. ` + note;
+  }
+  $('#wxNote').innerHTML = note + ' Værdata: MET Norge (CC BY 4.0).';
 }
 
 // ======================================================================
@@ -1308,7 +1531,7 @@ async function boot() {
   } catch (e) { console.warn(e); }
   for (const [c, b] of Object.entries(BASEINFO)) $('#baseSel').insertAdjacentHTML('beforeend', `<option value="${c}">${esc(b.name)}</option>`);
   await loadArchive();
-  await loadLive();
+  await Promise.all([loadLive(), loadWeather()]);
   stamp();
   const depDays = Object.values(flights).filter((f) => f.d === 'D').map(planDay).sort();
   // Arkivets første døgn er ufullstendig (startet midt på dagen) og hoppes over.
