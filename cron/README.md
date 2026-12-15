@@ -1,17 +1,18 @@
-# Helikoptersiden på egen server (PHP + cron)
+# Helikopter- og togsiden på egen server (PHP + cron)
 
-PHP-utgaver av `scripts/fetch-heli-data.js` og `scripts/update-destinations.js`.
-De skriver de samme filene som Node-skriptene, men til `arkiv/heli/` i stedet for
-`data/heli/`. Krever PHP 8.1+ med `curl` og `mbstring` (standard i Plesk).
+PHP-utgaver av `scripts/fetch-heli-data.js`, `scripts/update-destinations.js` og
+`scripts/fetch-tog-data.js`. De skriver de samme filene som Node-skriptene, men til
+`arkiv/heli/` og `arkiv/tog/` i stedet for `data/heli/` og `data/tog/`. Krever PHP 8.1+ med `curl` og `mbstring` (standard i Plesk).
 Ingen Node, ingen database.
 
-## Hvorfor arkiv/heli/
+## Hvorfor arkiv/
 
 Koden speiles fra GitHub med Git-funksjonen i Plesk. `arkiv/` finnes ikke i repoet
-(står i `.gitignore`), så en utrulling rører den aldri. `heli.html` leser
-`arkiv/heli/` når den finnes, ellers `data/heli/` (GitHub-utgaven).
+(står i `.gitignore`), så en utrulling rører den aldri. `heli.html` og `tog.html`
+leser `arkiv/…` når den finnes, ellers `data/…` (GitHub-utgaven).
 
-Første kjøring lager `arkiv/heli/` og fyller den med arkivet fra `data/heli/`.
+Første kjøring lager `arkiv/heli/` eller `arkiv/tog/` og fyller den med arkivet fra
+`data/heli/` eller `data/tog/`.
 Destinasjonstabellen og operatøroverstyringene (`data/heli/*.txt`) leses fortsatt
 fra repoet, så endringer i dem kommer med neste utrulling.
 
@@ -32,6 +33,10 @@ Websites & Domains → Scheduled Tasks → Add Task → «Run a command»:
 | --- | --- | --- |
 | Flydata fra Avinor | `/opt/plesk/php/8.3/bin/php httpdocs/cron/fetch-heli-data.php` | `*/15 * * * *` |
 | Installasjoner/AIS | `/opt/plesk/php/8.3/bin/php httpdocs/cron/update-destinations.php` | `7 4 * * *` |
+| Tog RE10 fra Entur | `/opt/plesk/php/8.3/bin/php httpdocs/cron/fetch-tog-data.php` | `*/10 * * * *` |
+
+Entur slipper sanntiden for en togtur et par timer etter ankomst, så togjobben
+må kjøre ofte for at arkivet skal få med faktiske tider.
 
 Bytt `8.3` med PHP-versjonen domenet bruker (PHP Settings). Bruk full sti
 (`/var/www/vhosts/<domene>/httpdocs/cron/...`) hvis Plesk krever det.
@@ -39,7 +44,7 @@ Velg «Notify: Errors only» for å få e-post når noe feiler.
 
 ## Merknader
 
-- `HELI_DATA_DIR` peker både arkiv og kildefiler til én mappe (brukes ved testing).
+- `HELI_DATA_DIR` / `TOG_DATA_DIR` peker til en annen mappe (brukes ved testing).
 - To kjøringer av samme skript kan ikke gå samtidig (låsefil).
 - Kjører Plesk cron i chroot (stier som `/hokus.kbak.no/...`), mangler serverens
   rotsertifikater. Da brukes `cron/cacert.pem` (Mozillas liste fra

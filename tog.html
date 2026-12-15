@@ -301,7 +301,7 @@
   <div class="section-title">
     <div>
       <h2>Over tid</h2>
-      <p>Fra arkivet som en GitHub Action bygger opp hver halvtime (<code>data/tog/</code>). Bare avsluttede driftsdøgn med sanntid er med – dagens tall står over.</p>
+      <p>Fra arkivet som bygges opp gjennom dagen ved å hente sanntid fra Entur jevnlig. Bare avsluttede driftsdøgn med sanntid er med – dagens tall står over.</p>
     </div>
     <div class="seg" id="periodSeg">
       <button data-p="7" class="active">7 d</button>
@@ -1063,10 +1063,19 @@ function archTrip(key, r) {
     rt: p.some((s) => s[2] != null),
   };
 }
+// Egen server (cron/fetch-tog-data.php) skriver arkivet til arkiv/tog/, utenfor
+// det Git rører. Finnes ikke den, brukes data/tog/ i repoet (GitHub-utgaven).
+async function archiveIndex() {
+  try {
+    const r = await fetch('arkiv/tog/index.json', { cache: 'no-cache' });
+    if (r.ok) return { dir: 'arkiv/tog', idx: await r.json() };
+  } catch (e) { /* ingen egen server */ }
+  return { dir: 'data/tog', idx: await (await fetch('data/tog/index.json', { cache: 'no-cache' })).json() };
+}
 async function loadArchive() {
   try {
-    const idx = await (await fetch('data/tog/index.json', { cache: 'no-cache' })).json();
-    const res = await Promise.all(idx.months.map((m) => fetch(`data/tog/${m}.json`, { cache: 'no-cache' }).then((r) => r.ok ? r.json() : { trips: {} }).catch(() => ({ trips: {} }))));
+    const { dir, idx } = await archiveIndex();
+    const res = await Promise.all(idx.months.map((m) => fetch(`${dir}/${m}.json`, { cache: 'no-cache' }).then((r) => r.ok ? r.json() : { trips: {} }).catch(() => ({ trips: {} }))));
     H.recs = res.flatMap((d) => Object.entries(d.trips || {}));
   } catch (e) { console.warn('Arkiv', e); H.recs = []; H.error = e; }
   H.byKey = new Map(H.recs);
@@ -1108,7 +1117,7 @@ function renderHistory() {
   if (!H.trips) return;
   const { days, byDay, trips } = historyScope();
   if (!days.length) {
-    const msg = H.error ? 'Fant ikke arkivet (data/tog/). Siden må serveres fra repoet, f.eks. GitHub Pages.' : 'Arkivet har ingen avsluttede driftsdøgn i perioden ennå. Første døgn dukker opp i morgen.';
+    const msg = H.error ? 'Fant ikke arkivet (arkiv/tog/ eller data/tog/).' : 'Arkivet har ingen avsluttede driftsdøgn i perioden ennå. Første døgn dukker opp i morgen.';
     $('#hKpis').innerHTML = `<div class="kpi" style="grid-column:1/-1"><div class="lbl">Arkiv</div><div class="note" style="font-size:13px;margin-top:6px">${msg}</div></div>`;
     for (const id of ['#chartDaily', '#chartLineH', '#trainTable']) $(id).innerHTML = '<div class="empty">Ingen data ennå.</div>';
     $('#stTableH').innerHTML = '';

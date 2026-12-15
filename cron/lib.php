@@ -27,27 +27,35 @@ function site_root(): string
 }
 
 /**
- * Arkivmappa skriptene skriver til: arkiv/heli/, som ikke finnes i Git, så en
- * utrulling fra GitHub aldri overskriver den. Første gang fylles den med
- * kopier av arkivet i repoet (data/heli/). Overstyres med HELI_DATA_DIR.
+ * Arkivmappa et skript skriver til: arkiv/<navn>/, som ikke finnes i Git, så
+ * en utrulling fra GitHub aldri overskriver den. Første gang fylles den med
+ * kopier av arkivet i repoet (data/<navn>/). Overstyres med miljøvariabelen
+ * <NAVN>_DATA_DIR (brukes ved testing).
  */
-function heli_dir(): string
+function archive_dir(string $name): string
 {
-    $env = getenv('HELI_DATA_DIR');
+    $env = getenv(strtoupper($name) . '_DATA_DIR');
     if ($env) {
         return rtrim($env, '/');
     }
-    $dir = site_root() . '/arkiv/heli';
+    $dir = site_root() . "/arkiv/$name";
     if (!is_dir($dir)) {
         if (!mkdir($dir, 0775, true) && !is_dir($dir)) {
             throw new RuntimeException("Klarte ikke å lage $dir");
         }
-        foreach (glob(heli_src_dir() . '/*.json') ?: [] as $f) {
+        $src = site_root() . "/data/$name";
+        foreach (glob("$src/*.json") ?: [] as $f) {
             copy($f, $dir . '/' . basename($f));
         }
-        logline("Opprettet $dir fra " . heli_src_dir());
+        logline("Opprettet $dir fra $src");
     }
     return $dir;
+}
+
+/** Helikopterarkivet (arkiv/heli/). */
+function heli_dir(): string
+{
+    return archive_dir('heli');
 }
 
 /** Kildefiler som vedlikeholdes i Git (destinasjonstabell, operatøroverstyring). */
@@ -55,6 +63,20 @@ function heli_src_dir(): string
 {
     $env = getenv('HELI_DATA_DIR');
     return $env ? rtrim($env, '/') : site_root() . '/data/heli';
+}
+
+/**
+ * Som String.prototype.localeCompare i Node (ICU): bruker intl-utvidelsens
+ * Collator når den finnes, ellers vanlig strcmp.
+ */
+function locale_compare(string $a, string $b): int
+{
+    static $coll = null;
+    if ($coll === null) {
+        $coll = class_exists('Collator') ? new Collator('en_US') : false;
+    }
+    $r = $coll ? $coll->compare($a, $b) : strcmp($a, $b);
+    return $r <=> 0;
 }
 
 function logline(string $msg): void
@@ -77,6 +99,7 @@ function http_get(string $url, array $opt = []): string
     $timeout = $opt['timeout'] ?? 180;
     $body = $opt['body'] ?? null;
     $ua = $opt['ua'] ?? 'heli-regularitet/1.0';
+    $extra = $opt['headers'] ?? [];
     $backoff = $opt['backoff'] ?? 5;
     // Mozillas rotsertifikater (cron/cacert.pem) brukes når serverens egne ikke
     // kan leses – typisk når Plesk kjører cron i chroot uten /etc/pki.
@@ -88,7 +111,7 @@ function http_get(string $url, array $opt = []): string
             curl_setopt($ch, CURLOPT_CAINFO, __DIR__ . '/cacert.pem');
             curl_setopt($ch, CURLOPT_CAPATH, __DIR__);
         }
-        $headers = ['User-Agent: ' . $ua];
+        $headers = array_merge(['User-Agent: ' . $ua], $extra);
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => true,
