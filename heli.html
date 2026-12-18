@@ -827,12 +827,13 @@ function renderBoard() {
   const nowIso = new Date(Date.now() - 45 * 60e3).toISOString();
   let firstFuture = list.findIndex((f) => f.st >= nowIso);
   $('#board').innerHTML = list.map((f, i) => {
-    const route = boardTab === 'D' ? [f.b, ...f.r] : [...f.r, f.b];
+    // Samme sted to ganger på rad (ulike koder for samme innretning) vises én gang.
+    const route = (boardTab === 'D' ? [f.b, ...f.r] : [...f.r, f.b]).map(placeName).filter((n, i, a) => n !== a[i - 1]);
     const changed = f.st0 && f.st0 !== f.st;
     return `<div class="row" ${i === firstFuture ? 'id="nowRow"' : ''} data-fl="${esc(f.fl)}">
       <div class="time">${changed ? `<s>${fmtTime(f.st0)}</s>` : ''}${fmtTime(f.st)}</div>
       <div style="min-width:0"><div class="fl"><span class="op-dot" style="background:var(--op-${f.op})"></span>${esc(f.fl)}</div>
-      <div class="route" title="${esc(route.map(placeName).join(' → '))}">${esc(route.map(placeName).join(' → '))}</div></div>
+      <div class="route" title="${esc(route.join(' → '))}">${esc(route.join(' → '))}</div></div>
       <div>${badgeFor(f)}</div></div>`;
   }).join('');
   const nr = $('#nowRow'); if (nr) $('#board').scrollTop = nr.offsetTop - $('#board').offsetTop - 8;
@@ -866,6 +867,20 @@ const fmtDay = (ymd, opt = { day: 'numeric', month: 'short' }) => new Date(ymd +
 const shortDay = (ymd) => `${+ymd.slice(8)}.${+ymd.slice(5, 7)}.`;
 
 let FIRST_DAY = null;   // første døgn i arkivet (avganger)
+// Døgn der arkiveringen stod stille: de fleste avgangene fikk aldri endelig
+// status, og de få som fikk det gir et skjevt bilde. Holdes utenfor all statistikk.
+let GAP_DAYS = new Set();
+function findGapDays() {
+  const today = osloDate(Date.now()), tot = {}, unk = {};
+  for (const f of Object.values(flights)) {
+    if (f.d !== 'D') continue;
+    const d = planDay(f);
+    if (d >= today) continue;
+    tot[d] = (tot[d] || 0) + 1;
+    if (outcome(f) === 'unknown') unk[d] = (unk[d] || 0) + 1;
+  }
+  GAP_DAYS = new Set(Object.keys(tot).filter((d) => tot[d] >= 5 && (unk[d] || 0) / tot[d] > 0.4));
+}
 
 // Periodene følger kalenderdøgn i norsk tid: «7 d» = i dag og de 6 foregående
 // dagene, fra midnatt. (Et rullerende 7×24 t-vindu ville kuttet den første dagen.)
@@ -890,7 +905,7 @@ function selectFlights(dir, d0, d1, skip = '') {
   return Object.values(flights).filter((f) => {
     if (!passes(f, dir, skip)) return false;
     const t = Date.parse(f.st0 || f.st);
-    return t >= from && t < to;
+    return t >= from && t < to && !GAP_DAYS.has(planDay(f));
   });
 }
 const periodFlights = (dir = 'D', skip = '') => { const r = periodRange(); return selectFlights(dir, r.d0, r.d1, skip); };
@@ -1031,11 +1046,13 @@ function renderKpis(tr) {
     <div class="kpi"><div class="lbl">Innstilte</div><div class="val">${s.cancel}</div><div class="note">${s.done + s.cancel ? pct(s.cancel / (s.done + s.cancel)) + ' % av planlagte' : '–'}</div></div>
     <div class="kpi"><div class="lbl">Gjennomførte avganger</div><div class="val">${s.done}</div><div class="note">${s.unknown} med ukjent status holdt utenfor</div></div>`;
   const days = new Set(dep.map(planDay)).size;
-  const w = $('#dataWarn');
-  if (days < Math.min(period || 999, 3)) {
-    w.style.display = 'block';
-    w.textContent = `Arkivet dekker foreløpig bare ${days} døgn for dette utvalget. Historikken vokser automatisk etter hvert som Avinor-feeden arkiveres.`;
-  } else w.style.display = 'none';
+  const w = $('#dataWarn'), msgs = [];
+  const pr = periodRange();
+  const gaps = [...GAP_DAYS].filter((d) => d >= pr.d0 && d <= pr.d1).sort();
+  if (gaps.length) msgs.push(`${gaps.length === 1 ? 'Døgnet' : 'Døgnene'} ${gaps.map((d) => shortDay(d)).join(', ')} er holdt utenfor: arkiveringen stod stille, så de fleste avgangene mangler endelig status.`);
+  if (days < Math.min(period || 999, 3)) msgs.push(`Arkivet dekker foreløpig bare ${days} døgn for dette utvalget. Historikken vokser automatisk etter hvert som Avinor-feeden arkiveres.`);
+  w.style.display = msgs.length ? 'block' : 'none';
+  w.textContent = msgs.join(' ');
   const r = { ...periodRange() };
   if (FIRST_DAY && r.d0 < FIRST_DAY && r.d1 >= FIRST_DAY) r.d0 = FIRST_DAY;   // vis hvor dataene faktisk starter
   $('#rangeNote').textContent = `Avganger fra base · ${r.d0 === r.d1 ? fmtDay(r.d0, { weekday: 'short', day: 'numeric', month: 'short' }) : fmtDay(r.d0) + ' – ' + fmtDay(r.d1)}`;
@@ -1211,7 +1228,7 @@ function renderTable(id, groups, labelFn, opts = {}) {
     rows.map((r) => `<tr class="${opts.onClick ? 'click' : ''} ${opts.sel === r.k ? 'on' : ''}" data-k="${esc(r.k)}">
       <td class="nm">${r.label}</td><td>${r.n}</td><td>${r.cancel || '<span class="muted">0</span>'}</td>
       <td>${meter(r.reg, series)}</td><td class="hide-m">${meter(r.punct, series2)}</td>
-      <td class="hide-m">${r.med == null ? '–' : Math.round(r.med) + ' min'}</td>
+      <td class="hide-m">${r.med == null ? '–' : String(Math.round(r.med)).replace('-', '−') + ' min'}</td>
       ${opts.trend ? `<td class="hide-m">${sparkline(opts.trend.get(r.k) || [], series)}</td>` : ''}</tr>`).join('')
   }</tbody></table>`;
   $('#' + id).querySelectorAll('th:not(.nosort)').forEach((th) => th.addEventListener('click', () => {
@@ -1672,6 +1689,7 @@ async function boot() {
   const depDays = Object.values(flights).filter((f) => f.d === 'D').map(planDay).sort();
   // Arkivets første døgn er ufullstendig (startet midt på dagen) og hoppes over.
   FIRST_DAY = depDays.length ? (depDays[depDays.length - 1] > depDays[0] ? addDays(depDays[0], 1) : depDays[0]) : null;
+  findGapDays();
   // Feltoperatører sortert etter antall flyvninger.
   const fc = {};
   for (const f of Object.values(flights)) if (f.d === 'D') for (const o of fieldOpsOf(f)) fc[o] = (fc[o] || 0) + 1;
