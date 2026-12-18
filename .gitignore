@@ -2,3 +2,5 @@ cron/*.lock
 arkiv/
 cron/frost-client-id.txt
 frost-client-id.txt
+cron/webcron-key.txt
+webcron-key.txt

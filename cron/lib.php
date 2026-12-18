@@ -10,9 +10,14 @@
 declare(strict_types=1);
 
 if (PHP_SAPI !== 'cli') {
-    // Skal bare kjøres av cron, aldri via nettleseren.
-    http_response_code(404);
-    exit;
+    // Skal bare kjøres av cron, eller av webcron.php etter at nøkkelen er sjekket.
+    if (!defined('WEBCRON')) {
+        http_response_code(404);
+        exit;
+    }
+    // Uten kommandolinje: logg og advarsler går til svaret.
+    defined('STDOUT') || define('STDOUT', fopen('php://output', 'w'));
+    defined('STDERR') || define('STDERR', fopen('php://output', 'w'));
 }
 
 ini_set('serialize_precision', '-1');

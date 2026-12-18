@@ -85,3 +85,25 @@ punktene; et punkt som feiler, gir bare en advarsel.
   rotsertifikater. Da brukes `cron/cacert.pem` (Mozillas liste fra
   https://curl.se/ca/cacert.pem) – oppdater den av og til.
 - Ta med `httpdocs/arkiv` i Plesk-backupen – arkivet kan ikke hentes på nytt.
+
+## Når planlagte oppgaver ikke kjører: webcron.php
+
+Hvis Plesk ikke vil aktivere de planlagte oppgavene, kan jobbene startes utenfra
+via `webcron.php` i rota av nettstedet:
+
+1. Lag en nøkkel: kjør `php hokus.kbak.no/cron/ny-webcron-nokkel.php` én gang
+   (f.eks. «Run now» på en planlagt oppgave). Den skriver nøkkelen til
+   `cron/webcron-key.txt` (ikke i Git) og skriver ut adressene som skal kalles.
+2. La en ekstern planlegger kalle adressene, f.eks. en Plesk-oppgave av typen
+   «Fetch a URL» på et annet abonnement, WordPress-cron eller cron-job.org:
+
+| Jobb | Adresse | Hyppighet |
+|---|---|---|
+| Tog | `webcron.php?job=tog&key=…` | hvert 10. min |
+| Helikopter | `webcron.php?job=heli&key=…` | hvert 15. min |
+| ADS-B | `webcron.php?job=adsb&key=…` | hvert 5. min |
+| Vær | `webcron.php?job=vaer&key=…` | hver time |
+| Destinasjoner | `webcron.php?job=destinasjoner&key=…` | én gang i døgnet |
+
+Nøkkelen kan også sendes i headeren `X-Cron-Key` i stedet for i adressen.
+Uten riktig nøkkel svarer siden 403. En jobb som allerede kjører, hoppes over.
