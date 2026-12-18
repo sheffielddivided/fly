@@ -671,7 +671,9 @@ function makeTrip(meta, raws, now, seg = false) {
   const arrived = !cancelled && lastLive && lastLive.done;
   const started = !cancelled && live.length && (live[0].done || (live[0].rt && (live[0].exp ?? live[0].aim) < now));
   // Over en time etter planlagt ankomst uten å være meldt fremme: sanntiden er borte.
-  const stale = !cancelled && !arrived && end != null && now > end + 36e5;
+  // Ingen sanntid i det hele tatt et kvarter etter avgang: Entur har sluppet den (eller aldri hatt den).
+  const noRt = !calls.some((c) => c.rt);
+  const stale = !cancelled && !arrived && ((end != null && now > end + 36e5) || (noRt && start != null && now > start + 9e5));
   const running = started && !arrived && !stale;
   const endDelay = !cancelled && !l.canc && l.done ? l.delay : null;
   const doneCalls = live.filter((c) => c.done && c.delay != null);
@@ -1261,7 +1263,7 @@ function archTrip(key, r) {
 async function archiveIndex() {
   try {
     const r = await fetch('arkiv/tog/index.json', { cache: 'no-cache' });
-    if (r.ok) return { dir: 'arkiv/tog', idx: await r.json() };
+    if (r.ok) { const idx = await r.json(); H.updated = idx.updated ? Date.parse(idx.updated) : null; return { dir: 'arkiv/tog', idx }; }
   } catch (e) { /* ingen egen server */ }
   return { dir: 'data/tog', idx: await (await fetch('data/tog/index.json', { cache: 'no-cache' })).json() };
 }
@@ -1413,11 +1415,15 @@ function renderHistKpis(byDay, tr) {
     <div class="kpi"><div class="lbl">${filterOn() ? 'Snitt ved ankomst' : 'Snitt ved endestasjon'}</div><div class="val">${fmtMin(s.avg)}<small>min</small></div><div class="note">forsinkelse, tidlig ankomst regnet som 0</div></div>
     <div class="kpi"><div class="lbl">Tog uten sanntid</div><div class="val">${unk}</div><div class="note">holdt utenfor punktligheten${s.bus ? ` · ${s.bus} busser for tog` : ''}</div></div>`;
   const nDays = [...byDay.keys()].filter((d) => d >= r.d0 && d <= r.d1).length;
-  const w = $('#dataWarn');
-  if (nDays < Math.min(H.period || 999, 7)) {
-    w.style.display = 'block';
-    w.textContent = `Arkivet dekker foreløpig bare ${nDays} avsluttede driftsdøgn i perioden. Historikken vokser automatisk.`;
-  } else w.style.display = 'none';
+  const w = $('#dataWarn'), msgs = [];
+  // Entur sletter sanntiden kort tid etter ankomst, så arkivet må fylles hele tiden.
+  if (H.updated && Date.now() - H.updated > 2 * 36e5) {
+    const when = new Date(H.updated).toLocaleString('nb-NO', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    msgs.push(`Arkivet ble sist oppdatert ${when}. Tog som har kjørt siden mangler sanntid i historikken og vises som «uten sanntid».`);
+  }
+  if (nDays < Math.min(H.period || 999, 7)) msgs.push(`Arkivet dekker foreløpig bare ${nDays} avsluttede driftsdøgn i perioden. Historikken vokser automatisk.`);
+  w.style.display = msgs.length ? 'block' : 'none';
+  w.textContent = msgs.join(' ');
   $('#rangeNote').textContent = r.d0 <= r.d1 ? `Avsluttede driftsdøgn · ${r.d0 === r.d1 ? fmtDay(r.d0) : fmtDay(r.d0) + ' – ' + fmtDay(r.d1)}` : '';
 }
 
