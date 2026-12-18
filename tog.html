@@ -326,7 +326,9 @@ if (/\.github\.io$/.test(location.hostname)) location.replace('https://hokus.kba
   .daykpis .kpi .val { font-size: 24px; }
   .daykpis .kpi.hero { display: block; }
   .daykpis .kpi.hero .val { font-size: 24px; }
-  .sits { display: grid; gap: 10px; }
+  .sits { display: grid; gap: 8px; margin-bottom: 10px; }
+  .hist-h { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .row .sit-line { color: var(--warn-text); font-size: 11.5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sit { border: 1px solid rgba(251,179,21,.28); background: rgba(251,179,21,.07); border-radius: 10px; padding: 10px 12px; }
   .sit h3 { font-size: 13px; font-weight: 600; color: var(--warn-text); }
   .sit p { color: var(--text-2); font-size: 12.5px; margin-top: 3px; }
@@ -409,52 +411,6 @@ if (/\.github\.io$/.test(location.hostname)) location.replace('https://hokus.kba
 </div></div>
 
 <div class="wrap">
-  <div class="kpis" id="hKpis"><div class="kpi"><div class="lbl">Arkiv</div><div class="val">–</div><div class="note">Henter …</div></div></div>
-  <div class="warn-box" id="dataWarn"></div>
-
-  <section>
-    <div class="sh"><h2>Punktlighet over tid</h2><p id="trendSub">Andel tog fremme ved endestasjon innen 3:59 · avsluttede driftsdøgn</p></div>
-    <div class="panel pad">
-      <div class="chart" id="trendChart"></div>
-      <div class="legend" id="trendLegend"></div>
-      <div class="divider"></div>
-      <div class="ph"><h3>Tog per driftsdøgn</h3><span>Samme tidsakse</span></div>
-      <div class="chart" id="volChart"></div>
-      <div class="legend">
-        <span><i style="background:var(--good)"></i>Punktlig (innen 3:59)</span>
-        <span><i style="background:var(--warn)"></i>Forsinket</span>
-        <span><i style="background:var(--crit)"></i>Innstilt (helt eller delvis)</span>
-        <span><i style="background:var(--unknown)"></i>Uten sanntid</span>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="sh"><h2>Per retning og tid på døgnet</h2><p>Når på døgnet er toget mest og minst punktlig?</p></div>
-    <div class="ops">
-      <div class="dircards" id="dirCards"></div>
-      <div class="panel pad">
-        <div class="ph"><h3>Punktlighet etter avgangstid</h3><span>Planlagt avgang fra første stasjon, norsk tid</span></div>
-        <div class="chart" id="hourChart"></div>
-        <div class="legend"><span><i class="ln" style="background:var(--dir-N)"></i>Mot Lillehammer</span><span><i class="ln" style="background:var(--dir-S)"></i>Mot Drammen</span><span class="muted">Tidsrom med færre enn 4 tog med sanntid vises ikke</span></div>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="sh"><h2>Langs linja</h2><p>Hvor oppstår forsinkelsene? Snitt per stasjon i perioden</p></div>
-    <div class="panel pad">
-      <div class="chart" id="chartLineH"></div>
-      <div class="legend"><span><i class="ln" style="background:var(--dir-N)"></i>Mot Lillehammer</span><span><i class="ln" style="background:var(--dir-S)"></i>Mot Drammen</span></div>
-      <details class="tbl"><summary>Vis som tabell</summary><div class="tbl-wrap" id="stTableH"></div></details>
-    </div>
-  </section>
-
-  <section>
-    <div class="sh"><h2>Per tognummer</h2><p>Klikk en kolonne for å sortere</p></div>
-    <div class="panel"><div class="tbl-wrap" id="trainTable" style="padding:6px 10px 8px"></div></div>
-  </section>
-
   <section id="naa">
     <div class="sh"><h2>Akkurat nå</h2><p id="statDay"></p>
       <div class="seg" id="daySeg" aria-label="Velg driftsdøgn">
@@ -507,10 +463,53 @@ if (/\.github\.io$/.test(location.hostname)) location.replace('https://hokus.kba
         <details class="tbl"><summary>Vis som tabell</summary><div class="tbl-wrap" id="stTable"></div></details>
       </div>
     </div>
-    <div class="panel pad" style="margin-top:14px">
-      <div class="ph"><h3>Avviksmeldinger</h3><span id="sitSub"></span></div>
-      <div class="sits" id="sits"><div class="empty">–</div></div>
+  </section>
+
+  <div class="sh hist-h"><h2>Historikk</h2><p>Avsluttede driftsdøgn for valgt periode og strekning</p></div>
+  <div class="kpis" id="hKpis"><div class="kpi"><div class="lbl">Arkiv</div><div class="val">–</div><div class="note">Henter …</div></div></div>
+  <div class="warn-box" id="dataWarn"></div>
+
+  <section>
+    <div class="sh"><h2>Punktlighet over tid</h2><p id="trendSub">Andel tog fremme ved endestasjon innen 3:59 · avsluttede driftsdøgn</p></div>
+    <div class="panel pad">
+      <div class="chart" id="trendChart"></div>
+      <div class="legend" id="trendLegend"></div>
+      <div class="divider"></div>
+      <div class="ph"><h3>Tog per driftsdøgn</h3><span>Samme tidsakse</span></div>
+      <div class="chart" id="volChart"></div>
+      <div class="legend">
+        <span><i style="background:var(--good)"></i>Punktlig (innen 3:59)</span>
+        <span><i style="background:var(--warn)"></i>Forsinket</span>
+        <span><i style="background:var(--crit)"></i>Innstilt (helt eller delvis)</span>
+        <span><i style="background:var(--unknown)"></i>Uten sanntid</span>
+      </div>
     </div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>Per retning og tid på døgnet</h2><p>Når på døgnet er toget mest og minst punktlig?</p></div>
+    <div class="ops">
+      <div class="dircards" id="dirCards"></div>
+      <div class="panel pad">
+        <div class="ph"><h3>Punktlighet etter avgangstid</h3><span>Planlagt avgang fra første stasjon, norsk tid</span></div>
+        <div class="chart" id="hourChart"></div>
+        <div class="legend"><span><i class="ln" style="background:var(--dir-N)"></i>Mot Lillehammer</span><span><i class="ln" style="background:var(--dir-S)"></i>Mot Drammen</span><span class="muted">Tidsrom med færre enn 4 tog med sanntid vises ikke</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>Langs linja</h2><p>Hvor oppstår forsinkelsene? Snitt per stasjon i perioden</p></div>
+    <div class="panel pad">
+      <div class="chart" id="chartLineH"></div>
+      <div class="legend"><span><i class="ln" style="background:var(--dir-N)"></i>Mot Lillehammer</span><span><i class="ln" style="background:var(--dir-S)"></i>Mot Drammen</span></div>
+      <details class="tbl"><summary>Vis som tabell</summary><div class="tbl-wrap" id="stTableH"></div></details>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh"><h2>Per tognummer</h2><p>Klikk en kolonne for å sortere</p></div>
+    <div class="panel"><div class="tbl-wrap" id="trainTable" style="padding:6px 10px 8px"></div></div>
   </section>
 
   <section class="about">
@@ -788,6 +787,8 @@ function initMap() {
   map = L.map('map', { zoomControl: true }).setView([60.4, 10.6], 8);
   setTiles();
   routeLayer = L.layerGroup().addTo(map);
+  let lastZ = map.getZoom();
+  map.on('zoomend', () => { const z = map.getZoom(); if ((z >= 10) !== (lastZ >= 10)) drawStations(); lastZ = z; });
   stationLayer = L.layerGroup().addTo(map);
   trainLayer = L.layerGroup().addTo(map);
 }
@@ -825,11 +826,17 @@ function paintRoute() {
   L.polyline(S.routeLL, { color: cssVar('--mk-edge'), weight: 7, opacity: 0.5 }).addTo(routeLayer);
   L.polyline(S.routeLL, { color: '#e5332a', weight: 3.5, opacity: 0.9 }).addTo(routeLayer);
 }
+// Ved lav zoom vises bare navnet på de viktigste stasjonene (og din strekning), så Oslo-området ikke blir uleselig.
+const KEY_ST = new Set(['Drammen', 'Asker', 'Oslo S', 'Lillestrøm', 'Oslo lufthavn', 'Eidsvoll', 'Hamar', 'Lillehammer', 'Otta', 'Dombås']);
 function drawStations() {
+  if (!stationLayer) return;
   stationLayer.clearLayers();
+  const z = map.getZoom();
   for (const s of S.stations) {
+    const perm = z >= 10 || KEY_ST.has(s.name) || s.name === F.fra || s.name === F.til;
     L.circleMarker([s.lat, s.lon], { radius: 4, color: cssVar('--mk-edge'), weight: 2, fillColor: cssVar('--mk-fill'), fillOpacity: 1 })
-      .bindTooltip(s.name, { permanent: true, direction: 'right', className: 'st-label', offset: [4, 0] })
+      // Stasjonene vest for Oslo S får navnet til venstre, så de ikke kolliderer med Oslo S.
+      .bindTooltip(s.name, { permanent: perm, direction: s.lon < 10.7 ? 'left' : 'right', className: 'st-label', offset: [s.lon < 10.7 ? -4 : 4, 0] })
       .on('click', () => focusStation(s.name))
       .addTo(stationLayer);
   }
@@ -907,9 +914,11 @@ function renderBoard() {
   $('#boardSub').textContent = `${rail} tog${bus ? ` · ${bus} busser for tog` : ''}${filterOn() ? ` · ${F.fra} ${F.begge ? '⇄' : '→'} ${F.til}` : ''}`;
   if (!list.length) { $('#board').innerHTML = `<div class="empty">Ingen avganger${filterOn() ? ` mellom ${esc(F.fra)} og ${esc(F.til)}` : ''} ${S.offset === 0 ? 'i dag' : 'dette døgnet'}.</div>`; return; }
   const now = Date.now();
-  let html = '';
+  let html = '', nSit = 0;
   for (const t of list) {
     const [cls, txt] = tripStatus(t);
+    const sits = tripSits(t);
+    if (sits.length) nSit++;
     const f = t.calls[0];
     const delayedStart = f.delay != null && f.delay >= 60;
     const past = (t.arrived || t.stale || (t.cancelled && t.end < now) || (t.bus && t.end < now));
@@ -918,12 +927,20 @@ function renderBoard() {
       <div style="min-width:0">
         <div class="tn"><span class="dir-dot" style="background:var(--dir-${t.dir})"></span>${t.bus ? 'Buss' : 'Tog'} ${esc(t.no)}${t.full ? `<span class="muted" style="font-weight:400;font-size:11.5px">${esc(t.full.from)}–${esc(t.full.to)}</span>` : ''}</div>
         <div class="route">${esc(t.from)} → ${esc(t.to)} · ank. ${arrText(t)}</div>
+        ${sits.length ? `<div class="sit-line">⚠ ${esc(noText(sits[0].s.summary) || 'Avvik')}${sits.length > 1 ? ` +${sits.length - 1}` : ''}</div>` : ''}
       </div>
       <span class="badge b-${cls}">${esc(txt)}</span>
     </div>`;
-    if (S.open.has(t.id)) html += tripDetail(t);
+    if (S.open.has(t.id)) html += tripDetail(t, sits);
   }
-  $('#board').innerHTML = html;
+  const el = $('#board');
+  el.innerHTML = html;
+  if (nSit) $('#boardSub').textContent += ` · ${nSit} med avvik`;
+  // Første gang: rull tavla fram til tog som ikke har gått ennå.
+  if (!S.scrolled && S.offset === 0) {
+    const r = el.querySelector('.row:not(.past)');
+    if (r) { el.scrollTop = Math.max(0, r.offsetTop - el.offsetTop - 4); S.scrolled = true; }
+  }
 }
 // Ankomsttid på (del)reisens siste stopp, med forventet tid når den avviker.
 function arrText(t) {
@@ -932,7 +949,7 @@ function arrText(t) {
   const real = l.act ?? (l.rt ? l.exp : null);
   return real != null && Math.abs(real - t.end) >= 60e3 ? `<span class="seg-t">${hm(real)}</span> <s class="muted">${hm(t.end)}</s>` : hm(t.end);
 }
-function tripDetail(t) {
+function tripDetail(t, sits = []) {
   const seg = t.full ? new Set(t.calls.map((c) => c.name)) : null;
   if (t.full) t = t.full;
   const rows = t.calls.map((c) => {
@@ -945,6 +962,7 @@ function tripDetail(t) {
   }).join('');
   const occ = OCC[t.occ];
   return `<div class="detail">
+    ${sitHtml(sits)}
     <div class="meta"><span>${esc(t.pattern || '')}</span>${t.bus ? '<span>Buss for tog</span>' : ''}${occ ? `<span>Belegg: ${occ}</span>` : ''}${t.nCanc && !t.cancelled ? `<span style="color:#f07071">${t.nCanc} stopp innstilt</span>` : ''}</div>
     <table><thead><tr><th>Stopp</th><th>Plan</th><th>Faktisk</th><th>Avvik</th></tr></thead><tbody>${rows}</tbody></table>
     <div class="muted" style="margin-top:6px">* forventet tid. Avgang, ved endestasjon ankomst.</div>
@@ -976,13 +994,16 @@ function computeStats() {
 }
 // Neste avgang fra «from» mot «to» (strekningsfilter, i dag).
 function nextKpi(from, to) {
-  const t = S.view.find((x) => x.from === from && !x.cancelled && !x.bus && !x.calls[0].done);
+  const now = Date.now();
+  // Avgangstid: faktisk, ellers forventet (med sanntid), ellers planlagt.
+  const dep = (c) => c.act ?? (c.rt ? c.exp : null) ?? c.aim;
+  const t = S.view.find((x) => x.from === from && !x.cancelled && !x.bus && !x.stale && !x.calls[0].done && dep(x.calls[0]) >= now - 60e3);
   if (!t) return `<div class="kpi"><div class="lbl">Neste ${esc(from)} → ${esc(to)}</div><div class="val">–</div><div class="note">ingen flere tog i dag</div></div>`;
   const f = t.calls[0], l = t.calls[t.calls.length - 1];
   const real = f.act ?? (f.rt ? f.exp : null), late = real != null && real - f.aim >= 60e3;
   return `<div class="kpi"><div class="lbl">Neste ${esc(from)} → ${esc(to)}</div>
     <div class="val" style="${late ? `color:${LEVEL_COLOR[delayLevel(f.delay)]}` : ''}">${hm(late ? real : f.aim)}</div>
-    <div class="note">tog ${esc(t.no)}${late ? ` · ${fmtDelay(f.delay)} (rute ${hm(f.aim)})` : ' · i rute'} · ank. ${hm((l.rt ? l.exp : null) ?? t.end)}</div></div>`;
+    <div class="note">tog ${esc(t.no)}${late ? ` · ${fmtDelay(f.delay)} (rute ${hm(f.aim)})` : f.rt ? ' · i rute' : ' · etter ruteplan'} · ank. ${hm((l.rt ? l.exp : null) ?? t.end)}</div></div>`;
 }
 function renderKpis() {
   const s = computeStats();
@@ -1003,7 +1024,7 @@ function renderKpis() {
     <div class="kpi hero"><div class="lbl">Punktlighet</div><div class="val">${pct(s.punct)}<small>%</small></div><div class="note">${s.punctual} av ${s.arrived} tog fremme ${on ? 'på til-stasjonen ' : ''}innen 3:59</div></div>
     <div class="kpi"><div class="lbl">Regularitet</div><div class="val">${pct(s.reg)}<small>%</small></div><div class="note">${s.full} innstilt · ${s.partial} delvis, av ${s.due} avganger</div></div>
     <div class="kpi"><div class="lbl">${arrLbl}</div><div class="val">${fmtMin(s.avgEnd)}<small>min</small></div><div class="note">${s.worst ? `verst: tog ${esc(s.worst.no)}, ${fmtDelay(s.worst.endDelay)}` : 'ingen tog fremme ennå'}</div></div>
-    <div class="kpi"><div class="lbl">Tog i rute nå</div><div class="val">${s.running}</div><div class="note">${s.arrived} fremme · ${s.rail} planlagt i dag</div></div>
+    <div class="kpi"><div class="lbl">${on ? 'I rute på strekningen' : 'Tog i rute nå'}</div><div class="val">${s.running}</div><div class="note">${s.arrived} fremme · ${s.rail} planlagt i dag</div></div>
     ${on ? '' : `<div class="kpi"><div class="lbl">Buss for tog</div><div class="val">${s.bus}</div><div class="note">${s.bus ? 'avganger med erstatningsbuss' : 'ingen i dag'}</div></div>`}`;
 }
 
@@ -1114,7 +1135,7 @@ function renderLineChart(hostSel = '#chartLine', tableSel = '#stTable', rows = s
   const host = $(hostSel);
   if (!host.clientWidth) return;
   if (!rows.some((r) => r.nN || r.nS)) { host.innerHTML = `<div class="empty">${emptyMsg}</div>`; $(tableSel).innerHTML = ''; return; }
-  const W = host.clientWidth, H = 260, m = { t: 14, r: 16, b: 78, l: 36 };
+  const W = host.clientWidth, H = 260, m = { t: 14, r: isNarrow() ? 84 : 112, b: 78, l: 36 };
   const iw = W - m.l - m.r, ih = H - m.t - m.b;
   const n = rows.length, X = (i) => m.l + (n === 1 ? iw / 2 : (i / (n - 1)) * iw);
   const vals = rows.flatMap((r) => [r.N, r.S]).filter((v) => v != null).map((v) => v / 60);
@@ -1126,6 +1147,7 @@ function renderLineChart(hostSel = '#chartLine', tableSel = '#stTable', rows = s
   rows.forEach((r, i) => { g += `<text transform="translate(${X(i) + 3},${m.t + ih + 12}) rotate(-45)" text-anchor="end">${esc(r.name)}</text>`; });
   g += `</g><line x1="${m.l}" x2="${m.l + iw}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line-strong)"/>`;
   let lines = '', dots = '', labels = '';
+  const ends = [];
   for (const d of ['N', 'S']) {
     let path = '', pen = false, lastPt = null, firstPt = null;
     rows.forEach((r, i) => {
@@ -1136,10 +1158,10 @@ function renderLineChart(hostSel = '#chartLine', tableSel = '#stTable', rows = s
       if (!firstPt) firstPt = [x, y]; lastPt = [x, y];
     });
     lines += `<path d="${path}" fill="none" stroke="var(--dir-${d})" stroke-width="2" stroke-linejoin="round"/>`;
-    // Direkte etikett ved endestasjonen for retningen.
-    const end = d === 'N' ? lastPt : firstPt;
-    if (end) labels += `<text x="${end[0] + (d === 'N' ? -6 : 6)}" y="${end[1] + (d === 'N' ? 18 : -9)}" text-anchor="${d === 'N' ? 'end' : 'start'}" fill="var(--text-2)" font-size="11">${d === 'N' ? 'Mot Lillehammer' : 'Mot Drammen'}</text>`;
+    // Direkte etikett i høyre marg, ved linjas siste punkt.
+    if (lastPt) ends.push({ y: lastPt[1], name: d === 'N' ? 'Mot Lillehammer' : 'Mot Drammen', col: `var(--dir-${d})` });
   }
+  for (const e of placeLabels(ends)) labels += `<text x="${m.l + iw + 8}" y="${e.y + 4}" font-size="12" font-weight="600" fill="${e.col}">${e.name}</text>`;
   const colW = iw / Math.max(1, n - 1);
   let hits = '';
   rows.forEach((r, i) => { hits += `<rect data-i="${i}" x="${X(i) - colW / 2}" y="${m.t}" width="${colW}" height="${ih}" fill="transparent"/>`; });
@@ -1160,26 +1182,25 @@ function renderLineChart(hostSel = '#chartLine', tableSel = '#stTable', rows = s
     rows.map((r) => `<tr><td>${esc(r.name)}</td><td>${r.N != null ? fmtMin(r.N) + ' min' : '–'}</td><td class="muted">${r.nN}</td><td>${r.S != null ? fmtMin(r.S) + ' min' : '–'}</td><td class="muted">${r.nS}</td><td>${r.punct != null ? pct(r.punct) + ' %' : '–'}</td></tr>`).join('')}</tbody></table>`;
 }
 
-function renderSituations() {
-  const now = Date.now();
-  const map_ = new Map();
-  for (const t of S.view) for (const c of t.calls) for (const s of c.sits) {
-    const end = T(s.validityPeriod?.endTime);
+// Avviksmeldinger som gjelder (del)reisen, uten duplikater og utløpte meldinger.
+function tripSits(t) {
+  const now = Date.now(), m = new Map();
+  for (const c of t.calls) for (const x of c.sits) {
+    const end = T(x.validityPeriod?.endTime);
     if (S.offset === 0 && end && end < now) continue;
-    const key = s.situationNumber || noText(s.summary);
-    if (!map_.has(key)) map_.set(key, { s, trains: new Set(), stops: new Set() });
-    map_.get(key).trains.add(t.no); map_.get(key).stops.add(c.name);
+    const key = x.situationNumber || noText(x.summary);
+    if (!m.has(key)) m.set(key, { s: x, stops: new Set() });
+    m.get(key).stops.add(c.name);
   }
-  const list = [...map_.values()];
-  $('#sitSub').textContent = list.length ? `${list.length} aktive` : '';
-  $('#sits').innerHTML = list.length ? list.map(({ s, trains, stops }) => {
-    const desc = noText(s.description), adv = noText(s.advice);
-    return `<div class="sit"><h3>${esc(noText(s.summary) || 'Avvik')}</h3>
-      ${desc && desc !== noText(s.summary) ? `<p>${esc(desc)}</p>` : ''}${adv ? `<p>${esc(adv)}</p>` : ''}
-      <div class="aff">Gjelder tog ${[...trains].sort().map(esc).join(', ')}${stops.size <= 4 ? ' · ' + [...stops].map(esc).join(', ') : ''}</div></div>`;
-  }).join('') : `<div class="empty">Ingen avviksmeldinger for ${filterOn() ? 'tog på strekningen din' : 'RE10'} ${S.offset === 0 ? 'nå' : 'dette døgnet'}.</div>`;
+  return [...m.values()];
 }
-
+function sitHtml(list) {
+  return list.length ? `<div class="sits">${list.map(({ s, stops }) => {
+    const sum = noText(s.summary), desc = noText(s.description), adv = noText(s.advice);
+    return `<div class="sit"><h3>${esc(sum || 'Avvik')}</h3>${desc && desc !== sum ? `<p>${esc(desc)}</p>` : ''}${adv ? `<p>${esc(adv)}</p>` : ''}
+      ${stops.size <= 4 ? `<div class="aff">Gjelder ${[...stops].map(esc).join(', ')}</div>` : ''}</div>`;
+  }).join('')}</div>` : '';
+}
 /* ---------- Lasting ---------- */
 function deriveStations() {
   const rail = S.trips.filter((t) => !t.bus);
@@ -1620,7 +1641,7 @@ function renderTrainTable(trips, byDay, tr) {
   }));
 }
 
-function renderAll() { renderBoard(); drawTrains(); renderKpis(); renderEndChart(); renderLineChart(); renderSituations(); }
+function renderAll() { renderBoard(); drawTrains(); renderKpis(); renderEndChart(); renderLineChart(); }
 
 /* ---------- Hendelser ---------- */
 $('#board').addEventListener('click', (e) => { const r = e.target.closest('.row'); if (r) openTrip(r.dataset.id); });
@@ -1628,7 +1649,7 @@ document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () 
   S.tab = b.dataset.tab; document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('active', x === b)); renderBoard();
 }));
 document.querySelectorAll('#daySeg button').forEach((b) => b.addEventListener('click', () => {
-  S.offset = +b.dataset.d; S.day = operatingDay(S.offset); S.open.clear(); S.vehicles = [];
+  S.offset = +b.dataset.d; S.day = operatingDay(S.offset); S.open.clear(); S.vehicles = []; S.scrolled = false;
   document.querySelectorAll('#daySeg button').forEach((x) => x.classList.toggle('active', x === b));
   $('#board').innerHTML = '<div class="empty">Henter togdata …</div>';
   loadTrips().then(loadVehicles);
@@ -1650,8 +1671,8 @@ function setFilter(patch, { save = true } = {}) {
     F.begge || !on ? u.searchParams.delete('begge') : u.searchParams.set('begge', '0');
     history.replaceState(null, '', u);
   }
-  S.open.clear();
-  updateView(); updateHistoryView();
+  S.open.clear(); S.scrolled = false;
+  updateView(); updateHistoryView(); drawStations();
   renderAll(); renderHistory();
 }
 function initFilter() {
